@@ -151,7 +151,9 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
     setStep(1);
     setErrors({});
     setTouched(new Set());
-    router.replace(`/auth?mode=${m}`, { scroll: false });
+    // Keep ?next= so someone who switches between Sign in and Create account still lands back on the event they came from.
+    const n = new URLSearchParams(window.location.search).get("next");
+    router.replace(`/auth?mode=${m}${n ? `&next=${encodeURIComponent(n)}` : ""}`, { scroll: false });
   };
 
   async function post(path: string, body: unknown): Promise<{ ok: boolean; message?: string; error?: string; fieldErrors?: Record<string, string>; retryAfterSec?: number }> {
