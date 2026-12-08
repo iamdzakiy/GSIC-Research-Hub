@@ -141,7 +141,7 @@ async function ComingSoon({ e }: { e: Ev }) {
           <h2 id="tentang" className="font-display text-xl font-bold text-ink">Tentang program</h2>
           <p className="mt-3 whitespace-pre-line text-[15px] leading-7 text-ink-2">{e.description}</p>
           <dl className="mt-8 grid gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-3">
-            {[["Jadwal", "Menyusul"], ["Tempat", "Menyusul"], ["Kuota", "Menyusul"]].map(([k, v]) => (
+            {[["Jadwal", e.dateLabel || "Menyusul"], ["Tempat", "Menyusul"], ["Kuota", "Menyusul"]].map(([k, v]) => (
               <div key={k} className="bg-white px-4 py-3"><dt className="label-mono text-ink-3">{k}</dt><dd className="mt-1 text-sm font-medium text-ink-2">{v}</dd></div>
             ))}
           </dl>

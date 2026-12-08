@@ -39,7 +39,7 @@ export default async function EventsIndexPage() {
               {g.items.map((e) => (
                 <li key={e.id}>
                   <Link href={eventHref(e)} className="lift group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
-                    <span className={`label-mono w-fit rounded px-1.5 py-0.5 ${e.comingSoon ? "bg-cream-100 text-cream-700" : "bg-mint-50 text-mint-800"}`}>{e.comingSoon ? "Segera hadir" : eventWhen(e)}</span>
+                    <span className={`label-mono w-fit rounded px-1.5 py-0.5 ${e.comingSoon ? "bg-cream-100 text-cream-700" : "bg-mint-50 text-mint-800"}`}>{e.comingSoon ? (e.dateLabel ? `Segera hadir · ${e.dateLabel}` : "Segera hadir") : eventWhen(e)}</span>
                     <h3 className="mt-3 font-display text-lg font-semibold leading-snug text-ink">{e.title}</h3>
                     <p className="mt-1.5 line-clamp-3 flex-1 text-sm leading-6 text-ink-3">{e.shortDescription}</p>
                     <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-700">{e.comingSoon ? "Kabari saya" : "Lihat program"} <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" /></span>
