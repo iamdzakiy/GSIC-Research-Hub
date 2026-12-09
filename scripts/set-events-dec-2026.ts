@@ -9,7 +9,7 @@
  *  - pkm-bootcamp-2027 -> coming soon, "Pendaftaran dibuka pekan depan". Open it later in Admin > Events
  *                       (untick Coming soon, extend the registration deadline); that also e-mails everyone who pressed "Kabari saya".
  * Registration counts, registrations and "Kabari saya" subscriptions are never touched.
- * Times are WIB (UTC+7): open gate 19.00 = 12:00Z, finish 22.05 = 15:05Z, deadline Jumat 11 Des 23.59 WIB = 16:59Z.
+ * Times are WIB (UTC+7): open gate 18.30 = 11:30Z, finish 22.05 = 15:05Z, deadline Jumat 11 Des 23.59 WIB = 16:59Z.
  */
 import "dotenv/config";
 import { PrismaClient } from "../generated/prisma/client";
@@ -21,7 +21,7 @@ const apply = process.argv.includes("--apply");
 const ENERGI = {
   title: "GSIC Research Sandbox: Co-Disciplinary Design Sprint, Sesi 1",
   series: "The Sandbox Series",
-  shortDescription: "Pulau Energi Terbarukan: sesi daring lintas jurusan bersama empat himpunan ITB, Sabtu 12 Desember 2026, pukul 19.00 WIB.",
+  shortDescription: "Pulau Energi Terbarukan: sesi daring lintas jurusan bersama empat himpunan ITB, Sabtu 12 Desember 2026, pukul 18.30 WIB.",
   description:
     "Sesi 1 mengangkat tema \"Pulau Energi Terbarukan\".\n\n" +
     "Pertanyaan pemantik: Bagaimana sebuah pulau berpenghuni 10.000 jiwa dapat memenuhi seluruh kebutuhan energinya dari sumber terbarukan dan tetap terjangkau?\n\n" +
@@ -30,7 +30,7 @@ const ENERGI = {
   type: "sandbox",
   mode: "online",
   location: "Zoom (daring penuh)",
-  startDate: new Date("2026-12-12T12:00:00.000Z"),
+  startDate: new Date("2026-12-12T11:30:00.000Z"),
   endDate: new Date("2026-12-12T15:05:00.000Z"),
   registrationDeadline: new Date("2026-12-11T16:59:00.000Z"),
   dateLabel: null,
@@ -41,7 +41,7 @@ const ENERGI = {
   hasPreTest: false,
   hasPostTest: false,
   modules: [
-    { id: "m1", order: 1, title: "Open gate", dateLabel: "19.00 WIB", description: "Masuk ruang Zoom dan ganti namamu jadi Nama_Jurusan_Angkatan.", durationHours: 0 },
+    { id: "m1", order: 1, title: "Open gate", dateLabel: "18.30 WIB", description: "Masuk ruang Zoom dan ganti namamu jadi Nama_Jurusan_Angkatan.", durationHours: 0 },
     { id: "m2", order: 2, title: "Pembukaan", dateLabel: "19.30 WIB", description: "Sambutan, pengantar tema, dan pertanyaan pemantik.", durationHours: 0 },
     { id: "m3", order: 3, title: "Panel empat himpunan", dateLabel: "4 x 15 menit", description: "Oseanografi, Teknik Geofisika, Fisika, dan Teknik Elektro memaparkan sudut pandangnya.", durationHours: 0 },
     { id: "m4", order: 4, title: "Tanya jawab", dateLabel: "15 menit", description: "Tanya langsung ke panelis.", durationHours: 0 },
@@ -49,12 +49,12 @@ const ENERGI = {
     { id: "m6", order: 6, title: "Presentasi kelompok", dateLabel: "4 x 5 menit", description: "Setiap kelompok menyampaikan hasil diskusinya. Juara 1 diumumkan di akhir.", durationHours: 0 },
     { id: "m7", order: 7, title: "Selesai", dateLabel: "22.05 WIB", description: "", durationHours: 0 },
   ],
-  // Names as in the KIT; the KIT notes they still need a check with each liaison officer.
+  // Panelists as confirmed by jek on 9 Des 2026.
   speakers: [
-    { id: "s1", order: 1, name: "Himpunan Mahasiswa Oseanografi ITB", roleTitle: "Panelis, himpunan", institution: "ITB" },
-    { id: "s2", order: 2, name: "Himpunan Mahasiswa Teknik Geofisika ITB", roleTitle: "Panelis, himpunan", institution: "ITB" },
-    { id: "s3", order: 3, name: "Himpunan Mahasiswa Fisika ITB", roleTitle: "Panelis, himpunan", institution: "ITB" },
-    { id: "s4", order: 4, name: "Himpunan Mahasiswa Elektroteknik ITB", roleTitle: "Panelis, himpunan", institution: "ITB" },
+    { id: "s1", order: 1, name: "Himpunan Mahasiswa Oseanografi ITB (HMO \"TRITON\")", roleTitle: "Panelis: Fiandy Aulia Muhammad", institution: "ITB" },
+    { id: "s2", order: 2, name: "Himpunan Mahasiswa Teknik Geofisika ITB (HIMA TG \"TERRA\")", roleTitle: "Panelis: M. Aufar Farizan", institution: "ITB" },
+    { id: "s3", order: 3, name: "Himpunan Mahasiswa Fisika ITB (HIMAFI)", roleTitle: "Panelis: Akira", institution: "ITB" },
+    { id: "s4", order: 4, name: "Himpunan Mahasiswa Elektroteknik ITB (HME)", roleTitle: "Panelis: Yusuf Aji Nugraha dan Kenzie Naufal Putra Friyuana", institution: "ITB" },
   ],
 };
 
