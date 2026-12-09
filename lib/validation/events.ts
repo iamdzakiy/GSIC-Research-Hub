@@ -7,7 +7,11 @@ export const BOOTCAMP_SCHEMES = ["PKM-RE", "PKM-KC", "PKM-GFT", "PKM-K"] as cons
 
 const itbEmail = emailSchema.refine((e) => /(^|\.|@)itb\.ac\.id$/.test(e), "Use an ITB email address");
 
+/** Registrants must join the GSIC Hub group before submitting. We cannot verify membership, so this is a confirmation. */
+const groupJoined = z.literal(true, { errorMap: () => ({ message: "Join the GSIC Hub group, then tick this box" }) });
+
 export const sandboxAnswers = z.object({
+  groupJoined,
   hope: z.string().trim().max(300, "Keep it under 300 characters").optional(),
 });
 
@@ -22,6 +26,7 @@ export type TeamMember = z.infer<typeof teamMemberSchema>;
 export const bootcampAnswers = z
   .object({
     scheme: z.enum(BOOTCAMP_SCHEMES, { errorMap: () => ({ message: "Choose a scheme" }) }),
+    groupJoined,
     needsTeam: z.boolean().default(false),
     teamMembers: z.array(teamMemberSchema).max(4, "At most 4 teammates").default([]),
     lecturer: z.string().trim().max(100, "Keep it under 100 characters").optional(),
@@ -40,5 +45,6 @@ export const registrationDraftSchema = z.object({
   members: z.array(z.object({ nim: z.string().max(20), name: z.string().max(100), email: z.string().max(120) })).max(4),
   lecturer: z.string().max(100),
   hope: z.string().max(300),
+  groupJoined: z.boolean(),
 });
 export type RegistrationDraft = z.infer<typeof registrationDraftSchema>;

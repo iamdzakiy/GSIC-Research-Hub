@@ -13,6 +13,7 @@ import { cn } from "@/lib/cn";
 import { savedAgo } from "@/lib/form-draft";
 import { useFormDraft } from "@/lib/hooks/useFormDraft";
 import { nimError } from "@/lib/nim";
+import { GSIC_HUB_GROUP_URL } from "@/lib/community";
 import { BOOTCAMP_SCHEMES, bootcampAnswers, registrationDraftSchema, sandboxAnswers, type RegistrationDraft } from "@/lib/validation/events";
 import { fieldErrors } from "@/lib/validation/auth";
 
@@ -28,7 +29,7 @@ interface Reg { id: string; status: string; details: Record<string, unknown> | n
 interface Access { signedIn: boolean; registered: boolean; waitlisted?: boolean; position?: number | null; interested?: boolean; meetingUrl: string | null; registration?: Reg | null }
 
 const field = (err?: string) => cn("w-full rounded-lg border bg-white px-3.5 text-sm text-slate-900 focus:outline-none focus:ring-2", err ? "border-rose-400 focus:ring-rose-500/20" : "border-slate-300 focus:border-brand-600 focus:ring-brand-600/20");
-const EMPTY: RegistrationDraft = { scheme: "" as never, needsTeam: false, members: [], lecturer: "", hope: "" };
+const EMPTY: RegistrationDraft = { scheme: "" as never, needsTeam: false, members: [], lecturer: "", hope: "", groupJoined: false };
 const STEPS = ["Datamu", "Pertanyaan", "Tinjau"] as const;
 
 function fromDetails(d: Record<string, unknown> | null): RegistrationDraft {
@@ -36,7 +37,7 @@ function fromDetails(d: Record<string, unknown> | null): RegistrationDraft {
   return {
     scheme: (typeof d?.scheme === "string" ? d.scheme : "") as never, needsTeam: d?.needsTeam === true,
     members: tm.map((m) => ({ nim: m.nim ?? "", name: m.name ?? "", email: m.email ?? "" })),
-    lecturer: typeof d?.lecturer === "string" ? d.lecturer : "", hope: typeof d?.hope === "string" ? d.hope : "",
+    lecturer: typeof d?.lecturer === "string" ? d.lecturer : "", hope: typeof d?.hope === "string" ? d.hope : "", groupJoined: d?.groupJoined === true,
   };
 }
 
@@ -84,10 +85,10 @@ export default function EventRegister({ event, closedReason, full = false, compl
     if (!editing) draft.save(next, nextStep);
   };
 
-  const missing = [!userProfile?.name && "name", !userProfile?.faculty && "faculty", !userProfile?.major && "major", !userProfile?.linkedinUrl && "LinkedIn"].filter(Boolean) as string[];
+  const missing = [!userProfile?.name && "name", !userProfile?.faculty && "faculty", !userProfile?.major && "major", !userProfile?.linkedinUrl && "LinkedIn", !userProfile?.whatsapp && "WhatsApp", !userProfile?.lineId && "ID Line"].filter(Boolean) as string[];
   const answers = useMemo(() => bootcamp
-    ? { scheme: form.scheme, needsTeam: form.needsTeam, teamMembers: form.needsTeam ? [] : form.members.map((m) => ({ nim: m.nim, name: m.name || undefined, email: m.email || undefined })), lecturer: form.lecturer || undefined }
-    : { hope: form.hope || undefined }, [bootcamp, form]);
+    ? { groupJoined: form.groupJoined, scheme: form.scheme, needsTeam: form.needsTeam, teamMembers: form.needsTeam ? [] : form.members.map((m) => ({ nim: m.nim, name: m.name || undefined, email: m.email || undefined })), lecturer: form.lecturer || undefined }
+    : { groupJoined: form.groupJoined, hope: form.hope || undefined }, [bootcamp, form]);
 
   function validate(): Record<string, string> {
     const parsed = (bootcamp ? bootcampAnswers : sandboxAnswers).safeParse(answers);
@@ -139,6 +140,20 @@ export default function EventRegister({ event, closedReason, full = false, compl
 
   const card = "rounded-xl border border-slate-200 bg-white p-5";
   const Err = ({ k }: { k: string }) => (errors[k] ? <p className="mt-1.5 text-xs text-rose-600">{errors[k]}</p> : null);
+  const groupBlock = (
+    <div className={cn("rounded-lg border p-3", errors.groupJoined ? "border-rose-400 bg-rose-50/50" : "border-slate-200 bg-slate-50")}>
+      <p className="text-sm font-medium text-slate-900">Gabung grup GSIC Hub dulu</p>
+      <p className="mt-1 text-xs leading-5 text-slate-600">Info acara, link Zoom, dan pengumuman disebar lewat grup ini. Wajib masuk sebelum submit pendaftaran.</p>
+      <a href={GSIC_HUB_GROUP_URL} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-lg border border-brand-600 px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+        Buka grup <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+      </a>
+      <label className="mt-3 flex items-start gap-2 text-sm text-slate-700">
+        <input type="checkbox" checked={form.groupJoined} onChange={(e) => update({ groupJoined: e.target.checked })} aria-invalid={!!errors.groupJoined} className="mt-0.5 h-4 w-4 accent-brand-600" />
+        <span>Saya sudah masuk ke grup GSIC Hub</span>
+      </label>
+      {errors.groupJoined && <p className="mt-1.5 text-xs text-rose-600">{errors.groupJoined}</p>}
+    </div>
+  );
   const teamsHref = `/partners?event=${encodeURIComponent(event.slug)}`;
 
   if (loading || !access) return <div className={card} aria-busy="true"><div className="h-6 w-1/2 animate-pulse rounded bg-slate-100" /><div className="mt-4 h-10 animate-pulse rounded bg-slate-100" /></div>;
@@ -237,7 +252,7 @@ export default function EventRegister({ event, closedReason, full = false, compl
 
   const profileRows: [string, string][] = [
     ["Nama", userProfile?.name ?? ""], ["NIM", userProfile?.nim ?? ""], ["Fakultas", userProfile?.faculty ?? ""], ["Jurusan", userProfile?.major ?? ""],
-    ["WhatsApp", userProfile?.whatsapp ?? ""], ["Email", user.email ?? ""],
+    ["WhatsApp", userProfile?.whatsapp ?? ""], ["ID Line", userProfile?.lineId ?? ""], ["LinkedIn", userProfile?.linkedinUrl ?? ""], ["Email", user.email ?? ""],
   ];
   const ownNim = userProfile?.nim ?? null;
   const memberErr = form.members.some((m) => m.nim && nimError("ITB", m.nim)) ? "Periksa NIM anggota." : errors.teamMembers;
@@ -298,12 +313,16 @@ export default function EventRegister({ event, closedReason, full = false, compl
               <input id="ev-lect" value={form.lecturer} onChange={(e) => update({ lecturer: e.target.value })} className={cn(field(errors.lecturer), "h-11")} />
               {errors.lecturer && <p className="mt-1.5 text-xs text-rose-600">{errors.lecturer}</p>}
             </div>
+            {groupBlock}
           </div>
         ) : (
-          <div>
+          <div className="space-y-4">
+            <div>
             <label htmlFor="ev-hope" className="mb-1.5 block text-sm font-medium text-slate-700">Apa yang ingin Anda dapat? <span className="font-normal text-slate-500">(opsional, {form.hope.length}/300)</span></label>
             <textarea id="ev-hope" rows={3} maxLength={300} value={form.hope} onChange={(e) => update({ hope: e.target.value })} className={cn(field(errors.hope), "py-2.5")} />
             {errors.hope && <p className="mt-1.5 text-xs text-rose-600">{errors.hope}</p>}
+            </div>
+            {groupBlock}
           </div>
         ))}
 
@@ -320,8 +339,9 @@ export default function EventRegister({ event, closedReason, full = false, compl
                   <dt className="text-slate-500">Skema</dt><dd>{form.scheme}</dd>
                   <dt className="text-slate-500">Tim</dt><dd>{form.needsTeam ? "Butuh tim" : form.members.map((m) => m.nim).join(", ") || "-"}</dd>
                   {form.lecturer && <><dt className="text-slate-500">Dosen</dt><dd>{form.lecturer}</dd></>}
+                  <dt className="text-slate-500">Grup</dt><dd>Sudah masuk</dd>
                 </dl>
-              ) : <p className="mt-1 text-slate-700">{form.hope || "Tidak diisi"}</p>}
+              ) : <p className="mt-1 text-slate-700">{form.hope || "Tidak diisi"} <span className="text-slate-500">· Grup: sudah masuk</span></p>}
             </section>
           </div>
         )}

@@ -1,6 +1,6 @@
 // Shared by the client forms AND the API routes (single source of truth).
 import { z } from "zod";
-import { linkedinSchema, profileFields, refineFacultyMajor, refineNim } from "@/lib/validation/profile";
+import { lineIdSchema, linkedinSchema, profileFields, whatsappSchema, refineFacultyMajor, refineNim } from "@/lib/validation/profile";
 
 export const emailSchema = z
   .string({ required_error: "Email is required" })
@@ -31,7 +31,7 @@ const refineConfirm = (d: { password: string; confirm: string }, ctx: z.Refineme
 /** Step 1 of sign-up (account). `confirm` is checked here and on the server, never stored. */
 export const accountSchema = accountFields.superRefine(refineConfirm);
 
-/** Step 2 of sign-up (profile). Faculty, major and LinkedIn are required here; everything else is optional. */
+/** Step 2 of sign-up (profile). Faculty, major, NIM, LinkedIn, WhatsApp and ID Line are required here; everything else is optional. */
 export const signupProfileSchema = profileFields
   .pick({ faculty: true, major: true, year: true, nim: true, whatsapp: true, skills: true, softSkills: true, interests: true, preferredRole: true, pkmRole: true, fields: true, institution: true, githubUrl: true, lineId: true })
   .extend({
@@ -40,6 +40,8 @@ export const signupProfileSchema = profileFields
     institution: z.string({ required_error: "Enter your university" }).trim().min(2, "Enter your university").max(80),
     nim: z.string({ required_error: "Enter your NIM" }).trim().min(1, "Enter your NIM").max(30),
     linkedinUrl: linkedinSchema,
+    whatsapp: whatsappSchema,
+    lineId: lineIdSchema,
   });
 
 /** Step 2 on its own (profile). Used while the account step may hold no password, for example after a draft is restored. */
