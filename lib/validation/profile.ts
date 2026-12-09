@@ -8,12 +8,22 @@ import { FIELD_IDS, HARD_SKILLS, INTEREST_IDS, PKM_ROLE_IDS, PREFERRED_ROLE_IDS,
 const pick = (allowed: readonly string[], max: number) =>
   z.array(z.string()).max(max, `Pick at most ${max}`).transform((a) => Array.from(new Set(a.filter((x) => allowed.includes(x)))));
 
-const phone = z
-  .string()
+/** Required WhatsApp number: digits, spaces, + ( ) - only, at least 9 digits. */
+export const whatsappSchema = z
+  .string({ required_error: "WhatsApp number is required" })
   .trim()
-  .max(20)
-  .regex(/^[+0-9 ()-]*$/, "Use digits, spaces, + or - only")
-  .optional();
+  .min(1, "WhatsApp number is required")
+  .max(20, "That number is too long")
+  .regex(/^[+0-9 ()-]+$/, "Use digits, spaces, + or - only")
+  .refine((v) => v.replace(/\D/g, "").length >= 9, "Enter a valid WhatsApp number");
+
+/** Required Line ID. */
+export const lineIdSchema = z
+  .string({ required_error: "ID Line is required" })
+  .trim()
+  .min(1, "ID Line is required")
+  .max(40, "Keep it under 40 characters")
+  .regex(/^[A-Za-z0-9._@-]+$/, "Use letters, numbers, . _ - or @ only");
 
 /** Required LinkedIn profile URL, normalised to https://www.linkedin.com/in/<slug>. */
 export const linkedinSchema = z
@@ -52,7 +62,7 @@ export const profileFields = z.object({
   major: z.string().trim().max(80).optional(),
   majorCode: z.string().trim().max(10).optional(),
   year: z.coerce.number().int().min(2000).max(2100).optional(),
-  whatsapp: phone,
+  whatsapp: whatsappSchema.optional(),
   avatarUrl: z.string().trim().max(2000).refine(isAllowedAvatar, "Pick a preset or upload a photo").nullish(),
   username: z.string().trim().toLowerCase().regex(USERNAME_RE, "Use 3–20 characters: a–z, 0–9 or _").optional(),
   headline: z.string().trim().max(80, "Keep it under 80 characters").optional(),
@@ -61,7 +71,7 @@ export const profileFields = z.object({
   directoryVisible: z.boolean().optional(),
   portfolioUrl: optionalUrl(/./, "Use a full link, e.g. https://behance.net/you"),
   githubUrl: optionalUrl(/(^|\.)github\.com$/i, "Use a link like github.com/your-name"),
-  lineId: z.string().trim().max(40, "Keep it under 40 characters").regex(/^[A-Za-z0-9._@-]*$/, "Use letters, numbers, . _ - or @ only").nullish(),
+  lineId: lineIdSchema.optional(),
   achievements: z.array(achievement).max(5, "Add at most 5").optional(),
   classcardTheme: z.enum(["blue", "mint", "cream", "dark", "purple", "sunset"]).optional(),
   bio: z.string().trim().max(500, "Bio must be at most 500 characters").optional(),
@@ -119,7 +129,7 @@ export function profileToData(p: z.infer<typeof profileFields>): Record<string, 
   set("openToTeam", p.openToTeam); set("directoryVisible", p.directoryVisible); set("achievements", p.achievements);
   if (p.portfolioUrl !== undefined) out.portfolioUrl = p.portfolioUrl || null;
   if (p.githubUrl !== undefined) out.githubUrl = p.githubUrl || null;
-  if (p.lineId !== undefined) out.lineId = p.lineId || null;
+  set("lineId", p.lineId);
   set("emailConfirmed", p.emailConfirmed); set("provider", p.provider);
   if (p.lastSignInAt) { const d = new Date(p.lastSignInAt); if (!Number.isNaN(+d)) out.lastSignInAt = d; }
   return out;

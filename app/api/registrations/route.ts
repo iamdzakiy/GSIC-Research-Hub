@@ -29,7 +29,7 @@ export const POST = withErrorHandler(async (request: Request) => {
   if (!parsed.success) throw new HttpError(422, "Missing event.");
   const { eventId, answers } = parsed.data;
 
-  const missing = [!user.name && "name", !user.faculty && "faculty", !user.major && "major", !user.linkedinUrl && "LinkedIn"].filter(Boolean);
+  const missing = [!user.name && "name", !user.faculty && "faculty", !user.major && "major", !user.linkedinUrl && "LinkedIn", !user.whatsapp && "WhatsApp", !user.lineId && "ID Line"].filter(Boolean);
   if (missing.length) throw new HttpError(403, `Complete your profile first (${missing.join(", ")}).`);
 
   if (!user.nim) throw new HttpError(403, "Add your NIM to your profile first.", { nim: "Add your NIM first" });

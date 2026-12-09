@@ -152,8 +152,8 @@ export default function ProfileFields({
           </select>
         </div>
         <div>
-          <label htmlFor="whatsapp" className="mb-1.5 block text-sm font-medium text-slate-700">WhatsApp <span className="font-normal text-slate-500">(optional)</span></label>
-          <input id="whatsapp" inputMode="tel" autoComplete="tel" value={value.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} placeholder="+62 812 0000 0000" className={field(errors.whatsapp)} />
+          <label htmlFor="whatsapp" className="mb-1.5 block text-sm font-medium text-slate-700">WhatsApp</label>
+          <input id="whatsapp" required inputMode="tel" autoComplete="tel" value={value.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} placeholder="+62 812 0000 0000" className={field(errors.whatsapp)} />
           <Err k="whatsapp" />
         </div>
         <div className="sm:col-span-2">
@@ -162,8 +162,8 @@ export default function ProfileFields({
           {errors.linkedinUrl ? <p id="linkedin-err" className="mt-1.5 text-xs text-rose-600">{errors.linkedinUrl}</p> : <p className="mt-1.5 text-xs text-slate-500">Teammates check this before they contact you.</p>}
         </div>
         <div>
-          <label htmlFor="lineId" className="mb-1.5 block text-sm font-medium text-slate-700">ID Line <span className="font-normal text-slate-500">(optional)</span></label>
-          <input id="lineId" autoComplete="off" value={value.lineId} onChange={(e) => set("lineId", e.target.value)} placeholder="your.line.id" aria-invalid={!!errors.lineId} className={field(errors.lineId)} />
+          <label htmlFor="lineId" className="mb-1.5 block text-sm font-medium text-slate-700">ID Line</label>
+          <input id="lineId" required autoComplete="off" value={value.lineId} onChange={(e) => set("lineId", e.target.value)} placeholder="your.line.id" aria-invalid={!!errors.lineId} className={field(errors.lineId)} />
           <Err k="lineId" />
         </div>
         <div>

@@ -124,7 +124,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
   useEffect(() => {
     if (!touched.size && !profile.linkedinUrl) return;
     const schema = { signin: signInSchema, signup: step === 1 ? accountSchema : step === 2 ? profileStepSchema : registerSchema, magic: emailOnlySchema, forgot: emailOnlySchema, reset: resetPasswordSchema }[mode];
-    const values = mode === "signup" ? { name, email, password, confirm, ...profile, whatsapp: profile.whatsapp || undefined, preferredRole: profile.preferredRole || null, pkmRole: profile.pkmRole || null } : { name, email, password, confirm };
+    const values = mode === "signup" ? { name, email, password, confirm, ...profile, preferredRole: profile.preferredRole || null, pkmRole: profile.pkmRole || null } : { name, email, password, confirm };
     const parsed = schema.safeParse(values);
     const fe = parsed.success ? {} : fieldErrors(parsed.error);
     const keys = new Set(touched);
@@ -172,7 +172,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
 
     // 1) client-side validation (same zod schemas as the server)
     const schema = { signin: signInSchema, signup: step === 1 ? accountSchema : step === 2 ? profileStepSchema : registerSchema, magic: emailOnlySchema, forgot: emailOnlySchema, reset: resetPasswordSchema }[mode];
-    const values = mode === "signup" ? { name, email, password, confirm, ...profile, whatsapp: profile.whatsapp || undefined, preferredRole: profile.preferredRole || null, pkmRole: profile.pkmRole || null } : { name, email, password, confirm };
+    const values = mode === "signup" ? { name, email, password, confirm, ...profile, preferredRole: profile.preferredRole || null, pkmRole: profile.pkmRole || null } : { name, email, password, confirm };
     const parsed = schema.safeParse(values);
     if (!parsed.success) {
       const fe = fieldErrors(parsed.error);
