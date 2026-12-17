@@ -5,18 +5,23 @@ import { useEffect, useRef, useState } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Users, X } from "lucide-react";
 import { GSIC_HUB_GROUP_URL } from "@/lib/community";
+import { confetti } from "@/lib/confetti";
+
+const greet = () => { const h = new Date().getHours(); return h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 18 ? "Selamat sore" : "Selamat malam"; };
 
 const ytId = (u: string) => u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/)?.[1];
 
 export default function VideoPopup({ videoUrl, title, delayMs = 900 }: { videoUrl: string; title: string; delayMs?: number }) {
   const [open, setOpen] = useState(false);
+  const [hello, setHello] = useState("Selamat datang");
   const closeRef = useRef<HTMLButtonElement>(null);
   const vid = ytId(videoUrl);
 
   useEffect(() => {
     if (!vid) return;
-    const t = setTimeout(() => setOpen(true), delayMs);
-    return () => clearTimeout(t);
+    const t = setTimeout(() => { setHello(greet()); setOpen(true); }, delayMs);
+    const c = setTimeout(() => confetti("welcome"), delayMs + 350);
+    return () => { clearTimeout(t); clearTimeout(c); };
   }, [delayMs, vid]);
 
   const close = () => setOpen(false);
@@ -54,9 +59,9 @@ export default function VideoPopup({ videoUrl, title, delayMs = 900 }: { videoUr
             </button>
 
             <m.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.12, ease: [0.22, 1, 0.36, 1] }} className="relative px-5 pb-2 pt-6 sm:px-8 sm:pt-8">
-              <p className="label-mono text-mint">GSIC Research Sandbox</p>
+              <p className="label-mono text-mint">{hello}, welcome to GSIC Hub</p>
               <h2 className="mt-2 pr-8 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">{title}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-300">Ketinggalan sesinya? Tonton rekamannya di sini.</p>
+              <p className="mt-2 text-sm leading-6 text-slate-300">Senang kamu mampir. Ketinggalan sesinya? Tonton rekaman GSIC Research Sandbox di sini.</p>
             </m.div>
 
             <m.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.24, ease: [0.22, 1, 0.36, 1] }} className="relative mx-5 mt-4 overflow-hidden rounded-xl bg-black ring-1 ring-white/10 sm:mx-8">
