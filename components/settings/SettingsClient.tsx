@@ -12,6 +12,7 @@ import AvatarPicker from "@/components/settings/AvatarPicker";
 import { btnPrimary, btnSecondary, chip, input } from "@/components/hub/buttons";
 import { callApi } from "@/components/teams/shared";
 import { confetti } from "@/lib/confetti";
+import ProfileMeter from "@/components/journey/ProfileMeter";
 import { deleteAccount, removeCv, updateUserProfile, uploadAvatar, uploadCv } from "@/services/userService";
 import { COMPETITION_CATEGORIES } from "@/lib/competitions";
 import { NOTIFY_KINDS } from "@/lib/notify-kinds";
@@ -123,6 +124,7 @@ export default function SettingsClient() {
         </ul>
       </nav>
       <div className="min-w-0 space-y-6">
+        <ProfileMeter profile={userProfile} />
         <Card id="profile" title="Profile" note="Used for matching and shown on your partner posts. It syncs to the GSIC matching sheet.">
           <label htmlFor="st-name" className="mb-1.5 block text-sm font-medium text-ink">Full name</label>
           <input id="st-name" value={name} onChange={(e) => setName(e.target.value)} className={input()} />
