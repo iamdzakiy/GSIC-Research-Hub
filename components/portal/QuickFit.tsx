@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
 import { cn } from "@/lib/cn";
+import { INTERESTS, labelOf } from "@/lib/profile-options";
 
 /** One-tap filters built from the signed-in profile (major and interests). Writes the same `?q=` the search box uses. */
 export default function QuickFit() {
@@ -23,7 +24,7 @@ export default function QuickFit() {
     );
   }
 
-  const chips = [userProfile?.major, ...(userProfile?.interests ?? [])].filter((v): v is string => !!v && v.trim().length > 0).slice(0, 6);
+  const chips = [userProfile?.major, ...(userProfile?.interests ?? []).map((i) => labelOf(INTERESTS, i))].filter((v): v is string => !!v && v.trim().length > 0).slice(0, 6);
   if (!chips.length) {
     return (
       <p className="mt-3 text-sm text-slate-600">
