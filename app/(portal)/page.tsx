@@ -9,6 +9,7 @@ import CompetitionCard from "@/components/hub/CompetitionCard";
 import PartnerCard from "@/components/hub/PartnerCard";
 import CampusSilhouette from "@/components/hub/CampusSilhouette";
 import { HeroMark, HeroWords } from "@/components/hub/HeroIntro";
+import VideoPopup from "@/components/hub/VideoPopup";
 import CampusLinks from "@/components/hub/CampusLinks";
 import DeadlineTicker from "@/components/hub/DeadlineTicker";
 import DayPlate from "@/components/hub/DayPlate";
@@ -55,6 +56,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <VideoPopup id="sandbox-recap-2026-12" videoUrl="https://youtu.be/tMVDaB8SY6c" title="Rekaman GSIC Research Sandbox" />
       {/* HERO: navy, blueprint, one huge statement */}
       <section className="hero relative overflow-hidden bg-navy text-white">
         <div className="bp-grid-dark absolute inset-0" aria-hidden="true" />

@@ -9,6 +9,8 @@ interface VideoModalProps {
   onClose: () => void;
   videoUrl: string;
   title: string;
+  /** Default true (opened by a click). Pass false for pop-ups that open on their own. */
+  autoplay?: boolean;
 }
 
 /**
@@ -17,7 +19,7 @@ interface VideoModalProps {
  * - YouTube: https://www.youtube.com/watch?v=VIDEO_ID  |  https://youtu.be/VIDEO_ID
  * - Instagram: https://www.instagram.com/reel/SHORTCODE/ | https://www.instagram.com/p/SHORTCODE/
  */
-function getEmbedUrl(url: string): { type: "youtube" | "instagram"; embed: string } | null {
+function getEmbedUrl(url: string, autoplay = true): { type: "youtube" | "instagram"; embed: string } | null {
   // YouTube
   const ytMatch = url.match(
     /(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
@@ -25,7 +27,7 @@ function getEmbedUrl(url: string): { type: "youtube" | "instagram"; embed: strin
   if (ytMatch) {
     return {
       type: "youtube",
-      embed: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0&modestbranding=1`,
+      embed: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=${autoplay ? 1 : 0}&rel=0&modestbranding=1`,
     };
   }
 
@@ -45,8 +47,8 @@ function getEmbedUrl(url: string): { type: "youtube" | "instagram"; embed: strin
   return null;
 }
 
-export default function VideoModal({ open, onClose, videoUrl, title }: VideoModalProps) {
-  const embed = videoUrl ? getEmbedUrl(videoUrl) : null;
+export default function VideoModal({ open, onClose, videoUrl, title, autoplay = true }: VideoModalProps) {
+  const embed = videoUrl ? getEmbedUrl(videoUrl, autoplay) : null;
 
   const close = () => onClose();
 
