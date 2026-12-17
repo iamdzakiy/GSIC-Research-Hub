@@ -18,7 +18,8 @@ import Blank from "@/components/hub/Blank";
 import CountUp from "@/components/portal/CountUp";
 import Reveal from "@/components/portal/Reveal";
 import { btnPrimary, btnSecondary } from "@/components/hub/buttons";
-import { ScrollHero, ScrollSpine } from "@/components/motion/ScrollFx";
+import { ScrollHero, ScrollMarquee, ScrollSpine } from "@/components/motion/ScrollFx";
+import { ScrollStory, StackCards } from "@/components/motion/ScrollStory";
 import SeriesBand from "@/components/blog/SeriesBand";
 import { BOOTCAMP_SERIES, bootcampRunning, getSeriesParts } from "@/lib/blog-series";
 
@@ -93,6 +94,13 @@ export default async function HomePage() {
         </dl>
       </section>
 
+      <ScrollStory chapters={[
+        { kicker: "Find", title: "Every competition, sorted by the hour it closes.", body: "BCC, BPC, case competitions, hackathons and PKM in one list, so the deadline you would have missed is the first thing you see.", stat: { value: openComps, label: "competitions open now" }, items: closing.slice(0, 3).map((c) => c.title), href: "/competitions", cta: "Browse competitions" },
+        { kicker: "Team", title: "Meet the person your team is missing.", body: "Post the role you need, or answer a post. The analyst, designer or engineer you are looking for is already at ITB.", stat: { value: openPosts, label: "partner posts open" }, items: posts.slice(0, 3).map((p) => p.title), href: "/partners", cta: "Find a partner" },
+        { kicker: "Grow", title: "Learn it with people who have done it.", body: "The PKM Bootcamp takes an idea to a fundable proposal. The Sandbox puts people from different majors on one problem.", stat: { value: SERIES.length, label: "GSIC programs" }, items: [...SERIES], href: "/events", cta: "See programs" },
+        { kicker: "Belong", title: "One community, one place for updates.", body: "Members from every faculty share openings, results and what they learned. Join the group to hear first.", stat: { value: members, label: "members on the Hub" }, items: ["Join the GSIC Hub group", "Share and save opportunities", "Track your progress in Rapor"], href: "/about", cta: "About GSIC" },
+      ]} />
+
       {seriesParts.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
           <SeriesBand series={BOOTCAMP_SERIES} parts={seriesParts} heading="PKM Bootcamp reading list" />
@@ -152,6 +160,21 @@ export default async function HomePage() {
       </section>
 
       </ScrollSpine>
+
+      <section className="bg-slate-50 px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <Head kicker="More on the Hub" title="Everything around the competition" />
+          <StackCards items={[
+            { kicker: "Opportunities", title: "Scholarships, grants and more.", body: "A directory of scholarships, competitions and research grants for ITB students. Filter by level, type and benefit.", href: "/opportunities", cta: "Open the directory", tone: "navy", chips: ["Scholarships", "Research grants", "Competitions"] },
+            { kicker: "PKM guide", title: "Write a PKM proposal that gets funded.", body: "Schemes, the four-episode bootcamp, proposal coaching and a reference timeline.", href: "/pkm", cta: "Read the PKM guide", tone: "brand", chips: ["Episode 1 · Problem", "Episode 2 · Design", "Episode 3 · Proposal", "Episode 4 · Submit"] },
+            { kicker: "Programs", title: "Bootcamp and Sandbox, on the calendar.", body: "Hands-on sessions to build, test and pitch ideas with people from other majors. Register right here.", href: "/events", cta: "See events", tone: "mint", chips: [...SERIES, "Live sessions", "Recordings"] },
+            { kicker: "Rapor", title: "See your own progress.", body: "Your progress in each event, in one place, so you know what is done and what is next.", href: "/rapor", cta: "Open your Rapor", tone: "cream", chips: ["Your events", "Assessments"] },
+            { kicker: "Gallery", title: "Photos from the sessions.", body: "Moments from GSIC bootcamps, sandboxes and community events.", href: "/gallery", cta: "Open the gallery", tone: "slate", chips: ["Bootcamp", "Sandbox", "Community"] },
+          ]} />
+        </div>
+      </section>
+
+      <div className="overflow-hidden bg-white"><ScrollMarquee words={["Find the competition", "Find the team", "Build with ITB"]} /></div>
 
       {/* PROGRAMS: dark panels */}
       <section className="-mb-20 bg-navy pb-20 text-white">

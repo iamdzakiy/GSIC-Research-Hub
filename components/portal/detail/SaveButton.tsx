@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { confetti } from "@/lib/confetti";
 import { useRouter } from "next/navigation";
 import { Bookmark } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
@@ -31,6 +32,7 @@ export default function SaveButton({ opportunityId, next }: { opportunityId: str
     try {
       const res = await apiFetch("/api/saved", { method: want ? "POST" : "DELETE", body: JSON.stringify({ opportunityId }) });
       if (!res.ok) throw new Error();
+      if (want) confetti("saved");
     } catch {
       setSaved(!want);
       toast("error", "Could not update your saved list.");
