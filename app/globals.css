@@ -194,3 +194,8 @@
   .article-prose .h-anchor { display: none; }
   .article-prose .callout { border-color: #999 !important; background: #fff !important; }
 }
+
+/* ---- Ambient orbs behind the hero: slow drift, transform only. Reduced motion collapses the duration globally. ---- */
+@keyframes orb-drift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(40px, -28px, 0) scale(1.12); } }
+.orb-a { animation: orb-drift 14s ease-in-out infinite; }
+.orb-b { animation: orb-drift 18s ease-in-out -6s infinite reverse; }
