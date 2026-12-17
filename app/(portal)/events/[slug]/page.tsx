@@ -113,6 +113,7 @@ export default async function EventPage({ params }: Props) {
             closedReason={isCompleted ? null : closed}
             full={seatsLeft === 0}
             completed={isCompleted ? { recap: e.recap } : null}
+            when={exact && e.startDate && e.endDate ? { startIso: new Date(e.startDate).toISOString(), endIso: new Date(e.endDate).toISOString(), location: e.location || "" } : null}
           />
         </aside>
       </div>

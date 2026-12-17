@@ -7,6 +7,7 @@ import { ArrowLeft, Check, ExternalLink, Loader2 } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
 import { useNimGate } from "@/components/portal/NimGate";
 import TeamMembers, { type MemberRow } from "@/components/events/TeamMembers";
+import AddToCalendar, { type CalendarWhen } from "@/components/events/AddToCalendar";
 import SaveStatus from "@/components/motion/SaveStatus";
 import { useToast } from "@/components/ui/Toast";
 import { apiFetch } from "@/lib/apiFetch";
@@ -25,6 +26,8 @@ interface Props {
   full?: boolean;
   /** Set once an admin marked the event completed. */
   completed?: { recap: string | null } | null;
+  /** Exact schedule, only when the date is fixed. Enables add-to-calendar. */
+  when?: CalendarWhen | null;
 }
 interface Reg { id: string; status: string; details: Record<string, unknown> | null; canEdit: boolean }
 interface Access { signedIn: boolean; registered: boolean; waitlisted?: boolean; position?: number | null; interested?: boolean; meetingUrl: string | null; registration?: Reg | null }
@@ -42,7 +45,7 @@ function fromDetails(d: Record<string, unknown> | null): RegistrationDraft {
   };
 }
 
-export default function EventRegister({ event, closedReason, full = false, completed = null }: Props) {
+export default function EventRegister({ event, closedReason, full = false, completed = null, when = null }: Props) {
   const { user, userProfile, loading } = useAuth();
   const { toast } = useToast();
   const nimGate = useNimGate();
@@ -215,6 +218,7 @@ export default function EventRegister({ event, closedReason, full = false, compl
             </ol>
           </div>
         )}
+        {!waitlisted && when && typeof window !== "undefined" ? <AddToCalendar id={event.id} title={event.title} when={when} url={`${window.location.origin}/events/${event.slug}`} /> : null}
         {access.meetingUrl ? (
           <a href={access.meetingUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700">
             Buka tautan Zoom <ExternalLink className="h-4 w-4" aria-hidden="true" />

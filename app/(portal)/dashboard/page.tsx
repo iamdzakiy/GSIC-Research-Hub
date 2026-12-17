@@ -8,6 +8,7 @@ import { INTERESTS, PREFERRED_ROLES, labelOf } from "@/lib/profile-options";
 import dynamic from "next/dynamic";
 import DraftsBlock from "@/components/portal/dashboard/DraftsBlock";
 import { NimBanner } from "@/components/portal/NimGate";
+import OnboardingWizard from "@/components/journey/OnboardingWizard";
 import JourneyGuide from "@/components/journey/JourneyGuide";
 import HomeHooks from "@/components/portal/dashboard/HomeHooks";
 import MyEvents from "@/components/portal/dashboard/MyEvents";
@@ -120,6 +121,7 @@ export default function DashboardPage() {
         <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
           {tab === "ringkasan" && (
             <div className="space-y-4">
+              <OnboardingWizard welcome={welcome} />
               <JourneyGuide profile={userProfile} eventCount={rapor?.events.length ?? 0} welcome={welcome} />
               <NimBanner />
               <DraftsBlock />
