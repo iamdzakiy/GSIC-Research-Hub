@@ -8,6 +8,8 @@ import { COMPETITION_CATEGORIES } from "@/lib/competitions";
 import CompetitionCard from "@/components/hub/CompetitionCard";
 import PartnerCard from "@/components/hub/PartnerCard";
 import CampusSilhouette from "@/components/hub/CampusSilhouette";
+import EventCountdown from "@/components/hub/EventCountdown";
+import ForYouCard from "@/components/hub/ForYouCard";
 import { HeroMark, HeroWords } from "@/components/hub/HeroIntro";
 import VideoPopup from "@/components/hub/VideoPopup";
 import CampusLinks from "@/components/hub/CampusLinks";
@@ -62,6 +64,12 @@ export default async function HomePage() {
     ...scholarships.map((o) => ({ slug: o.slug, href: `/opportunities/${o.slug}`, title: o.title, days: daysTo(o.deadline), cat: "Scholarship" })),
     ...closing.map((c) => ({ slug: c.slug, href: `/competitions/${c.slug}`, title: c.title, days: daysTo(c.deadline), cat: c.category ? categoryLabel(c.category) : undefined })),
   ];
+  const forYou = [
+    ...scholarships.map((o) => ({ href: `/opportunities/${o.slug}`, title: o.title, org: o.organizer, kind: "scholarship", category: null, days: daysTo(o.deadline) })),
+    ...closing.map((c) => ({ href: `/competitions/${c.slug}`, title: c.title, org: c.organizer, kind: "competition", category: c.category, days: daysTo(c.deadline) })),
+  ].sort((a, b) => a.days - b.days);
+  // Next event with a fixed start time (TBA and coming-soon events have none).
+  const nextEvent = events.filter((e) => !e.comingSoon && !e.dateLabel && e.startDate && e.startDate > now).sort((a, b) => a.startDate!.getTime() - b.startDate!.getTime())[0];
   const cats = [
     { id: "scholarship", short: "Scholarships", label: "Funding for tuition and living costs", href: "/opportunities?type=scholarship" },
     ...COMPETITION_CATEGORIES.filter((c) => c.id !== "other").slice(0, 11).map((c) => ({ id: c.id, short: c.short, label: c.label, href: `/competitions?cat=${c.id}` })),
@@ -90,9 +98,11 @@ export default async function HomePage() {
             <Link href="/competitions" className="press inline-flex h-12 items-center gap-2 rounded-lg border border-white/25 px-6 text-sm font-semibold text-white hover:border-mint hover:text-mint">See competitions</Link>
             <Link href="/partners" className="press inline-flex h-12 items-center gap-2 rounded-lg border border-white/25 px-6 text-sm font-semibold text-white hover:border-mint hover:text-mint">Find a partner</Link>
           </div>
+          {nextEvent?.startDate && <EventCountdown title={nextEvent.title} href={eventHref(nextEvent)} startIso={nextEvent.startDate.toISOString()} />}
         </div>
       </ScrollHero>
       <DeadlineTicker items={ticker} />
+      <ForYouCard items={forYou} />
 
       {/* NUMBERS */}
       <section className="border-b border-slate-200 bg-white">
