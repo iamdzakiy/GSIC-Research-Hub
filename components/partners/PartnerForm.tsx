@@ -2,6 +2,7 @@
 // Create a Seeking Partner post. Picking a listed competition fills the category, suggests roles for it,
 // and caps the post's deadline at the competition's registration close.
 import { useEffect, useMemo, useState } from "react";
+import { confetti } from "@/lib/confetti";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Plus, X } from "lucide-react";
@@ -89,7 +90,7 @@ export default function PartnerForm() {
     setBusy(true);
     const r = await callApi<{ id: string }>("/api/teams/calls", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     setBusy(false);
-    if (r.ok) { await draft.clear(); toast("success", "Your post is live."); return router.push(`/partners/${r.data.id}`); }
+    if (r.ok) { await draft.clear(); toast("success", "Your post is live."); confetti("post"); return router.push(`/partners/${r.data.id}`); }
     setErrors({ ...(r.fieldErrors ?? {}), form: r.error });
   }
 

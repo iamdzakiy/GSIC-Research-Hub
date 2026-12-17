@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { confetti } from "@/lib/confetti";
 import Link from "next/link";
 import { ArrowLeft, Check, ExternalLink, Loader2 } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
@@ -116,7 +117,7 @@ export default function EventRegister({ event, closedReason, full = false, compl
       if (!res.ok || b?.ok === false) { setErrors({ ...(b?.fieldErrors ?? {}), form: b?.error ?? "Could not register." }); if (b?.fieldErrors) setStep(2); return; }
       await draft.clear();
       if (editing) { toast("success", "Perubahan tersimpan."); setEditing(false); }
-      else { setJustDone(b?.status === "waitlisted" ? "waitlisted" : "confirmed"); toast("success", b?.status === "waitlisted" ? "Kamu masuk daftar tunggu." : "You are registered. A confirmation email is on its way."); }
+      else { confetti(b?.status === "waitlisted" ? "waitlist" : "event"); setJustDone(b?.status === "waitlisted" ? "waitlisted" : "confirmed"); toast("success", b?.status === "waitlisted" ? "Kamu masuk daftar tunggu." : "You are registered. A confirmation email is on its way."); }
       await loadAccess();
     } catch {
       setErrors({ form: "Could not reach the server. Check your connection." });

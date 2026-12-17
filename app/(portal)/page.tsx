@@ -18,7 +18,7 @@ import Blank from "@/components/hub/Blank";
 import CountUp from "@/components/portal/CountUp";
 import Reveal from "@/components/portal/Reveal";
 import { btnPrimary, btnSecondary } from "@/components/hub/buttons";
-import { ScrollHero, ScrollSpine } from "@/components/motion/ScrollFx";
+import { ScrollHero, ScrollMarquee, ScrollSpine } from "@/components/motion/ScrollFx";
 import SeriesBand from "@/components/blog/SeriesBand";
 import { BOOTCAMP_SERIES, bootcampRunning, getSeriesParts } from "@/lib/blog-series";
 
@@ -152,6 +152,8 @@ export default async function HomePage() {
       </section>
 
       </ScrollSpine>
+
+      <div className="overflow-hidden bg-white"><ScrollMarquee words={["Find the competition", "Find the team", "Build with ITB"]} /></div>
 
       {/* PROGRAMS: dark panels */}
       <section className="-mb-20 bg-navy pb-20 text-white">

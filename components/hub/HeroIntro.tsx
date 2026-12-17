@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId } from "react";
 import Image from "next/image";
+import { confetti } from "@/lib/confetti";
 import { LogoGradientDef } from "@/components/motion/Progress";
 
 export const HERO_FLAG = "gsic_hero_played";
@@ -15,7 +16,7 @@ export function HeroMark({ size = 72 }: { size?: number }) {
     return () => clearTimeout(t);
   }, []);
   return (
-    <span className="hero-mark block shrink-0" style={{ width: size, height: size }}>
+    <span className="hero-mark block shrink-0 cursor-pointer" style={{ width: size, height: size }} onClick={() => confetti("event")}>
       <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
         <defs><LogoGradientDef id={id} /></defs>
         <circle cx="50" cy="50" r="41" pathLength={1} stroke={`url(#${id})`} strokeWidth="2" strokeLinecap="round" transform="rotate(-38 50 50)" />

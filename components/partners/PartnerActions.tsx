@@ -2,6 +2,7 @@
 // The interactive side of a partner post. Logged out: read-only with a sign-in nudge. Responder: pick a role,
 // write a note, see status and (after accept) the owner's contact. Owner: responses, accept/decline, extend, filled, close.
 import { useCallback, useEffect, useState } from "react";
+import { confetti } from "@/lib/confetti";
 import Link from "next/link";
 import { Flag, Loader2 } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
@@ -70,7 +71,7 @@ export default function PartnerActions({ id, open }: { id: string; open: boolean
     setBusy("respond");
     const r = await callApi(`/api/teams/calls/${id}/apply`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(parsed.data) });
     setBusy("");
-    if (r.ok) { toast("success", "Sent. You will get an email when they reply."); setErrors({}); void load(); } else setErrors({ ...(r.fieldErrors ?? {}), form: r.error });
+    if (r.ok) { toast("success", "Sent. You will get an email when they reply."); confetti("sent"); setErrors({}); void load(); } else setErrors({ ...(r.fieldErrors ?? {}), form: r.error });
   }
   async function report() {
     const reason = window.prompt("What is wrong with this post? (optional)");

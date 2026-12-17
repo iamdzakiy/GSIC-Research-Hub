@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { confetti } from "@/lib/confetti";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Plus } from "lucide-react";
@@ -110,6 +111,7 @@ function MyCalls() {
     setBusy(id);
     const r = await call(`/api/teams/applications/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
     setBusy("");
+    if (r.ok && status === "accepted") confetti("match");
     if (r.ok) toast("success", status === "accepted" ? "Accepted. Contact details are now visible." : "Declined."); else toast("error", r.error);
     void load();
   }

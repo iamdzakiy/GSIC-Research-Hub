@@ -46,3 +46,19 @@ export function Drift({ children, distance = 40, className }: { children: React.
   const x = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : distance, reduce ? 0 : -distance]);
   return <m.div ref={ref} style={{ x }} className={cn("will-change-transform", className)}>{children}</m.div>;
 }
+
+/** A band of big outlined words that slides sideways as you scroll past, two rows in opposite directions. */
+export function ScrollMarquee({ words, className }: { words: string[]; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const a = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : "6%", reduce ? 0 : "-26%"]);
+  const b = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : "-26%", reduce ? 0 : "6%"]);
+  const row = (words.join("  ·  ") + "  ·  ").repeat(3);
+  return (
+    <div ref={ref} aria-hidden="true" className={cn("select-none overflow-hidden py-6 sm:py-10", className)}>
+      <m.p style={{ x: a }} className="whitespace-nowrap font-display text-5xl font-bold uppercase leading-none tracking-tight text-transparent [-webkit-text-stroke:1.5px_rgb(var(--navy-900)/0.55)] sm:text-8xl will-change-transform">{row}</m.p>
+      <m.p style={{ x: b }} className="mt-2 whitespace-nowrap font-display text-5xl font-bold uppercase leading-none tracking-tight text-brand-600/90 sm:mt-4 sm:text-8xl will-change-transform">{row}</m.p>
+    </div>
+  );
+}
