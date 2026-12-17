@@ -56,7 +56,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <VideoPopup id="sandbox-recap-2026-12" videoUrl="https://youtu.be/tMVDaB8SY6c" title="Rekaman GSIC Research Sandbox" />
+      <VideoPopup id="sandbox-recap-2026-12" videoUrl="https://youtu.be/tMVDaB8SY6c" title="Rekaman Sandbox: Pulau Energi Terbarukan" />
       {/* HERO: navy, blueprint, one huge statement */}
       <section className="hero relative overflow-hidden bg-navy text-white">
         <div className="bp-grid-dark absolute inset-0" aria-hidden="true" />
