@@ -1,7 +1,6 @@
 "use client";
-// One-time announcement: recording video + invite to the GSIC Hub group.
-// Opens shortly after load and stays closed for that `id` once dismissed (localStorage).
-// Change `id` to announce something new.
+// Announcement: recording video + invite to the GSIC Hub group.
+// Opens shortly after every load of the page it is mounted on. Closing it only hides it until the next visit.
 import { useEffect, useRef, useState } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Users, X } from "lucide-react";
@@ -9,23 +8,18 @@ import { GSIC_HUB_GROUP_URL } from "@/lib/community";
 
 const ytId = (u: string) => u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/)?.[1];
 
-export default function VideoPopup({ id, videoUrl, title, delayMs = 1200 }: { id: string; videoUrl: string; title: string; delayMs?: number }) {
+export default function VideoPopup({ videoUrl, title, delayMs = 900 }: { videoUrl: string; title: string; delayMs?: number }) {
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const key = `gsic_video_popup_${id}`;
   const vid = ytId(videoUrl);
 
   useEffect(() => {
     if (!vid) return;
-    try { if (localStorage.getItem(key)) return; } catch { /* storage blocked: show once per load */ }
     const t = setTimeout(() => setOpen(true), delayMs);
     return () => clearTimeout(t);
-  }, [key, delayMs, vid]);
+  }, [delayMs, vid]);
 
-  const close = () => {
-    setOpen(false);
-    try { localStorage.setItem(key, "1"); } catch { /* private mode */ }
-  };
+  const close = () => setOpen(false);
 
   useEffect(() => {
     if (!open) return;
@@ -59,13 +53,13 @@ export default function VideoPopup({ id, videoUrl, title, delayMs = 1200 }: { id
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <div className="relative px-5 pb-2 pt-6 sm:px-8 sm:pt-8">
+            <m.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.12, ease: [0.22, 1, 0.36, 1] }} className="relative px-5 pb-2 pt-6 sm:px-8 sm:pt-8">
               <p className="label-mono text-mint">GSIC Research Sandbox</p>
               <h2 className="mt-2 pr-8 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">{title}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-300">Ketinggalan sesinya? Tonton rekamannya di sini.</p>
-            </div>
+            </m.div>
 
-            <div className="relative mx-5 mt-4 overflow-hidden rounded-xl bg-black ring-1 ring-white/10 sm:mx-8">
+            <m.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.24, ease: [0.22, 1, 0.36, 1] }} className="relative mx-5 mt-4 overflow-hidden rounded-xl bg-black ring-1 ring-white/10 sm:mx-8">
               <div className="relative pt-[56.25%]">
                 <iframe
                   src={`https://www.youtube.com/embed/${vid}?rel=0&modestbranding=1`}
@@ -75,21 +69,21 @@ export default function VideoPopup({ id, videoUrl, title, delayMs = 1200 }: { id
                   className="absolute inset-0 h-full w-full border-0"
                 />
               </div>
-            </div>
+            </m.div>
 
-            <div className="relative m-5 mt-5 flex flex-col gap-4 rounded-xl border border-mint/25 bg-mint/10 p-4 sm:mx-8 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
+            <m.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.36, ease: [0.22, 1, 0.36, 1] }} className="relative m-5 mt-5 flex flex-col gap-4 rounded-xl border border-mint/25 bg-mint/10 p-4 sm:mx-8 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
-                <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-mint/20 text-mint"><Users className="h-5 w-5" aria-hidden="true" /></span>
+                <m.span animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }} className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-mint/20 text-mint"><Users className="h-5 w-5" aria-hidden="true" /></m.span>
                 <div>
                   <p className="font-semibold text-white">Masuk grup GSIC Hub</p>
                   <p className="text-sm leading-5 text-slate-300">Dapat info lomba, event, dan peluang terbaru lebih dulu.</p>
                 </div>
               </div>
               <a href={GSIC_HUB_GROUP_URL} target="_blank" rel="noopener noreferrer" onClick={close}
-                className="press inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-mint px-5 text-sm font-semibold text-navy transition-colors hover:bg-mint-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                Gabung grup <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                className="group press inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-mint px-5 text-sm font-semibold text-navy transition-colors hover:bg-mint-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                Gabung grup <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
               </a>
-            </div>
+            </m.div>
           </m.div>
         </m.div>
       )}
