@@ -8,7 +8,8 @@ import FilterSidebar from "@/components/portal/FilterSidebar";
 import SearchBox from "@/components/portal/SearchBox";
 import SortSelect from "@/components/portal/SortSelect";
 import Pagination from "@/components/portal/Pagination";
-import EmptyState from "@/components/portal/EmptyState";
+import OpportunitiesEmpty from "@/components/portal/OpportunitiesEmpty";
+import QuickFit from "@/components/portal/QuickFit";
 import { parseFilters, toQueryString } from "@/lib/opportunity-query";
 import { getTypeCounts, queryOpportunities } from "@/lib/opportunities";
 import TypeTabs from "@/components/portal/TypeTabs";
@@ -56,17 +57,14 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
               <SearchBox label="Search opportunities" placeholder="Search scholarships, competitions, organizers…" value={filters.q} />
               <SortSelect value={filters.sort} />
             </div>
+            <QuickFit />
             <p className="mt-3 text-sm text-slate-500" aria-live="polite">
               Showing <span className="font-medium text-slate-700">{result.total}</span> {result.total === 1 ? "opportunity" : "opportunities"}
             </p>
 
             <div className="mt-4 space-y-4">
               {result.items.length === 0 ? (
-                <EmptyState title="No matching opportunities" hint="Try different keywords or remove some filters.">
-                  <Link href="/opportunities" className="text-sm font-medium text-brand-700 hover:underline">
-                    Clear all filters
-                  </Link>
-                </EmptyState>
+                <OpportunitiesEmpty filters={filters} />
               ) : (
                 result.items.map((item) => <ListingCard key={item.id} item={item} />)
               )}
