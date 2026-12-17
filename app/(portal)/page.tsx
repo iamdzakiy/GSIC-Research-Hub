@@ -18,6 +18,7 @@ import Blank from "@/components/hub/Blank";
 import CountUp from "@/components/portal/CountUp";
 import Reveal from "@/components/portal/Reveal";
 import { btnPrimary, btnSecondary } from "@/components/hub/buttons";
+import { ScrollHero, ScrollSpine } from "@/components/motion/ScrollFx";
 import SeriesBand from "@/components/blog/SeriesBand";
 import { BOOTCAMP_SERIES, bootcampRunning, getSeriesParts } from "@/lib/blog-series";
 
@@ -25,13 +26,13 @@ export const dynamic = "force-dynamic";
 
 function Head({ kicker, title, href, cta }: { kicker: string; title: string; href?: string; cta?: string }) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-4">
+    <Reveal className="mb-6 flex items-end justify-between gap-4">
       <div>
         <p className="label-mono text-brand-700">{kicker}</p>
         <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">{title}</h2>
       </div>
       {href && <Link href={href} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-800">{cta ?? "See all"} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
-    </div>
+    </Reveal>
   );
 }
 
@@ -58,9 +59,10 @@ export default async function HomePage() {
     <>
       <VideoPopup videoUrl="https://youtu.be/tMVDaB8SY6c" title="Rekaman Sandbox: Pulau Energi Terbarukan" />
       {/* HERO: navy, blueprint, one huge statement */}
-      <section className="hero relative overflow-hidden bg-navy text-white">
+      <ScrollHero className="hero relative overflow-hidden bg-navy text-white" bg={<>
         <div className="bp-grid-dark absolute inset-0" aria-hidden="true" />
         <CampusSilhouette draw className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto w-full max-w-[1500px] text-brand-400/50 [--draw-delay:1.5s]" strokeWidth={1.2} />
+      </>}>
         <div className="relative mx-auto max-w-7xl px-4 pb-28 pt-14 sm:px-6 sm:pb-36 lg:px-8 lg:pt-20">
           <div className="flex items-center gap-4">
             <HeroMark size={64} />
@@ -76,7 +78,7 @@ export default async function HomePage() {
             <Link href="/partners" className="press inline-flex h-12 items-center gap-2 rounded-lg border border-white/25 px-6 text-sm font-semibold text-white hover:border-mint hover:text-mint">Find a partner</Link>
           </div>
         </div>
-      </section>
+      </ScrollHero>
       <DeadlineTicker items={ticker} />
 
       {/* NUMBERS */}
@@ -97,16 +99,17 @@ export default async function HomePage() {
         </section>
       )}
 
+      <ScrollSpine>
       {/* CATEGORIES */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <Head kicker="Browse by type" title="What are you looking to enter?" />
         <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-300 bg-slate-300 sm:grid-cols-3 lg:grid-cols-4">
           {cats.map((c, i) => (
             <li key={c.id} className="bg-white">
-              <Link href={`/competitions?cat=${c.id}`} className="tile flex h-full min-h-[7.5rem] flex-col justify-between border border-transparent p-5">
+              <Reveal index={i} className="h-full"><Link href={`/competitions?cat=${c.id}`} className="tile flex h-full min-h-[7.5rem] flex-col justify-between border border-transparent p-5">
                 <span className="tile-n tnum label-mono text-ink-3">{String(i + 1).padStart(2, "0")}</span>
                 <span><span className="block font-display text-2xl font-bold tracking-tight">{c.short}</span><span className="mt-0.5 block text-sm opacity-70">{c.label}</span></span>
-              </Link>
+              </Link></Reveal>
             </li>
           ))}
         </ul>
@@ -120,7 +123,7 @@ export default async function HomePage() {
             <ol className="divide-y divide-slate-300 border-y border-slate-300">
               {closing.map((c, i) => (
                 <li key={c.id}>
-                  <Link href={`/competitions/${c.slug}`} className="group grid grid-cols-[2rem_1fr_auto] items-center gap-4 py-5 transition-colors hover:bg-white sm:grid-cols-[3rem_1fr_9rem_auto] sm:px-3">
+                  <Reveal index={i}><Link href={`/competitions/${c.slug}`} className="group grid grid-cols-[2rem_1fr_auto] items-center gap-4 py-5 transition-colors hover:bg-white sm:grid-cols-[3rem_1fr_9rem_auto] sm:px-3">
                     <span className="tnum label-mono text-ink-3">{String(i + 1).padStart(2, "0")}</span>
                     <span className="min-w-0">
                       <span className="block truncate font-display text-lg font-semibold tracking-tight text-ink group-hover:text-brand-700 sm:text-xl">{c.title}</span>
@@ -128,7 +131,7 @@ export default async function HomePage() {
                     </span>
                     <span className="label-mono hidden text-ink-2 sm:block">{c.category ? categoryLabel(c.category) : "Competition"}</span>
                     <DayPlate deadline={c.deadline} />
-                  </Link>
+                  </Link></Reveal>
                 </li>
               ))}
             </ol>
@@ -148,6 +151,8 @@ export default async function HomePage() {
         )}
       </section>
 
+      </ScrollSpine>
+
       {/* PROGRAMS: dark panels */}
       <section className="-mb-20 bg-navy pb-20 text-white">
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -159,7 +164,7 @@ export default async function HomePage() {
             {SERIES.map((s, n) => {
               const list = events.filter((e) => seriesOf(e) === s);
               return (
-                <article key={s} className="corner relative border border-white/15 p-6 text-white">
+                <Reveal key={s} index={n} className="h-full"><article className="corner relative h-full border border-white/15 p-6 text-white">
                   <div className="flex items-center justify-between"><span className="label-mono text-slate-400">Program {String(n + 1).padStart(2, "0")}</span><span className="label-mono rounded bg-cream px-1.5 py-0.5 text-navy">{list.every((e) => e.comingSoon) ? "Coming soon" : "Open"}</span></div>
                   <h3 className="mt-6 font-display text-3xl font-bold tracking-tight">{s}</h3>
                   <p className="mt-2 max-w-sm text-sm leading-6 text-slate-300">{s === SERIES[0] ? "Weeks of mentoring from idea to a funded PKM proposal, with reviewers who have been there." : "Hands-on sessions to build, test and pitch ideas with people from other majors."}</p>
@@ -173,7 +178,7 @@ export default async function HomePage() {
                       </li>
                     ))}
                   </ul>
-                </article>
+                </article></Reveal>
               );
             })}
           </div>
