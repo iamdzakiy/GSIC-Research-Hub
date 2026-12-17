@@ -8,6 +8,7 @@ import { INTERESTS, PREFERRED_ROLES, labelOf } from "@/lib/profile-options";
 import dynamic from "next/dynamic";
 import DraftsBlock from "@/components/portal/dashboard/DraftsBlock";
 import { NimBanner } from "@/components/portal/NimGate";
+import JourneyGuide from "@/components/journey/JourneyGuide";
 import HomeHooks from "@/components/portal/dashboard/HomeHooks";
 import MyEvents from "@/components/portal/dashboard/MyEvents";
 import JourneyStepper from "@/components/portal/dashboard/JourneyStepper";
@@ -33,6 +34,8 @@ export default function DashboardPage() {
   const [opps, setOpps] = useState<Opp[]>([]);
   const [gallery, setGallery] = useState<GalleryEntry[]>([]);
   const [loadErr, setLoadErr] = useState(false);
+  const [welcome, setWelcome] = useState(false);
+  useEffect(() => { try { setWelcome(new URLSearchParams(window.location.search).get("welcome") === "1"); } catch { /* ignore */ } }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -117,6 +120,7 @@ export default function DashboardPage() {
         <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
           {tab === "ringkasan" && (
             <div className="space-y-4">
+              <JourneyGuide profile={userProfile} eventCount={rapor?.events.length ?? 0} welcome={welcome} />
               <NimBanner />
               <DraftsBlock />
               <HomeHooks />

@@ -204,7 +204,17 @@ export default function EventRegister({ event, closedReason, full = false, compl
       <div className={card} role="status" lang="id">
         <p className="flex items-center gap-2 font-semibold text-slate-900"><Check className="h-5 w-5 rounded-full bg-mint p-0.5 text-navy" aria-hidden="true" />{waitlisted ? `Kamu di daftar tunggu${access.position ? `, urutan ${access.position}` : ""}` : "Anda sudah terdaftar"}</p>
         {waitlisted && <p className="mt-2 text-sm text-slate-600">Kalau ada yang mundur, kamu naik otomatis dan kami kabari lewat notifikasi dan email.</p>}
-        {justDone === "confirmed" && <p className="mt-2 text-sm text-slate-600">Langkah berikutnya: pra-tes akan muncul di dasbor begitu panitia membukanya.</p>}
+        {justDone === "confirmed" && (
+          <div className="mt-3 rounded-lg border border-mint/40 bg-mint/10 p-3.5">
+            <p className="text-sm font-semibold text-slate-900">Selamat, kamu terdaftar! Langkah berikutnya:</p>
+            <ol className="mt-2 space-y-1.5 text-sm text-slate-700">
+              <li>1. <a href={GSIC_HUB_GROUP_URL} target="_blank" rel="noopener noreferrer" onClick={() => { try { localStorage.setItem("gsic_group_joined", "1"); } catch { /* ignore */ } }} className="font-medium text-brand-700 hover:underline">Gabung grup GSIC Hub</a> untuk info dan pengingat.</li>
+              <li>2. <Link href="/settings" className="font-medium text-brand-700 hover:underline">Lengkapi profilmu</Link> supaya panitia dan teman satu tim mudah menemukanmu.</li>
+              <li>3. Pra-tes akan muncul di <Link href="/dashboard" className="font-medium text-brand-700 hover:underline">dasbor</Link> begitu panitia membukanya.</li>
+              <li>4. Sambil menunggu, <Link href="/opportunities" className="font-medium text-brand-700 hover:underline">cari beasiswa dan lomba lain</Link>.</li>
+            </ol>
+          </div>
+        )}
         {access.meetingUrl ? (
           <a href={access.meetingUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700">
             Buka tautan Zoom <ExternalLink className="h-4 w-4" aria-hidden="true" />

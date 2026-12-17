@@ -53,6 +53,10 @@ function safeNext(): string {
   } catch { return "/dashboard"; }
 }
 
+function hasNext(): boolean {
+  try { return new URLSearchParams(window.location.search).has("next"); } catch { return false; }
+}
+
 export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -239,7 +243,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
         if (cvFile) await uploadCv(cvFile).catch(() => toast("error", "Your account is ready, but the CV upload failed. Add it from your profile."));
         confetti("signup");
         setDone(name.trim().split(/\s+/)[0] || "there");
-        setTimeout(() => router.replace(safeNext()), 1400);
+        setTimeout(() => router.replace(hasNext() ? safeNext() : "/dashboard?welcome=1"), 2600);
         return;
       }
       setSent({ email: email.trim().toLowerCase(), kind: mode === "magic" ? "magic" : "reset" });
@@ -276,6 +280,11 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-mint-100 text-mint-800"><Check className="h-7 w-7" aria-hidden="true" /></span>
         <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-900 font-heading">Welcome, {done}</h1>
         <p className="mt-2 text-sm text-slate-600">Your account is ready. Taking you to your dashboard.</p>
+        <ol className="mx-auto mt-5 max-w-xs space-y-2 text-left text-sm text-slate-700">
+          {["Finish your profile for better matches", "Join the GSIC Hub group for first dibs on openings", "Save a scholarship or competition you like", "Sign up for a Sandbox or Bootcamp session"].map((t, i) => (
+            <li key={t} className="flex items-start gap-2.5"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-mint-100 text-[11px] font-bold text-mint-800">{i + 1}</span>{t}</li>
+          ))}
+        </ol>
       </div>
     );
   }
