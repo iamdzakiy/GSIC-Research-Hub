@@ -11,6 +11,7 @@ import ProfileFields, { EMPTY_PROFILE, type ProfileValues } from "@/components/p
 import AvatarPicker from "@/components/settings/AvatarPicker";
 import { btnPrimary, btnSecondary, chip, input } from "@/components/hub/buttons";
 import { callApi } from "@/components/teams/shared";
+import { confetti } from "@/lib/confetti";
 import { deleteAccount, removeCv, updateUserProfile, uploadAvatar, uploadCv } from "@/services/userService";
 import { COMPETITION_CATEGORIES } from "@/lib/competitions";
 import { NOTIFY_KINDS } from "@/lib/notify-kinds";
@@ -100,6 +101,7 @@ export default function SettingsClient() {
       if (section === "profile") await draft.clear();
       await refreshProfile();
       toast("success", "Saved. The matching sheet updates within a minute.");
+      confetti("profile");
     } catch (e) {
       const m = e instanceof Error ? e.message : "Could not save.";
       setErrs({ [section]: m, ...(/username/i.test(m) ? { username: m } : {}), ...(/linkedin/i.test(m) ? { linkedinUrl: m } : {}) });
@@ -133,8 +135,8 @@ export default function SettingsClient() {
 
         <Card id="photo" title="Photo" note="A clear face photo gets more replies on partner posts.">
           <AvatarPicker name={userProfile.name} current={userProfile.avatarUrl}
-            onUpload={async (b) => { await uploadAvatar(b); await refreshProfile(); toast("success", "Photo updated."); }}
-            onPreset={async (url) => { await updateUserProfile(user.id, { avatarUrl: url } as never); await refreshProfile(); toast("success", "Photo updated."); }} />
+            onUpload={async (b) => { await uploadAvatar(b); await refreshProfile(); { toast("success", "Photo updated."); confetti("photo"); } }}
+            onPreset={async (url) => { await updateUserProfile(user.id, { avatarUrl: url } as never); await refreshProfile(); { toast("success", "Photo updated."); confetti("photo"); } }} />
         </Card>
 
         <Card id="hub" title="Hub profile" note="What other members see in the directory and on your posts.">

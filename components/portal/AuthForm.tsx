@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { confetti } from "@/lib/confetti";
 import { ArrowLeft, Check, Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { supabase } from "@/lib/supabaseClient";
@@ -200,6 +201,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
           return;
         }
         toast("success", "Signed in.");
+        confetti("signin");
         router.replace(safeNext());
         return;
       }
@@ -235,6 +237,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
         }
         clearDraft(window.localStorage);
         if (cvFile) await uploadCv(cvFile).catch(() => toast("error", "Your account is ready, but the CV upload failed. Add it from your profile."));
+        confetti("signup");
         setDone(name.trim().split(/\s+/)[0] || "there");
         setTimeout(() => router.replace(safeNext()), 1400);
         return;
