@@ -17,6 +17,7 @@ import Blank from "@/components/hub/Blank";
 import CountUp from "@/components/portal/CountUp";
 import Reveal from "@/components/portal/Reveal";
 import { btnPrimary, btnSecondary } from "@/components/hub/buttons";
+import SandboxVideoPopup from "@/components/hub/SandboxVideoPopup";
 import SeriesBand from "@/components/blog/SeriesBand";
 import { BOOTCAMP_SERIES, bootcampRunning, getSeriesParts } from "@/lib/blog-series";
 
@@ -55,6 +56,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <SandboxVideoPopup />
       {/* HERO: navy, blueprint, one huge statement */}
       <section className="hero relative overflow-hidden bg-navy text-white">
         <div className="bp-grid-dark absolute inset-0" aria-hidden="true" />
