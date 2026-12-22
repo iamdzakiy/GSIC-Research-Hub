@@ -15,6 +15,9 @@ async function isAdminReq(request: Request) {
   return !!auth && (await prisma.user.findUnique({ where: { id: auth.id }, select: { role: true } }))?.role === "admin";
 }
 
+/** Pasted announcements and review notes are for admins only. */
+const internal = (admin: boolean) => (admin ? undefined : ({ sourceText: true, missingFields: true } as const));
+
 export const GET = withErrorHandler(async (request: Request) => {
   const url = new URL(request.url);
   const slug = url.searchParams.get("slug");
@@ -24,7 +27,8 @@ export const GET = withErrorHandler(async (request: Request) => {
   const { skip, take } = parsePagination(url);
 
   if (slug) {
-    const opp = await prisma.opportunity.findFirst({ where: { OR: [{ slug }, { id: slug }], ...(await isAdminReq(request) ? {} : { isPublished: true }) } });
+    const admin = await isAdminReq(request);
+    const opp = await prisma.opportunity.findFirst({ where: { OR: [{ slug }, { id: slug }], ...(admin ? {} : { isPublished: true }) }, omit: internal(admin) });
     return NextResponse.json(opp ? [opp] : []);
   }
 
@@ -46,10 +50,14 @@ export const GET = withErrorHandler(async (request: Request) => {
       : {}),
   };
 
-  const [opportunities, total] = await Promise.all([
-    prisma.opportunity.findMany({ where, orderBy: { deadline: "asc" }, skip, take }),
-    prisma.opportunity.count({ where }),
-  ]);
+  // Still-open items first (soonest deadline on top), then past ones (latest first), so expired entries never lead the list.
+  const now = new Date();
+  const openSide: Prisma.OpportunityWhereInput = { AND: [where, { deadline: { gte: now } }] };
+  const pastSide: Prisma.OpportunityWhereInput = { AND: [where, { deadline: { lt: now } }] };
+  const [openCount, total] = await Promise.all([prisma.opportunity.count({ where: openSide }), prisma.opportunity.count({ where })]);
+  const ahead = skip < openCount ? await prisma.opportunity.findMany({ where: openSide, orderBy: { deadline: "asc" }, skip, take, omit: internal(isAdmin) }) : [];
+  const behind = ahead.length < take ? await prisma.opportunity.findMany({ where: pastSide, orderBy: { deadline: "desc" }, skip: Math.max(0, skip - openCount), take: take - ahead.length, omit: internal(isAdmin) }) : [];
+  const opportunities = [...ahead, ...behind];
   return NextResponse.json({ opportunities, total, page: Math.floor(skip / take) + 1, pageSize: take });
 });
 
@@ -89,7 +97,13 @@ export const PUT = withErrorHandler(async (request: Request) => {
 
   const data = toData(parsed.data) as Prisma.OpportunityUpdateInput;
   if (parsed.data.slug) data.slug = slugify(parsed.data.slug);
-  const before = await prisma.opportunity.findUnique({ where: { id }, select: { isPublished: true, submittedById: true } });
+  const before = await prisma.opportunity.findUnique({ where: { id }, select: { isPublished: true, submittedById: true, deadline: true, missingFields: true } });
+  // A deadline the source never stated is a placeholder: publishing waits until someone types the real one.
+  if (before?.missingFields.includes("deadline")) {
+    const changed = data.deadline instanceof Date && data.deadline.getTime() !== before.deadline.getTime();
+    if (changed) data.missingFields = before.missingFields.filter((f) => f !== "deadline");
+    else if (data.isPublished === true) return NextResponse.json({ error: "Set the real deadline before publishing." }, { status: 422 });
+  }
   const updated = await prisma.opportunity.update({ where: { id }, data });
   // Approving a user submission tells the submitter.
   if (before && !before.isPublished && updated.isPublished && before.submittedById) {

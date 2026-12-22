@@ -26,7 +26,7 @@ const LISTING_SELECT = {
   id: true, slug: true, title: true, organizer: true, type: true, scope: true,
   levels: true, benefits: true, benefitCategories: true, openDate: true,
   deadline: true, quota: true, status: true, createdAt: true,
-  city: true, country: true, fundingType: true, fundingAmount: true, attendanceMode: true, summary: true,
+  city: true, country: true, fundingType: true, fundingAmount: true, attendanceMode: true, summary: true, fieldsOfStudy: true, minGpa: true,
 } satisfies Prisma.OpportunitySelect;
 
 type Row = Prisma.OpportunityGetPayload<{ select: typeof LISTING_SELECT }>;
@@ -37,7 +37,7 @@ export function toListingItem(r: Row, now: Date): ListingItem {
     levels: r.levels, benefits: r.benefits, benefitCategories: r.benefitCategories,
     openDate: r.openDate?.toISOString() ?? null, deadline: r.deadline.toISOString(), quota: r.quota,
     city: r.city, country: r.country, fundingType: r.fundingType, fundingAmount: r.fundingAmount,
-    attendanceMode: r.attendanceMode, summary: r.summary,
+    attendanceMode: r.attendanceMode, summary: r.summary, fieldsOfStudy: r.fieldsOfStudy, minGpa: r.minGpa,
     status: getDisplayStatus(r, now), createdAt: r.createdAt.toISOString(),
   };
 }

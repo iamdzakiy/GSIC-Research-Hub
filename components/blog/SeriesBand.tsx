@@ -5,13 +5,14 @@ import type { SeriesPart } from "@/lib/blog-series";
 /** The article series as a band of covers in reading order. Used on the blog index and, while the Bootcamp runs, on the home page. */
 export default function SeriesBand({ series, parts, dark = false, heading = "Read the series" }: { series: string; parts: SeriesPart[]; dark?: boolean; heading?: string }) {
   if (parts.length === 0) return null;
+  const id = `series-${series.replace(/[^a-z0-9]+/gi, "-")}`;
   return (
-    <section aria-labelledby="series-band" className={`rounded-2xl border p-5 sm:p-8 ${dark ? "border-white/10 bg-navy-800 text-white" : "border-slate-200 bg-white"}`}>
+    <section aria-labelledby={id} className={`rounded-2xl border p-5 sm:p-8 ${dark ? "border-white/10 bg-navy-800 text-white" : "border-slate-200 bg-white"}`}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className={`label-mono ${dark ? "text-mint-400" : "text-brand-700"}`}>{series}</p>
-          <h2 id="series-band" className={`mt-1.5 font-display text-2xl font-bold tracking-tight ${dark ? "text-white" : "text-slate-900"}`}>{heading}</h2>
-          <p className={`mt-1 text-sm ${dark ? "text-white/70" : "text-slate-600"}`}>{parts.length} parts, in the order we suggest reading them. Articles are in Bahasa Indonesia.</p>
+          <h2 id={id} className={`mt-1.5 font-display text-2xl font-bold tracking-tight ${dark ? "text-white" : "text-slate-900"}`}>{heading}</h2>
+          <p className={`mt-1 text-sm ${dark ? "text-white/70" : "text-slate-600"}`}>{parts.length} {parts.length === 1 ? "article" : "parts"}, in the order we suggest reading them. Articles are in Bahasa Indonesia.</p>
         </div>
         <Link href={`/blog/${parts[0].slug}`} className={`inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold ${dark ? "text-mint-400 hover:text-white" : "text-brand-700 hover:text-brand-800"}`}>Start with part 1 <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
       </div>

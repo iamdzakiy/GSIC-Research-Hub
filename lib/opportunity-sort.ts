@@ -22,6 +22,8 @@ export interface ListingItem {
   fundingAmount: string | null;
   attendanceMode: string | null;
   summary: string | null;
+  fieldsOfStudy?: string[];
+  minGpa?: number | null;
   status: DisplayStatus;
   createdAt: string;
 }

@@ -155,6 +155,7 @@ model User {
   notifications    Notification[]
   eventInterests   EventInterest[]
   reports          PostReport[]
+  savedSearches    SavedSearch[]
   nimChanges       NimChange[]
 }
 
@@ -234,6 +235,14 @@ model Opportunity {
   registrationFee     String?
   isPublished         Boolean          @default(true)
   submittedById       String?
+  // --- trust and admin stats ---
+  verifiedAt          DateTime?
+  sourceUrl           String?
+  sourceText          String?          @db.Text // pasted announcement, shown beside the draft in the admin inbox
+  missingFields       String[]         @default([]) // facts the source did not state; "deadline" blocks publishing
+  views               Int              @default(0)
+  clicks              Int              @default(0)
+  reports             ListingReport[]
   createdAt      DateTime        @default(now())
   documents      Document[]
   teamCalls      TeamCall[]
@@ -308,6 +317,9 @@ model BlogPost {
   series      String?
   seriesOrder Int?
   lang        String     @default("en")
+  byline      String?    // shown instead of the account name, e.g. for an editorial column
+  reviewer    String?
+  checkedAt   DateTime?  // "Terakhir diperiksa", for policy posts
   seedHash    String?    // hash of the seeded fields; a mismatch means an admin edited the post since the last seed
   publishedAt DateTime?
   createdAt   DateTime   @default(now())
@@ -536,6 +548,8 @@ model SavedOpportunity {
   userId        String
   opportunityId String
   createdAt     DateTime @default(now())
+  stage         String   @default("saved") // saved | preparing | submitted | result, see lib/tracker.ts
+  checkedDocs   String[] @default([])
 
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
@@ -637,4 +651,31 @@ model Certificate {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, eventId])
+}
+
+/// "This link is dead / already closed" reports on a listing. Feeds the admin queue.
+model ListingReport {
+  id            String    @id @default(cuid())
+  opportunityId String
+  reason        String
+  createdAt     DateTime  @default(now())
+  resolvedAt    DateTime?
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@index([resolvedAt])
+}
+
+/// A directory filter the user wants to be told about. `query` is the /opportunities query string.
+model SavedSearch {
+  id             String   @id @default(cuid())
+  userId         String
+  label          String
+  query          String
+  createdAt      DateTime @default(now())
+  lastNotifiedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, query])
 }

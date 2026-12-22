@@ -2,6 +2,7 @@ import Link from "next/link";
 import BrandMark from "@/components/portal/BrandMark";
 import CampusSilhouette from "@/components/hub/CampusSilhouette";
 import { CAMPUS_LINKS } from "@/lib/campus-links";
+import ReplayTour from "@/components/tour/ReplayTour";
 
 export default function SiteFooter() {
   return (
@@ -19,10 +20,12 @@ export default function SiteFooter() {
           <h2 className="label-mono text-cream">Hub</h2>
           <ul className="mt-3 space-y-2 text-sm">
             <li><Link href="/competitions" className="hover:text-white">Competitions</Link></li>
+            <li><Link href="/research" className="hover:text-white">Research</Link></li>
             <li><Link href="/partners" className="hover:text-white">Seeking Partner</Link></li>
             <li><Link href="/members" className="hover:text-white">Members</Link></li>
             <li><Link href="/opportunities?type=scholarship" className="hover:text-white">Scholarships</Link></li>
             <li><Link href="/competitions/submit" className="hover:text-white">Submit a competition</Link></li>
+            <li><ReplayTour /></li>
           </ul>
         </nav>
         <nav aria-label="Campus">
@@ -44,7 +47,7 @@ export default function SiteFooter() {
         </nav>
       </div>
       <div className="relative border-t border-white/10">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8">© {new Date().getFullYear()} GSIC, Ganesha Students Innovation Center, Institut Teknologi Bandung</p>
+        <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-slate-400 sm:px-6 lg:px-8">© {new Date().getFullYear()} GSIC, Ganesha Students Innovation Center, Institut Teknologi Bandung</p>
       </div>
     </footer>
   );

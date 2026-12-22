@@ -13,16 +13,18 @@ import NotificationBell from "@/components/hub/NotificationBell";
 import SearchPalette, { openSearch } from "@/components/hub/SearchPalette";
 
 const MAIN = [
+  { href: "/opportunities?type=scholarship", label: "Scholarships" },
   { href: "/competitions", label: "Competitions" },
-  { href: "/partners", label: "Seeking Partner" },
-  { href: "/members", label: "Members" },
+  { href: "/research", label: "Research" },
+  { href: "/partners", label: "Teams" },
   { href: "/events", label: "Events" },
-  { href: "/pkm", label: "PKM" },
 ];
 const MORE = [
-  { href: "/opportunities", label: "Scholarships and other opportunities" },
-  { href: "/links", label: "Links, SIX and Edunex" },
+  { href: "/pkm", label: "PKM guide" },
+  { href: "/opportunities", label: "All opportunities" },
+  { href: "/members", label: "Members" },
   { href: "/blog", label: "Blog" },
+  { href: "/links", label: "Links, SIX and Edunex" },
   { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About GSIC" },
 ];
@@ -41,7 +43,8 @@ export default function SiteHeader() {
     return () => document.removeEventListener("mousedown", close);
   }, [menu]);
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  // Query-string entries (Scholarships) are active on their path; "All opportunities" then stays quiet.
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href.split("?")[0]!));
   const linkCls = (href: string) =>
     cn("relative rounded-md px-3 py-2 text-sm font-medium transition-colors", isActive(href) ? "text-ink after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:bg-brand-600" : "text-ink-3 hover:text-ink");
 

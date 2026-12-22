@@ -7,7 +7,9 @@ import { cn } from "@/lib/cn";
 
 interface Hit { group: string; title: string; sub?: string; href: string }
 const QUICK: Hit[] = [
+  { group: "Go to", title: "Scholarships", href: "/opportunities?type=scholarship" },
   { group: "Go to", title: "Competitions closing soon", href: "/competitions?within=7" },
+  { group: "Go to", title: "Research", href: "/research" },
   { group: "Go to", title: "Seeking Partner", href: "/partners" },
   { group: "Go to", title: "Post what you need", href: "/partners/new" },
   { group: "Go to", title: "Events", href: "/events" },
@@ -56,7 +58,7 @@ export default function SearchPalette() {
       <div className="pop w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 border-b border-slate-200 px-4">
           <Search className="h-5 w-5 text-ink-3" aria-hidden="true" />
-          <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search competitions, partners, events"
+          <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search scholarships, research, events, blog, people"
             onKeyDown={(e) => {
               if (e.key === "Escape") setOpen(false);
               else if (e.key === "ArrowDown") { e.preventDefault(); setI((x) => Math.min(x + 1, list.length - 1)); }

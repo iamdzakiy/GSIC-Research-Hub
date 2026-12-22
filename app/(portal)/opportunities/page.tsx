@@ -10,6 +10,7 @@ import SortSelect from "@/components/portal/SortSelect";
 import Pagination from "@/components/portal/Pagination";
 import OpportunitiesEmpty from "@/components/portal/OpportunitiesEmpty";
 import QuickFit from "@/components/portal/QuickFit";
+import SaveSearchButton from "@/components/discovery/SaveSearchButton";
 import { parseFilters, toQueryString } from "@/lib/opportunity-query";
 import { getTypeCounts, queryOpportunities } from "@/lib/opportunities";
 import TypeTabs from "@/components/portal/TypeTabs";
@@ -58,6 +59,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
               <SortSelect value={filters.sort} />
             </div>
             <QuickFit />
+            <SaveSearchButton />
             <p className="mt-3 text-sm text-slate-500" aria-live="polite">
               Showing <span className="font-medium text-slate-700">{result.total}</span> {result.total === 1 ? "opportunity" : "opportunities"}
             </p>

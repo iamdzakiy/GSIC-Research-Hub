@@ -71,6 +71,7 @@ const LinksManager = dynamic(() => import("@/components/admin/LinksManager"), { 
 const GalleryManager = dynamic(() => import("@/components/admin/GalleryManager"), { ssr: false });
 const DataSyncPanel = dynamic(() => import("@/components/admin/DataSyncPanel"), { ssr: false });
 const HubOpsPanel = dynamic(() => import("@/components/admin/HubOpsPanel"), { ssr: false });
+const OpportunityInbox = dynamic(() => import("@/components/admin/OpportunityInbox"), { ssr: false });
 const TestBuilder = dynamic(() => import("@/components/tests/TestBuilder"), { ssr: false });
 
 export default function AdminDashboard() {
@@ -95,6 +96,7 @@ export default function AdminDashboard() {
   const [userFilter, setUserFilter] = useState({ faculty: "", majorCode: "", verified: "" });
 
   const [activeTab, setActiveTab] = useState("tabEvents");
+  const [inboxKey, setInboxKey] = useState(0);
   const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
 
   // Test builder state
@@ -380,6 +382,7 @@ export default function AdminDashboard() {
           {[
             { id: "tabEvents", label: "Events" },
             { id: "tabOpps", label: "Opportunities" },
+            { id: "tabInbox", label: "Inbox" },
             { id: "tabSpeakers", label: "Speakers" },
             { id: "tabUsers", label: "Users" },
             { id: "tabTests", label: "Tests" },
@@ -741,6 +744,10 @@ export default function AdminDashboard() {
           </m.div>
         )}
 
+        {activeTab === "tabInbox" && (
+          <OpportunityInbox refreshKey={inboxKey} onEdit={(draft) => { setEditingOpp(draft as never); setOppEditorKey((k) => k + 1); setOppEditorOpen(true); }} />
+        )}
+
         {activeTab === "tabSpeakers" && (
           <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
             <div className="glass rounded-2xl p-6">
@@ -1002,6 +1009,7 @@ export default function AdminDashboard() {
         onClose={() => setOppEditorOpen(false)}
         onSaved={async (title, created) => {
           setOppEditorOpen(false);
+          setInboxKey((k) => k + 1);
           showToast(`Opportunity "${title}" ${created ? "created" : "updated"}!`);
           await loadData();
         }}

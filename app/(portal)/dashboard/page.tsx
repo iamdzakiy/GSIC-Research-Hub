@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Award, CalendarDays, Settings, Target, TrendingUp } from "lucide-react";
+import { ArrowRight, CalendarDays, FlaskConical, GraduationCap, Settings, Target } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
 import { INTERESTS, PREFERRED_ROLES, labelOf } from "@/lib/profile-options";
 import dynamic from "next/dynamic";
@@ -21,11 +21,21 @@ import { getDisplayStatus, daysLeft, formatDate, STATUS_LABEL } from "@/lib/oppo
 import { typeLabel } from "@/lib/opportunity-config";
 import type { RaporEvent, RaporSummary } from "@/lib/scoring";
 import { cn } from "@/lib/cn";
+import OppRail, { closesIn } from "@/components/discovery/OppRail";
+import { useSaved } from "@/lib/useSaved";
+import { detailHref, forYou, nextStep } from "@/lib/dashboard";
+import { profileProgress } from "@/lib/journey";
+import { STAGES } from "@/lib/tracker";
 
 const RaporView = dynamic(() => import("@/components/portal/rapor/RaporView"), { ssr: false, loading: () => <div className="h-40 animate-pulse rounded-xl bg-white" /> });
 
-interface Opp { id: string; slug: string; title: string; organizer: string; type: string; deadline: string; openDate: string | null; status: string }
-const TABS = [["ringkasan", "Overview"], ["rapor", "Report card"], ["peluang", "Opportunities"], ["galeri", "Gallery"]] as const;
+interface Opp { id: string; slug: string; title: string; organizer: string; type: string; deadline: string; openDate: string | null; status: string; levels: string[]; fieldsOfStudy: string[] }
+const TABS = [["ringkasan", "Overview"], ["beasiswa", "Scholarships"], ["riset", "Research"], ["rapor", "Report card"], ["peluang", "Opportunities"], ["galeri", "Gallery"]] as const;
+const SECTIONS = [
+  { type: "scholarship", title: "Scholarships for you", href: "/opportunities?type=scholarship", cta: "All scholarships", empty: "No open scholarship fits your profile right now. Save a search to be told when one is added." },
+  { type: "research", title: "Research for you", href: "/research", cta: "Research path", empty: "No research call is open right now. The research path shows what to prepare first." },
+  { type: "competition", title: "Competitions for you", href: "/competitions", cta: "All competitions", empty: "No open competition fits right now." },
+] as const;
 type Tab = (typeof TABS)[number][0];
 
 export default function DashboardPage() {
@@ -36,6 +46,7 @@ export default function DashboardPage() {
   const [gallery, setGallery] = useState<GalleryEntry[]>([]);
   const [loadErr, setLoadErr] = useState(false);
   const [welcome, setWelcome] = useState(false);
+  const { list: saved } = useSaved();
   useEffect(() => { try { setWelcome(new URLSearchParams(window.location.search).get("welcome") === "1"); } catch { /* ignore */ } }, []);
 
   useEffect(() => {
@@ -57,10 +68,10 @@ export default function DashboardPage() {
       .filter((o) => o.display === "open" || o.display === "closing").sort((a, b) => +new Date(a.deadline) - +new Date(b.deadline));
   }, [opps]);
 
-  if (loading) return <div className="mx-auto max-w-6xl px-4 py-10"><div className="h-40 animate-pulse rounded-2xl bg-white" /></div>;
+  if (loading) return <div className="mx-auto min-h-screen max-w-6xl px-4 py-10"><div className="h-40 animate-pulse rounded-2xl bg-white" /></div>;
   if (!user) {
     return (
-      <section className="mx-auto flex min-h-[55vh] max-w-md flex-col items-center justify-center px-4 text-center">
+      <section className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4 text-center">
         <h1 className="font-display text-2xl font-extrabold text-slate-900">Sign in to open your dashboard</h1>
         <p className="mt-2 text-sm text-slate-600">Track your events, pre-test and post-test report cards, and open opportunities.</p>
         <Link href="/auth?mode=signin&next=/dashboard" className="mt-5 rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Sign in</Link>
@@ -71,6 +82,11 @@ export default function DashboardPage() {
   const name = userProfile?.name || user.email?.split("@")[0] || "Participant";
   const s = rapor?.summary;
   const next = rapor?.events.filter((e) => e.stage !== "completed").slice(0, 3) ?? [];
+  const step = nextStep({ saved, pendingPost: rapor?.events.find((e) => e.stage === "pre_done")?.title ?? null, profilePct: profileProgress(userProfile).pct });
+  const rail = (sec: (typeof SECTIONS)[number]) => (
+    <OppRail key={sec.type} title={sec.title} href={sec.href} cta={sec.cta} empty={sec.empty}
+      items={forYou(live, sec.type, userProfile ?? {}).slice(0, 8).map(({ item: o, why }) => ({ href: detailHref(o.type, o.slug), title: o.title, org: why ?? o.organizer, deadline: o.deadline, tag: typeLabel(o.type) }))} />
+  );
 
   return (
     <>
@@ -95,11 +111,20 @@ export default function DashboardPage() {
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
         {loadErr && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">Some data could not be loaded. Reload the page if this keeps happening.</p>}
 
+        <section aria-labelledby="next-h" className="flex flex-col gap-4 rounded-2xl border border-brand-200 bg-brand-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="label-mono text-brand-700">Next best step</p>
+            <h2 id="next-h" className="mt-1 font-display text-xl font-bold text-ink">{step.title}</h2>
+            <p className="mt-1 text-sm text-ink-2">{step.body}</p>
+          </div>
+          <Link href={step.href} className="press inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700">{step.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+        </section>
+
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
+            { l: "Open scholarships", v: live.filter((o) => o.type === "scholarship").length, suf: "", I: GraduationCap },
+            { l: "Open research calls", v: live.filter((o) => o.type === "research").length, suf: "", I: FlaskConical },
             { l: "Events joined", v: s?.events ?? 0, suf: "", I: CalendarDays },
-            { l: "Completed report cards", v: s?.completed ?? 0, suf: "", I: Award },
-            { l: "Average gain", v: s?.avgGain ?? 0, suf: " points", I: TrendingUp },
             { l: "Open opportunities", v: live.length, suf: "", I: Target },
           ].map(({ l, v, suf, I }, i) => (
             <Reveal key={l} delay={i * 0.05}>
@@ -122,10 +147,22 @@ export default function DashboardPage() {
           {tab === "ringkasan" && (
             <div className="space-y-4">
               <OnboardingWizard welcome={welcome} />
-              <JourneyGuide profile={userProfile} eventCount={rapor?.events.length ?? 0} welcome={welcome} />
-              <NimBanner />
-              <DraftsBlock />
-              <HomeHooks />
+              <section aria-labelledby="saved-h">
+                <h2 id="saved-h" className="font-display text-lg font-bold text-slate-900">My saved</h2>
+                {saved.length === 0 ? (
+                  <p className="mt-3 rounded-xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-500">Nothing saved yet. <Link href="/explore" className="font-semibold text-brand-700">Explore opportunities</Link> and tap the bookmark.</p>
+                ) : (
+                  <ul className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+                    {[...saved].sort((x, y) => +new Date(x.deadline) - +new Date(y.deadline)).slice(0, 8).map((o) => (
+                      <li key={o.id}><Link href={detailHref(o.type, o.slug)} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
+                        <span className="min-w-0"><span className="block truncate text-sm font-semibold text-slate-900">{o.title}</span><span className="block text-xs text-slate-500">{o.deadline ? closesIn(o.deadline) : ""}</span></span>
+                        <span className="shrink-0 rounded-md bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">{STAGES.find(([id]) => id === o.stage)?.[1] ?? "Saved"}</span>
+                      </Link></li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+              <div>{SECTIONS.map(rail)}</div>
               <MyEvents />
               <h2 className="font-display text-lg font-bold text-slate-900">Your progress</h2>
               {!rapor ? <div className="h-32 animate-pulse rounded-xl bg-white" /> : rapor.events.length === 0 ? (
@@ -135,18 +172,14 @@ export default function DashboardPage() {
                   <Link href="/events/pkm-bootcamp-2027" className="mt-4 inline-flex items-center gap-1 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">View events <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
                 </div>
               ) : (next.length ? next : rapor.events.slice(0, 2)).map((e, i) => <Reveal key={e.eventId} delay={i * 0.05}><JourneyStepper ev={e} /></Reveal>)}
-              {live.length > 0 && (
-                <div className="pt-2">
-                  <div className="mb-3 flex items-end justify-between"><h2 className="font-display text-lg font-bold text-slate-900">Nearest deadlines</h2><button type="button" onClick={() => setTab("peluang")} className="text-sm font-semibold text-brand-700 hover:text-brand-800">View all</button></div>
-                  <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
-                    {live.slice(0, 3).map((o) => (
-                      <li key={o.id}><Link href={`/opportunities/${o.slug}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"><span className="min-w-0"><span className="block truncate text-sm font-semibold text-slate-900">{o.title}</span><span className="block truncate text-xs text-slate-500">{typeLabel(o.type)} · {o.organizer}</span></span><span className="shrink-0 rounded-md bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700">{daysLeft(o.deadline)} days</span></Link></li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              <JourneyGuide profile={userProfile} eventCount={rapor?.events.length ?? 0} welcome={welcome} />
+              <NimBanner />
+              <DraftsBlock />
+              <HomeHooks />
             </div>
           )}
+          {tab === "beasiswa" && rail(SECTIONS[0])}
+          {tab === "riset" && rail(SECTIONS[1])}
           {tab === "rapor" && <RaporView />}
           {tab === "peluang" && (
             live.length === 0 ? <p className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">No opportunities are open right now.</p> : (

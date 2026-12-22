@@ -65,6 +65,38 @@ export default function ArticleEnhancer({ slug, series }: { slug: string; series
     cleanups.push(() => body.removeEventListener("click", onImg));
     body.querySelectorAll<HTMLImageElement>("figure.fig img").forEach((i) => { i.style.cursor = "zoom-in"; });
 
+    // 5. Footnotes: "[2]" opens source 2 in place, from the numbered list under the Sumber heading.
+    const heading = Array.from(body.querySelectorAll("h2")).find((h) => /sumber|sources|referensi|pustaka/i.test(h.textContent ?? ""));
+    let list: Element | null = heading?.nextElementSibling ?? null;
+    while (list && list.tagName !== "OL") list = list.nextElementSibling;
+    if (list) {
+      const sources = Array.from(list.children);
+      const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+      const nodes: Text[] = [];
+      while (walker.nextNode()) {
+        const n = walker.currentNode as Text;
+        if (/\[\d+\]/.test(n.data) && !n.parentElement?.closest("a, button, code, pre, ol, figure")) nodes.push(n);
+      }
+      const pop = document.createElement("div");
+      pop.className = "footnote-pop"; pop.setAttribute("role", "note");
+      const hide = () => pop.remove();
+      for (const n of nodes) {
+        const parts = n.data.split(/(\[\d+\])/);
+        n.replaceWith(...parts.map((part) => {
+          const src = sources[Number(part.match(/^\[(\d+)\]$/)?.[1]) - 1];
+          if (!src) return document.createTextNode(part);
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "footnote-ref"; b.textContent = part; b.setAttribute("aria-label", `Sumber ${part}`);
+          b.addEventListener("click", (e) => { e.stopPropagation(); pop.innerHTML = src.innerHTML; b.after(pop); });
+          return b;
+        }));
+      }
+      const onDoc = (e: Event) => { if (!pop.contains(e.target as Node)) hide(); };
+      const onEsc = (e: KeyboardEvent) => { if (e.key === "Escape") hide(); };
+      document.addEventListener("click", onDoc); document.addEventListener("keydown", onEsc);
+      cleanups.push(() => { hide(); document.removeEventListener("click", onDoc); document.removeEventListener("keydown", onEsc); });
+    }
+
     // 4. Mark as read when the end of the article is reached
     const end = document.getElementById("article-end");
     if (end && series) {

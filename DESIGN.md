@@ -32,6 +32,21 @@ Bricolage Grotesque for headings and figures, Plus Jakarta Sans for text, IBM Pl
 
 Tokens in `app/tokens.css` and `lib/motion.ts`: `fast` 150 ms, `base` 220 ms, `slow` 420 ms, `set-piece` 700 ms, one ease-out curve `cubic-bezier(.22,1,.36,1)`, one spring. `framer-motion` is loaded through `LazyMotion` (`components/motion/MotionProvider.tsx`) and components use `m.*`. Only `transform` and `opacity` animate. With `prefers-reduced-motion` every moment becomes a 150 ms fade or nothing.
 
+## Character (v4)
+
+"Apple calm, HMIF Dev energy": one idea per viewport, large confident type, generous space, and a few playful moments that explain something. The signature is the **GSIC path**, the logo gradient drawn as a line (`.path-line`) along a sequence of steps (research page) and as the progress rule of the home story (Discover, Prepare, Team up, Submit, Win).
+
+- Spring: `--ease-spring` `cubic-bezier(.2,.8,.2,1.15)`, used for card lift and the bookmark that settles.
+- Rails: short horizontal scroll-snap rows (`.rail`, `components/discovery/OppRail.tsx`). Prefer several short rails over one long list.
+- Cards: `.lift` (3 px rise, 0.98 press). Saving is optimistic.
+- Countdown wording is always "Closes in N days".
+
 ## Never
 
-No gradient blobs, mesh or glassmorphism, no emoji in the UI, no nested cards, one primary button per view, no looping decoration, no scroll-jacking, no animation that delays an action, no confetti.
+Relaxed on purpose in v4: scroll-driven storytelling and subtle ambient motion are allowed on marketing sections (home, series pages, research path, the feature tour).
+
+Still forbidden: scroll-jacking, motion that delays an action, motion on forms or data tables beyond feedback, confetti spam, unreadable contrast, gradient blobs or mesh, emoji in the UI, nested cards, more than one primary button per view.
+
+## Overlays
+
+One at a time. The feature tour (`components/tour/FeatureTour.tsx`, rules in `lib/tour.ts`) goes first, then the interests wizard. No marketing popups.

@@ -8,6 +8,7 @@ import { createBlogPost, updateBlogPost, deleteBlogPost, CreateBlogInput } from 
 import TipTapEditor, { uploadImage } from "@/components/ui/TipTapEditor";
 import { getAuthHeaders } from "@/lib/apiFetch";
 import { cn } from "@/lib/cn";
+import { BLOG_SERIES, needsSources } from "@/lib/validation/blog";
 
 interface Draft {
   title: string;
@@ -17,6 +18,12 @@ interface Draft {
   tags: string;
   slug: string;
   status: "draft" | "published";
+  series: string;
+  seriesOrder: string;
+  lang: "id" | "en";
+  byline: string;
+  reviewer: string;
+  checkedAt: string;
 }
 
 const emptyDraft = (): Draft => ({
@@ -27,6 +34,12 @@ const emptyDraft = (): Draft => ({
   tags: "",
   slug: "",
   status: "draft",
+  series: "",
+  seriesOrder: "",
+  lang: "id",
+  byline: "",
+  reviewer: "",
+  checkedAt: "",
 });
 
 function fmtDate(d?: string): string {
@@ -85,6 +98,12 @@ export default function BlogManager() {
       tags: (post.tags || []).join(", "),
       slug: post.slug,
       status: post.status,
+      series: post.series ?? "",
+      seriesOrder: post.seriesOrder?.toString() ?? "",
+      lang: post.lang === "en" ? "en" : "id",
+      byline: post.byline ?? "",
+      reviewer: post.reviewer ?? "",
+      checkedAt: post.checkedAt?.slice(0, 10) ?? "",
     });
     setError(null);
     setEditorOpen(true);
@@ -118,6 +137,12 @@ export default function BlogManager() {
         tags: draft.tags.split(",").map((t) => t.trim()).filter(Boolean),
         slug: draft.slug.trim() || undefined,
         status: draft.status,
+        series: draft.series.trim() || null,
+        seriesOrder: draft.seriesOrder ? Number(draft.seriesOrder) : null,
+        lang: draft.lang,
+        byline: draft.byline.trim() || null,
+        reviewer: draft.reviewer.trim() || null,
+        checkedAt: draft.checkedAt || null,
       };
       if (editingId) {
         await updateBlogPost(editingId, payload);
@@ -241,6 +266,16 @@ export default function BlogManager() {
                 <input value={draft.slug} onChange={(e) => setDraft({ ...draft, slug: e.target.value })} placeholder="URL slug (auto)" className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-brand-600/60" />
                 <input value={draft.tags} onChange={(e) => setDraft({ ...draft, tags: e.target.value })} placeholder="Tags (comma separated)" className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-brand-600/60" />
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input list="blog-series" aria-label="Series" value={draft.series} onChange={(e) => setDraft({ ...draft, series: e.target.value })} placeholder="Series" className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-brand-600/60" />
+                <datalist id="blog-series">{BLOG_SERIES.map((s) => <option key={s} value={s} />)}</datalist>
+                <input type="number" aria-label="Order in series" value={draft.seriesOrder} onChange={(e) => setDraft({ ...draft, seriesOrder: e.target.value })} placeholder="Order in series" className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-brand-600/60" />
+                <select aria-label="Language" value={draft.lang} onChange={(e) => setDraft({ ...draft, lang: e.target.value as "id" | "en" })} className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-brand-600/60"><option value="id" className="text-ink">Indonesian</option><option value="en" className="text-ink">English</option></select>
+                <input aria-label="Byline" value={draft.byline} onChange={(e) => setDraft({ ...draft, byline: e.target.value })} placeholder="Byline (blank = your name)" className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-brand-600/60" />
+                <input aria-label="Reviewer" value={draft.reviewer} onChange={(e) => setDraft({ ...draft, reviewer: e.target.value })} placeholder="Reviewer" className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-brand-600/60" />
+                <label className="flex items-center gap-2 text-xs text-white/60">Last checked <input type="date" value={draft.checkedAt} onChange={(e) => setDraft({ ...draft, checkedAt: e.target.value })} className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-brand-600/60 flex-1" /></label>
+              </div>
+              {needsSources(draft.content) && <p role="status" className="text-sm text-cream">This post has figures but no &quot;Sumber&quot; section. Add numbered sources with links before publishing.</p>}
               <div className="flex items-center justify-end gap-2">
                 <label className="text-xs text-white/60 mr-auto flex items-center gap-2">
                   Status

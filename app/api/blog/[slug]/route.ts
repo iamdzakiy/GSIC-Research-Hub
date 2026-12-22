@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-helper";
 import { withErrorHandler } from "@/lib/api-utils";
 import { slugify, uniqueSlug } from "@/lib/slugify";
+import { editorialInput } from "@/lib/validation/blog";
 
 const AUTH_SELECT = {
   id: true,
@@ -35,6 +36,9 @@ export const PUT = withErrorHandler(async (request: Request, ctx: Ctx) => {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
+  const editorial = editorialInput.safeParse(body);
+  if (!editorial.success) return NextResponse.json({ error: editorial.error.issues[0]?.message ?? "Invalid data" }, { status: 400 });
+
   const status: "draft" | "published" =
     body.status === "published" ? "published" : body.status === "draft" ? "draft" : existing.status;
   const wantsPublished = status === "published";
@@ -56,6 +60,7 @@ export const PUT = withErrorHandler(async (request: Request, ctx: Ctx) => {
       excerpt: body.excerpt !== undefined ? body.excerpt : existing.excerpt,
       coverImage: body.coverImage !== undefined ? body.coverImage : existing.coverImage,
       tags: Array.isArray(body.tags) ? body.tags : existing.tags,
+      ...editorial.data,
       status,
       // Auto-publish when transitioning from draft -> published.
       publishedAt:

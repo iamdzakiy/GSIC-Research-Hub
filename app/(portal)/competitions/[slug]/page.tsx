@@ -9,6 +9,8 @@ import { formatPlace } from "@/lib/opportunity-config";
 import { stripToText } from "@/lib/content";
 import Prose from "@/components/portal/Prose";
 import SaveButton from "@/components/portal/detail/SaveButton";
+import OppPanel from "@/components/discovery/OppPanel";
+import TrackedLink from "@/components/discovery/TrackedLink";
 import Countdown from "@/components/hub/Countdown";
 import ShareWhatsApp from "@/components/hub/ShareWhatsApp";
 import GuidebookButton from "@/components/hub/GuidebookButton";
@@ -23,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await getCompetition(decodeURIComponent(params.slug)).catch(() => null);
   if (!c) return { title: "Competition not found · GSIC Hub" };
   const desc = [c.category && categoryLabel(c.category), c.theme, `Registration closes ${wibDateLong(c.deadline)}`].filter(Boolean).join(" · ");
-  return { title: `${c.title} · Competitions · GSIC Hub`, description: desc, openGraph: { title: c.title, description: desc, images: c.posterUrl ? [c.posterUrl] : undefined } };
+  return { title: `${c.title} · Competitions · GSIC Hub`, description: desc, openGraph: { title: c.title, description: desc } };
 }
 
 const team = (min: number | null, max: number | null) => (max === 1 ? "Individual" : min && max ? (min === max ? `${max} people` : `${min} to ${max} people`) : max ? `Up to ${max}` : null);
@@ -63,7 +65,7 @@ export default async function CompetitionPage({ params }: Props) {
           <p className="mt-6 text-lg"><Countdown deadline={c.deadline} className="!text-white" /></p>
           <div className="mt-6 flex flex-wrap gap-2">
             {c.link && !closed ? (
-              <a href={c.link} target="_blank" rel="noopener noreferrer" className={`${btnPrimary} bg-mint text-navy hover:bg-mint-300`}>Register <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+              <TrackedLink slug={c.slug} href={c.link} target="_blank" rel="noopener noreferrer" className={`${btnPrimary} bg-mint text-navy hover:bg-mint-300`}>Register <ExternalLink className="h-4 w-4" aria-hidden="true" /></TrackedLink>
             ) : (
               <span className="inline-flex h-11 items-center rounded-lg bg-white/10 px-5 text-sm font-medium text-slate-300">{closed ? "Registration closed" : "Link coming soon"}</span>
             )}
@@ -109,6 +111,8 @@ export default async function CompetitionPage({ params }: Props) {
               <ShareWhatsApp text={`${c.title} · registration closes ${wibDateLong(c.deadline)}`} path={`/competitions/${c.slug}`} className="h-11 justify-center" />
             </div>
           </div>
+          <OppPanel id={c.id} slug={c.slug} listing={{ levels: c.levels, fieldsOfStudy: c.fieldsOfStudy, minGpa: c.minGpa, nationality: c.nationality }}
+            requiredDocuments={c.requiredDocuments} verifiedAt={c.verifiedAt?.toISOString() ?? null} sourceUrl={c.sourceUrl} />
           {(c.contactEmail || c.cpName || c.cpContact) && (
             <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
               <p className="label-mono text-ink-3">Contact</p>
