@@ -7,7 +7,7 @@ export interface SavedLite { slug: string; title: string; deadline: string; type
 
 export const detailHref = (type: string, slug: string) => (type === "competition" ? `/competitions/${slug}` : `/opportunities/${slug}`);
 
-export function nextStep(i: { saved: SavedLite[]; pendingPost: string | null; profilePct: number; now?: Date }): NextStep {
+export function nextStep(i: { saved: SavedLite[]; pendingPost: string | null; profilePct: number; now?: Date; teamRequest?: { id: string; title: string; count: number } | null; match?: { item: ForYouOpp; why: string | null } | null }): NextStep {
   const now = i.now ?? new Date();
   const soon = i.saved
     .filter((s) => !["submitted", "result"].includes(s.stage))
@@ -19,9 +19,14 @@ export function nextStep(i: { saved: SavedLite[]; pendingPost: string | null; pr
     const when = soon.days === 0 ? "closes today" : soon.days === 1 ? "closes tomorrow" : `closes in ${soon.days} days`;
     return { title: `${soon.s.title} ${when}`, body: left ? `${left} ${left === 1 ? "document is" : "documents are"} still unchecked.` : "Send it when you are ready, then mark it Submitted.", href: detailHref(soon.s.type, soon.s.slug), cta: "Open it" };
   }
+  if (i.teamRequest) { const n = i.teamRequest.count; return { title: `${n} ${n === 1 ? "person is" : "people are"} waiting for your answer`, body: `They responded to "${i.teamRequest.title}".`, href: `/partners/${i.teamRequest.id}#responses`, cta: "See who" }; }
   if (i.pendingPost) return { title: "Your post-test is waiting", body: `Finish ${i.pendingPost} to see how much you gained.`, href: "/rapor", cta: "Open your report card" };
-  if (i.profilePct < 100) return { title: "Finish your profile", body: `It is ${i.profilePct}% done. A full profile explains your eligibility and speeds up event sign-up.`, href: "/settings#profile", cta: "Finish profile" };
+  const later = i.saved.filter((s) => !["submitted", "result"].includes(s.stage) && +new Date(s.deadline) > +now)
+    .map((s) => ({ s, left: uncheckedCount(s.requiredDocuments, s.checkedDocs) })).filter((x) => x.left > 0).sort((a, b) => +new Date(a.s.deadline) - +new Date(b.s.deadline))[0];
+  if (later) return { title: `${later.left} ${later.left === 1 ? "document" : "documents"} left for ${later.s.title}`, body: "Tick one off today and the last week gets easier.", href: detailHref(later.s.type, later.s.slug), cta: "Open the checklist" };
+  if (i.match && !i.saved.some((s) => s.slug === i.match!.item.slug)) return { title: i.match.item.title, body: `${i.match.why ? `${i.match.why}.` : `From ${i.match.item.organizer}.`} Save it and we remind you 7 days and 1 day before it closes.`, href: detailHref(i.match.item.type, i.match.item.slug), cta: "Take a look" };
   if (!i.saved.length) return { title: "Save your first opportunity", body: "You will get a reminder 7 days and 1 day before it closes.", href: "/explore", cta: "Explore" };
+  if (i.profilePct < 100) return { title: "Finish your profile", body: `It is ${i.profilePct}% done. A full profile explains your eligibility and speeds up event sign-up.`, href: "/settings#profile", cta: "Finish profile" };
   return { title: "Look for teammates", body: "Say which role you need, or answer someone else's post.", href: "/partners", cta: "Open Teams" };
 }
 

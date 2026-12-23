@@ -76,6 +76,17 @@ describe("dashboard", () => {
     expect(nextStep({ saved: [saved], pendingPost: "X", profilePct: 10, now }).body).toContain("2 documents");
     expect(nextStep({ saved: [{ ...saved, stage: "submitted" }], pendingPost: null, profilePct: 10, now }).title).toBe("Finish your profile");
   });
+  it("puts a waiting team request before everything but a close deadline", () => {
+    const teamRequest = { id: "t1", title: "Need a modeler", count: 2 };
+    expect(nextStep({ saved: [], pendingPost: "X", profilePct: 10, teamRequest, now }).href).toBe("/partners/t1#responses");
+    expect(nextStep({ saved: [saved], pendingPost: null, profilePct: 10, teamRequest, now }).title).toContain("closes in");
+  });
+  it("offers an unfinished checklist, then the best match", () => {
+    const later = { ...saved, deadline: "2027-02-25T00:00:00Z", checkedDocs: ["CV"] };
+    expect(nextStep({ saved: [later], pendingPost: null, profilePct: 100, now }).title).toBe("1 document left for A");
+    const match = { item: { slug: "m", title: "M", organizer: "O", type: "scholarship", deadline: "2027-01-01T00:00:00Z" }, why: null };
+    expect(nextStep({ saved: [], pendingPost: null, profilePct: 100, match, now }).href).toBe("/opportunities/m");
+  });
   it("drops items for another level and explains matches", () => {
     const base = { organizer: "o", type: "scholarship", deadline: "2027-01-01T00:00:00Z" };
     const out = forYou([{ ...base, slug: "s2", title: "S2 only", levels: ["S2"] }, { ...base, slug: "s1", title: "S1", levels: ["S1"] }], "scholarship", { nim: "13522001" }, now);

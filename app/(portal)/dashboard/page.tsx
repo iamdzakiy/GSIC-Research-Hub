@@ -46,6 +46,8 @@ export default function DashboardPage() {
   const [gallery, setGallery] = useState<GalleryEntry[]>([]);
   const [loadErr, setLoadErr] = useState(false);
   const [welcome, setWelcome] = useState(false);
+  const [checked, setChecked] = useState(false);
+  const [teamRequest, setTeamRequest] = useState<{ id: string; title: string; count: number } | null>(null);
   const { list: saved } = useSaved();
   useEffect(() => { try { setWelcome(new URLSearchParams(window.location.search).get("welcome") === "1"); } catch { /* ignore */ } }, []);
 
@@ -53,11 +55,17 @@ export default function DashboardPage() {
     if (!user) return;
     let live = true;
     (async () => {
-      const [r, o, g] = await Promise.allSettled([apiFetch("/api/rapor"), fetch("/api/opportunities?pageSize=100"), fetch("/api/gallery")]);
+      const [r, o, g, t] = await Promise.allSettled([apiFetch("/api/rapor"), fetch("/api/opportunities?pageSize=100"), fetch("/api/gallery"), apiFetch("/api/teams/applications")]);
       if (!live) return;
       if (r.status === "fulfilled" && r.value.ok) setRapor(await r.value.json()); else setLoadErr(true);
       if (o.status === "fulfilled" && o.value.ok) setOpps(((await o.value.json()).opportunities ?? []) as Opp[]);
       if (g.status === "fulfilled" && g.value.ok) setGallery(((await g.value.json()).items ?? []) as GalleryEntry[]);
+      if (t.status === "fulfilled" && t.value.ok) {
+        const calls = ((await t.value.json()).calls ?? []) as { id: string; title: string; status: string; applications: { status: string }[] }[];
+        const waiting = calls.filter((c) => c.status === "open").map((c) => ({ id: c.id, title: c.title, count: c.applications.filter((a) => a.status === "pending").length })).sort((x, y) => y.count - x.count)[0];
+        if (waiting?.count) setTeamRequest(waiting);
+      }
+      setChecked(true);
     })();
     return () => { live = false; };
   }, [user]);
@@ -82,7 +90,8 @@ export default function DashboardPage() {
   const name = userProfile?.name || user.email?.split("@")[0] || "Participant";
   const s = rapor?.summary;
   const next = rapor?.events.filter((e) => e.stage !== "completed").slice(0, 3) ?? [];
-  const step = nextStep({ saved, pendingPost: rapor?.events.find((e) => e.stage === "pre_done")?.title ?? null, profilePct: profileProgress(userProfile).pct });
+  const matches = SECTIONS.flatMap((x) => forYou(live, x.type, userProfile ?? {}).filter((m) => m.why && !saved.some((v) => v.slug === m.item.slug)).slice(0, 1));
+  const step = nextStep({ teamRequest, match: matches[0] ?? null, saved, pendingPost: rapor?.events.find((e) => e.stage === "pre_done")?.title ?? null, profilePct: profileProgress(userProfile).pct });
   const rail = (sec: (typeof SECTIONS)[number]) => (
     <OppRail key={sec.type} title={sec.title} href={sec.href} cta={sec.cta} empty={sec.empty}
       items={forYou(live, sec.type, userProfile ?? {}).slice(0, 8).map(({ item: o, why }) => ({ href: detailHref(o.type, o.slug), title: o.title, org: why ?? o.organizer, deadline: o.deadline, tag: typeLabel(o.type) }))} />
@@ -111,6 +120,7 @@ export default function DashboardPage() {
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
         {loadErr && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">Some data could not be loaded. Reload the page if this keeps happening.</p>}
 
+        {!checked ? <div className="h-[8.5rem] animate-pulse rounded-2xl bg-brand-50 sm:h-28" aria-busy="true" /> : (
         <section aria-labelledby="next-h" className="flex flex-col gap-4 rounded-2xl border border-brand-200 bg-brand-50 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="label-mono text-brand-700">Next best step</p>
@@ -119,6 +129,7 @@ export default function DashboardPage() {
           </div>
           <Link href={step.href} className="press inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700">{step.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
         </section>
+        )}
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
