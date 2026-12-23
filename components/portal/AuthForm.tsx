@@ -8,21 +8,18 @@ import { ArrowLeft, Check, Eye, EyeOff, Loader2, MailCheck } from "lucide-react"
 import { cn } from "@/lib/cn";
 import { supabase } from "@/lib/supabaseClient";
 import { useToast } from "@/components/ui/Toast";
-import { uploadCv } from "@/services/userService";
-import { accountSchema, emailOnlySchema, fieldErrors, profileStepSchema, registerSchema, resetPasswordSchema, signInSchema } from "@/lib/validation/auth";
-import { NIM_TAKEN, nimLabel } from "@/lib/nim";
-import { ago, clearDraft, loadDraft, sanitize, saveDraft, type SignupDraft } from "@/lib/signup-draft";
-import type { NimAvailability } from "@/components/portal/NimField";
+import { emailOnlySchema, fieldErrors, registerSchema, resetPasswordSchema, signInSchema } from "@/lib/validation/auth";
+import { NIM_TAKEN, isItb } from "@/lib/nim";
+import { ago, clearDraft, loadDraft, sanitize, saveDraft } from "@/lib/signup-draft";
+import NimField, { type NimAvailability } from "@/components/portal/NimField";
 import SaveStatus, { type SaveState } from "@/components/motion/SaveStatus";
-import { FIELDS, INTERESTS, PKM_ROLES, PREFERRED_ROLES, labelOf } from "@/lib/profile-options";
-import ProfileFields, { EMPTY_PROFILE, PROFILE_FIELD_REFS, type ProfileValues } from "@/components/portal/ProfileFields";
 import ErrorSummary from "@/components/ui/ErrorSummary";
 
 export type AuthMode = "signin" | "signup" | "magic" | "forgot" | "reset";
 
 const TITLES: Record<AuthMode, { h: string; p: string; cta: string }> = {
   signin: { h: "Sign in to GSIC Hub", p: "Use your email and password.", cta: "Sign in" },
-  signup: { h: "Create your account", p: "Save opportunities, join GSIC events and keep your pre-test and post-test results in one place.", cta: "Continue" },
+  signup: { h: "Create your account", p: "Five fields, about a minute. Save opportunities, get deadline reminders and join GSIC events.", cta: "Create account" },
   magic: { h: "Sign in with an email link", p: "We email you a one-time link. No password needed.", cta: "Send sign-in link" },
   forgot: { h: "Reset your password", p: "Enter your account email and we will send a reset link.", cta: "Send reset link" },
   reset: { h: "Choose a new password", p: "Pick a new password for your account.", cta: "Save password" },
@@ -60,7 +57,7 @@ function hasNext(): boolean {
 
 const ERROR_FIELDS = {
   name: { id: "name", label: "Name" }, email: { id: "email", label: "Email" }, password: { id: "password", label: "Password" }, confirm: { id: "confirm", label: "Repeat password" },
-  ...PROFILE_FIELD_REFS,
+  institution: { id: "institution", label: "University" }, nim: { id: "nim", label: "NIM" }, whatsapp: { id: "whatsapp", label: "WhatsApp" },
 };
 
 export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
@@ -76,16 +73,14 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState<Sent | null>(null);
   const [cooldown, setCooldown] = useState(0);
-  const [step, setStepRaw] = useState<1 | 2 | 3>(1);
-  const [dir, setDir] = useState<"fwd" | "back">("fwd");
-  const setStep = (n: 1 | 2 | 3) => { setDir(n < step ? "back" : "fwd"); setStepRaw(n); };
-  const [pending, setPending] = useState<SignupDraft | null>(null);
+  const [restored, setRestored] = useState<number | null>(null);
   const [draftState, setDraftState] = useState<SaveState>("idle");
   const [draftFailed, setDraftFailed] = useState(false);
   const [nimAvail, setNimAvail] = useState<NimAvailability>("idle");
-  const [bannerChecked, setBannerChecked] = useState(false);
-  const [profile, setProfile] = useState<ProfileValues>(EMPTY_PROFILE);
-  const [cvFile, setCvFile] = useState<File | null>(null);
+  const [draftRead, setDraftRead] = useState(false);
+  const [institution, setInstitution] = useState("ITB");
+  const [nim, setNim] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [touched, setTouched] = useState<Set<string>>(new Set());
   const [done, setDone] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -98,63 +93,61 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
     return () => clearTimeout(t);
   }, [cooldown]);
 
-  // Offer to continue a saved sign-up. Nothing is restored until the person says so, and nothing is written meanwhile.
+  // A sign-up that was interrupted comes back by itself. The password is never stored, so that one is typed again.
   useEffect(() => {
-    if (mode !== "signup") { setPending(null); return; }
-    setPending(loadDraft(window.localStorage));
-    setBannerChecked(true);
-  }, [mode]);
+    if (mode !== "signup" || draftRead) return;
+    const d = loadDraft(window.localStorage);
+    if (d && (d.name || d.email || d.nim || d.whatsapp)) {
+      setName((v) => v || d.name); setEmail((v) => v || d.email); setInstitution(d.institution); setNim(d.nim); setWhatsapp(d.whatsapp);
+      setRestored(d.savedAt);
+    }
+    setDraftRead(true);
+  }, [mode, draftRead]);
 
   // Save as they type (debounced). Password fields are not part of the draft.
   useEffect(() => {
-    if (mode !== "signup" || !bannerChecked || pending || done) return;
-    if (!name && !email && profile === EMPTY_PROFILE) return;
+    if (mode !== "signup" || !draftRead || done || !(name || email || nim || whatsapp)) return;
     setDraftState("saving");
     const t = setTimeout(() => {
-      const ok = saveDraft(window.localStorage, sanitize({ step, name, email, profile }));
+      const ok = saveDraft(window.localStorage, sanitize({ name, email, institution, nim, whatsapp }));
       setDraftFailed(!ok);
       setDraftState(ok ? "saved" : "error");
     }, 500);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [name, email, profile, step, mode, bannerChecked, pending]);
+  }, [name, email, institution, nim, whatsapp, mode, draftRead, done]);
 
-  // Warn only about what the draft cannot hold: a browser that would not store it, or a CV file that is picked but not uploaded yet.
+  // Warn only when the browser would not store the draft.
   useEffect(() => {
-    if (mode !== "signup" || done) return;
-    const dirty = draftFailed || !!cvFile;
-    if (!dirty) return;
+    if (mode !== "signup" || done || !draftFailed) return;
     const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [mode, draftFailed, cvFile, done]);
+  }, [mode, draftFailed, done]);
 
   const copy = TITLES[mode];
   const touch = (k: string) => setTouched((t) => (t.has(k) ? t : new Set(t).add(k)));
 
   // Inline validation: once a field has been visited, re-check it as the user types.
   useEffect(() => {
-    if (!touched.size && !profile.linkedinUrl) return;
-    const schema = { signin: signInSchema, signup: step === 1 ? accountSchema : step === 2 ? profileStepSchema : registerSchema, magic: emailOnlySchema, forgot: emailOnlySchema, reset: resetPasswordSchema }[mode];
-    const values = mode === "signup" ? { name, email, password, confirm, ...profile, preferredRole: profile.preferredRole || null, pkmRole: profile.pkmRole || null } : { name, email, password, confirm };
+    if (!touched.size) return;
+    const schema = { signin: signInSchema, signup: registerSchema, magic: emailOnlySchema, forgot: emailOnlySchema, reset: resetPasswordSchema }[mode];
+    const values = mode === "signup" ? { name, email, password, institution, nim, whatsapp } : { name, email, password, confirm };
     const parsed = schema.safeParse(values);
     const fe = parsed.success ? {} : fieldErrors(parsed.error);
     const keys = new Set(touched);
-    if (profile.linkedinUrl) keys.add("linkedinUrl");
     setErrors((prev) => {
       const next = { ...prev };
       keys.forEach((k) => { if (fe[k]) next[k] = fe[k]!; else delete next[k]; });
       return next;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [name, email, password, confirm, profile, touched, mode, step]);
+  }, [name, email, password, confirm, institution, nim, whatsapp, touched, mode]);
 
   const pw = useMemo(() => strength(password), [password]);
   const usesPassword = mode === "signin" || mode === "signup" || mode === "reset";
 
   const switchMode = (m: AuthMode) => {
     setMode(m);
-    setStep(1);
     setErrors({});
     setAttempt(0);
     setTouched(new Set());
@@ -178,26 +171,11 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
     setErrors({});
 
     // 1) client-side validation (same zod schemas as the server)
-    const schema = { signin: signInSchema, signup: step === 1 ? accountSchema : step === 2 ? profileStepSchema : registerSchema, magic: emailOnlySchema, forgot: emailOnlySchema, reset: resetPasswordSchema }[mode];
-    const values = mode === "signup" ? { name, email, password, confirm, ...profile, preferredRole: profile.preferredRole || null, pkmRole: profile.pkmRole || null } : { name, email, password, confirm };
+    const schema = { signin: signInSchema, signup: registerSchema, magic: emailOnlySchema, forgot: emailOnlySchema, reset: resetPasswordSchema }[mode];
+    const values = mode === "signup" ? { name, email, password, institution, nim, whatsapp } : { name, email, password, confirm };
     const parsed = schema.safeParse(values);
-    if (!parsed.success) {
-      const fe = fieldErrors(parsed.error);
-      if (mode === "signup" && step === 3 && ["name", "email", "password", "confirm"].some((k) => fe[k])) {
-        setStep(1);
-        setErrors({ ...fe, form: "Enter your password again. We never keep passwords on this device." });
-      } else setErrors(fe);
-      failed();
-      return;
-    }
-
-    if (mode === "signup" && step === 1) { setAttempt(0); setStep(2); return; }
-    if (mode === "signup" && step === 2) {
-      if (nimAvail === "taken") { setErrors({ nim: NIM_TAKEN }); failed(); return; }
-      setAttempt(0);
-      setStep(3);
-      return;
-    }
+    if (!parsed.success) { setErrors(fieldErrors(parsed.error)); failed(); return; }
+    if (mode === "signup" && nimAvail === "taken") { setErrors({ nim: NIM_TAKEN }); failed(); return; }
 
     setLoading(true);
     try {
@@ -227,10 +205,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
       const endpoint = { signup: "register", magic: "magic-link", forgot: "forgot-password" }[mode];
       const res = await post(endpoint, values);
       if (!res.ok) {
-        if (res.fieldErrors) {
-          setErrors(res.fieldErrors);
-          if (mode === "signup") setStep(["name", "email", "password", "confirm"].some((k) => res.fieldErrors?.[k]) ? 1 : 2);
-        }
+        if (res.fieldErrors) setErrors(res.fieldErrors);
         setErrors((p) => ({ ...p, form: res.error ?? "Something went wrong." }));
         failed();
         if (res.retryAfterSec) setCooldown(Math.min(res.retryAfterSec, 600));
@@ -243,10 +218,9 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
           return;
         }
         clearDraft(window.localStorage);
-        if (cvFile) await uploadCv(cvFile).catch(() => toast("error", "Your account is ready, but the CV upload failed. Add it from your profile."));
         confetti("signup");
         setDone(name.trim().split(/\s+/)[0] || "there");
-        setTimeout(() => router.replace(hasNext() ? safeNext() : "/dashboard?welcome=1"), 2600);
+        setTimeout(() => router.replace(hasNext() ? safeNext() : "/dashboard?welcome=1"), 900);
         return;
       }
       setSent({ email: email.trim().toLowerCase(), kind: mode === "magic" ? "magic" : "reset" });
@@ -282,12 +256,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
       <div className="step-in py-6 text-center" role="status">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-mint-100 text-mint-800"><Check className="h-7 w-7" aria-hidden="true" /></span>
         <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-900 font-heading">Welcome, {done}</h1>
-        <p className="mt-2 text-sm text-slate-600">Your account is ready. Taking you to your dashboard.</p>
-        <ol className="mx-auto mt-5 max-w-xs space-y-2 text-left text-sm text-slate-700">
-          {["Finish your profile for better matches", "Join the GSIC Hub group for first dibs on openings", "Save a scholarship or competition you like", "Sign up for a Sandbox or Bootcamp session"].map((t, i) => (
-            <li key={t} className="flex items-start gap-2.5"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-mint-100 text-[11px] font-bold text-mint-800">{i + 1}</span>{t}</li>
-          ))}
-        </ol>
+        <p className="mt-2 text-sm text-slate-600">Your account is ready.</p>
       </div>
     );
   }
@@ -324,41 +293,14 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
 
   return (
     <div>
-      {mode === "signup" && pending && (
-        <div role="region" aria-label="Saved sign-up" className="mb-5 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-slate-800">
-          <p className="font-medium">Continue where you left off?</p>
-          <p className="mt-0.5 text-xs text-slate-600">Saved {ago(pending.savedAt)}. Your password is not saved, so you will enter it again.</p>
-          <div className="mt-3 flex gap-2">
-            <button type="button" onClick={() => {
-              setName(pending.name); setEmail(pending.email); setProfile({ ...EMPTY_PROFILE, ...pending.profile });
-              setDir("fwd"); setStepRaw(pending.step); setPending(null);
-            }} className="inline-flex h-9 items-center rounded-lg bg-brand-600 px-3.5 text-xs font-medium text-white hover:bg-brand-700">Continue</button>
-            <button type="button" onClick={() => { clearDraft(window.localStorage); setPending(null); setDraftState("idle"); }} className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Start over</button>
-          </div>
-        </div>
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900 font-heading">{copy.h}</h1>
+      <p className="mt-1.5 text-sm text-slate-600">{copy.p}</p>
+      {mode === "signup" && restored && (
+        <p role="status" className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-brand-200 bg-brand-50 px-3.5 py-2.5 text-sm text-slate-800">
+          <span>We kept what you typed {ago(restored)}. Only the password is missing.</span>
+          <button type="button" onClick={() => { clearDraft(window.localStorage); setName(""); setEmail(""); setNim(""); setWhatsapp(""); setInstitution("ITB"); setRestored(null); setDraftState("idle"); }} className="min-h-11 font-medium text-brand-700 underline sm:min-h-0">Start over</button>
+        </p>
       )}
-      {mode === "signup" && (
-        <ol className="mb-5 flex items-center gap-2 text-xs font-medium" aria-label="Sign-up progress">
-          {["Account", "Profile", "Review"].map((t, i) => {
-            const n = (i + 1) as 1 | 2 | 3;
-            const reached = step >= n;
-            const body = (
-              <>
-                <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px]", reached ? "bg-brand-600 text-white" : "bg-slate-200 text-slate-500")}>{step > n ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : n}</span>
-                <span className={reached ? "text-slate-900" : "text-slate-500"}>{t}</span>
-              </>
-            );
-            return (
-              <li key={t} className="flex flex-1 items-center gap-2" aria-current={step === n ? "step" : undefined}>
-                {step > n ? <button type="button" onClick={() => setStep(n)} className="flex items-center gap-2 rounded hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">{body}</button> : <span className="flex items-center gap-2">{body}</span>}
-                {i < 2 && <span className={cn("h-px flex-1", step > n ? "bg-brand-600" : "bg-slate-200")} />}
-              </li>
-            );
-          })}
-        </ol>
-      )}
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900 font-heading">{mode === "signup" && step === 2 ? "Tell us about you" : mode === "signup" && step === 3 ? "Check your details" : copy.h}</h1>
-      <p className="mt-1.5 text-sm text-slate-600">{mode === "signup" && step === 2 ? "This sets up your profile and helps us point you to the right opportunities. You can change everything later." : mode === "signup" && step === 3 ? "One last look. Use Edit to change anything before you create the account." : copy.p}</p>
 
       <form onSubmit={submit} noValidate className="mt-6 space-y-4">
         <ErrorSummary errors={errors} fields={ERROR_FIELDS} attempt={attempt} />
@@ -369,8 +311,8 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
           </div>
         )}
 
-        <div key={`${mode}-${step}`} data-dir={dir} className="step-in space-y-4">
-        {mode === "signup" && step === 1 && (
+        <div key={mode} className="step-in space-y-4">
+        {mode === "signup" && (
           <div>
             <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-slate-700">Full name</label>
             <input id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => touch("name")} placeholder="As on your student card" className={input("name", !!errors.name)} aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-err" : undefined} />
@@ -378,7 +320,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
           </div>
         )}
 
-        {mode !== "reset" && !(mode === "signup" && step >= 2) && (
+        {mode !== "reset" && (
           <div>
             <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">Email</label>
             <input id="email" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => touch("email")} placeholder="you@gmail.com" className={input("email", !!errors.email)} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-err" : undefined} />
@@ -386,7 +328,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
           </div>
         )}
 
-        {usesPassword && !(mode === "signup" && step >= 2) && (
+        {usesPassword && (
           <div>
             <div className="mb-1.5 flex items-center justify-between">
               <label htmlFor="password" className="text-sm font-medium text-slate-700">{mode === "reset" ? "New password" : "Password"}</label>
@@ -414,7 +356,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
           </div>
         )}
 
-        {(mode === "reset" || (mode === "signup" && step === 1)) && (
+        {mode === "reset" && (
           <div>
             <label htmlFor="confirm" className="mb-1.5 block text-sm font-medium text-slate-700">Repeat password</label>
             <input id="confirm" type={show ? "text" : "password"} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} onBlur={() => touch("confirm")} className={input("confirm", !!errors.confirm)} aria-invalid={!!errors.confirm} aria-describedby={errors.confirm ? "confirm-err" : undefined} />
@@ -422,53 +364,31 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
           </div>
         )}
 
-        {mode === "signup" && step === 2 && <ProfileFields value={profile} onChange={setProfile} errors={errors} onNimAvailability={setNimAvail} cv={{ label: cvFile?.name ?? null, onPick: (f) => { setCvFile(f && (f.type !== "application/pdf" || f.size > 5 * 1024 * 1024) ? null : f); setErrors((p) => ({ ...p, cv: f && (f.type !== "application/pdf" || f.size > 5 * 1024 * 1024) ? "Use a PDF of 5 MB or less." : "" })); }, error: errors.cv }} />}
-
-
-        {mode === "signup" && step === 3 && (
-          <div className="space-y-3">
-            {([
-              { n: 1 as const, title: "Account", rows: [["Name", name], ["Email", email]] },
-              { n: 2 as const, title: "Profile", rows: [
-                ["University", profile.institution],
-                [nimLabel(profile.institution), profile.nim],
-                ["Faculty", profile.faculty], ["Major", profile.major], ["Entry year", String(profile.year)],
-                ["WhatsApp", profile.whatsapp],
-                ["Skills", [...profile.skills, ...profile.softSkills].join(", ")],
-                ["Interests", profile.interests.map((x) => labelOf(INTERESTS, x)).join(", ")],
-                ["Fields", profile.fields.map((x) => labelOf(FIELDS, x)).join(", ")],
-                ["Preferred role", labelOf(PREFERRED_ROLES, profile.preferredRole)],
-                ["PKM role", labelOf(PKM_ROLES, profile.pkmRole)],
-                ["LinkedIn", profile.linkedinUrl],
-                ["ID Line", profile.lineId],
-                ["GitHub", profile.githubUrl],
-                ["CV", cvFile?.name ?? ""],
-              ] },
-            ]).map((sec) => (
-              <section key={sec.title} className="rounded-lg border border-slate-200 bg-white p-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-slate-900">{sec.title}</h2>
-                  <button type="button" onClick={() => setStep(sec.n)} className="text-xs font-medium text-brand-700 hover:underline">Edit<span className="sr-only"> {sec.title.toLowerCase()}</span></button>
-                </div>
-                <dl className="mt-2 grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1.5 text-sm">
-                  {sec.rows.filter(([, v]) => v).map(([k, v]) => (<div key={k} className="contents"><dt className="text-slate-500">{k}</dt><dd className="break-words text-slate-900">{v}</dd></div>))}
-                </dl>
-              </section>
-            ))}
-            <p className="text-xs text-slate-500">Your password is not shown here. If you came back to a saved sign-up, you will be asked for it once more.</p>
-          </div>
+        {mode === "signup" && (
+          <>
+            {!isItb(institution) && (
+              <div>
+                <label htmlFor="institution" className="mb-1.5 block text-sm font-medium text-slate-700">University</label>
+                <input id="institution" value={institution} onChange={(e) => setInstitution(e.target.value)} onBlur={() => touch("institution")} autoComplete="organization" className={input("institution", !!errors.institution)} aria-invalid={!!errors.institution} aria-describedby={errors.institution ? "institution-err" : undefined} />
+                <Err k="institution" />
+              </div>
+            )}
+            <div>
+              <NimField institution={institution} value={nim} onChange={setNim} error={errors.nim} onAvailability={setNimAvail} hint="We read your faculty, major and year from it." />
+              <button type="button" onClick={() => { setInstitution(isItb(institution) ? " " : "ITB"); setNim(""); }} className="mt-1 min-h-11 text-xs font-medium text-brand-700 hover:underline sm:min-h-0">{isItb(institution) ? "Not from ITB?" : "I am from ITB"}</button>
+            </div>
+            <div>
+              <label htmlFor="whatsapp" className="mb-1.5 block text-sm font-medium text-slate-700">WhatsApp</label>
+              <input id="whatsapp" type="tel" inputMode="tel" autoComplete="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} onBlur={() => touch("whatsapp")} placeholder="0812 3456 7890" className={input("whatsapp", !!errors.whatsapp)} aria-invalid={!!errors.whatsapp} aria-describedby={errors.whatsapp ? "whatsapp-err" : "whatsapp-help"} />
+              {errors.whatsapp ? <Err k="whatsapp" /> : <p id="whatsapp-help" className="mt-1.5 text-xs text-slate-500">Any format works. Only shown to people you team up with.</p>}
+            </div>
+          </>
         )}
         </div>
 
-        {mode === "signup" && step > 1 && (
-          <button type="button" onClick={() => setStep((step - 1) as 1 | 2)} className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-brand-700">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {step === 2 ? "Back to account details" : "Back to profile"}
-          </button>
-        )}
-
         <button type="submit" disabled={loading} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-600 text-sm font-medium text-white hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70">
           {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-          {loading ? "Working…" : mode === "signup" && step === 2 ? "Review" : mode === "signup" && step === 3 ? "Create account" : copy.cta}
+          {loading ? "Working" : copy.cta}
         </button>
         {mode === "signup" && <SaveStatus state={draftState} />}
       </form>

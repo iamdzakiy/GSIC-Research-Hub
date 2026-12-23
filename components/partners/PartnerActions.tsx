@@ -10,6 +10,7 @@ import { useToast } from "@/components/ui/Toast";
 import { ContactReveal, PersonLine, callApi, type Person } from "@/components/teams/shared";
 import { btnPrimary, btnSecondary, chip, input } from "@/components/hub/buttons";
 import { roleText } from "@/lib/partner-labels";
+import { useProfileGate } from "@/components/portal/NimGate";
 import { applySchema } from "@/lib/validation/teams";
 import { fieldErrors } from "@/lib/validation/auth";
 import { cn } from "@/lib/cn";
@@ -23,6 +24,9 @@ const STATUS: Record<string, string> = { pending: "Waiting for a reply", accepte
 
 export default function PartnerActions({ id, open }: { id: string; open: boolean }) {
   const { user, userProfile, loading } = useAuth();
+  const gate = useProfileGate("The poster uses it to reach you after they accept.");
+  const [reporting, setReporting] = useState(false);
+  const [reason, setReason] = useState("");
   const { toast } = useToast();
   const [d, setD] = useState<Detail | null>(null);
   const [role, setRole] = useState("");
@@ -68,15 +72,16 @@ export default function PartnerActions({ id, open }: { id: string; open: boolean
     e.preventDefault();
     const parsed = applySchema.safeParse({ role, message: msg });
     if (!parsed.success) return setErrors(fieldErrors(parsed.error));
+    if (!(await gate.ensure(["lineId"]))) return;
     setBusy("respond");
     const r = await callApi(`/api/teams/calls/${id}/apply`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(parsed.data) });
     setBusy("");
     if (r.ok) { toast("success", "Sent. You will get an email when they reply."); confetti("sent"); setErrors({}); void load(); } else setErrors({ ...(r.fieldErrors ?? {}), form: r.error });
   }
-  async function report() {
-    const reason = window.prompt("What is wrong with this post? (optional)");
-    if (reason === null) return;
+  async function report(e: React.FormEvent) {
+    e.preventDefault();
     const r = await callApi(`/api/teams/calls/${id}/report`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason: reason || undefined }) });
+    if (r.ok) { setReporting(false); setReason(""); }
     toast(r.ok ? "success" : "error", r.ok ? "Thanks. An admin will look at it." : r.error);
   }
 
@@ -116,6 +121,7 @@ export default function PartnerActions({ id, open }: { id: string; open: boolean
   const mine = d.myApplication;
   return (
     <div className="space-y-3">
+      {gate.sheet}
       {mine && mine.status !== "withdrawn" ? (
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <p className="label-mono text-ink-3">Your response</p>
@@ -137,13 +143,18 @@ export default function PartnerActions({ id, open }: { id: string; open: boolean
           <label htmlFor="pa-msg" className="mt-3 block text-sm text-ink-2">A short note <span className="text-ink-3">({msg.length}/400)</span></label>
           <textarea id="pa-msg" rows={4} maxLength={400} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder={lft ? "What your team is building and why they fit" : "What you have done before that fits this role"} className={cn(input(!!errors.message), "mt-1 h-auto py-2.5")} />
           {errors.message && <p className="mt-1 text-xs text-rose-600">{errors.message}</p>}
-          {!userProfile?.linkedinUrl && <p className="mt-2 text-xs text-navy">Add your LinkedIn on <Link href="/settings" className="underline">settings</Link> first.</p>}
           <button type="submit" disabled={busy === "respond"} className={cn(btnPrimary, "mt-4 w-full")}>{busy === "respond" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}Send response</button>
         </form>
       ) : (
         <p className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-ink-3">This post is no longer taking responses.</p>
       )}
-      <button type="button" onClick={report} className="inline-flex items-center gap-1.5 text-xs text-ink-3 hover:text-ink"><Flag className="h-3.5 w-3.5" aria-hidden="true" /> Report this post</button>
+      {reporting ? (
+        <form onSubmit={(e) => void report(e)} className="rounded-xl border border-slate-200 bg-white p-4">
+          <label htmlFor="pa-report" className="block text-sm font-medium text-ink">What is wrong with this post? <span className="font-normal text-ink-3">(optional)</span></label>
+          <textarea id="pa-report" autoFocus rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} className={cn(input(), "mt-2 h-auto py-2")} />
+          <div className="mt-3 flex gap-2"><button type="submit" className={btnSecondary}>Send report</button><button type="button" onClick={() => setReporting(false)} className="h-11 px-3 text-sm font-medium text-ink-3">Cancel</button></div>
+        </form>
+      ) : <button type="button" onClick={() => setReporting(true)} className="inline-flex min-h-11 items-center gap-1.5 text-xs text-ink-3 hover:text-ink"><Flag className="h-3.5 w-3.5" aria-hidden="true" /> Report this post</button>}
     </div>
   );
 }

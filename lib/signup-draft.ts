@@ -1,35 +1,27 @@
 // Sign-up draft kept on this device only. Passwords are never part of it, not even hashed:
 // the type below has no password field, and `sanitize` drops everything it does not know.
-import type { ProfileValues } from "@/components/portal/ProfileFields";
-
 export const SIGNUP_DRAFT_KEY = "gsic_signup_draft_v1";
 export const DRAFT_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 
-export interface SignupDraft {
-  v: 1;
-  savedAt: number;
-  step: 1 | 2 | 3;
-  name: string;
-  email: string;
-  profile: ProfileValues;
-}
+export interface SignupValues { name: string; email: string; institution: string; nim: string; whatsapp: string }
+export interface SignupDraft extends SignupValues { v: 2; savedAt: number }
 
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 /** Copies only the allowed fields, so a password (or anything else) can never slip into the stored value. */
-export function sanitize(d: { step: number; name: string; email: string; profile: ProfileValues }, now = Date.now()): SignupDraft {
-  const step = d.step === 2 || d.step === 3 ? d.step : 1;
-  return { v: 1, savedAt: now, step, name: String(d.name ?? ""), email: String(d.email ?? ""), profile: { ...d.profile } };
+export function sanitize(d: SignupValues, now = Date.now()): SignupDraft {
+  const t = (v: unknown) => (typeof v === "string" ? v : "");
+  return { v: 2, savedAt: now, name: t(d.name), email: t(d.email), institution: t(d.institution) || "ITB", nim: t(d.nim), whatsapp: t(d.whatsapp) };
 }
 
 export function loadDraft(store: Store, now = Date.now()): SignupDraft | null {
   try {
     const raw = store.getItem(SIGNUP_DRAFT_KEY);
     if (!raw) return null;
-    const d = JSON.parse(raw) as Partial<SignupDraft>;
-    if (d.v !== 1 || typeof d.savedAt !== "number" || !d.profile) { store.removeItem(SIGNUP_DRAFT_KEY); return null; }
-    if (now - d.savedAt > DRAFT_TTL_MS) { store.removeItem(SIGNUP_DRAFT_KEY); return null; }
-    return sanitize({ step: d.step ?? 1, name: d.name ?? "", email: d.email ?? "", profile: d.profile }, d.savedAt);
+    const d = JSON.parse(raw) as Partial<Omit<SignupDraft, "v">> & { v?: number; profile?: Partial<SignupValues> };
+    if ((d.v !== 1 && d.v !== 2) || typeof d.savedAt !== "number" || now - d.savedAt > DRAFT_TTL_MS) { store.removeItem(SIGNUP_DRAFT_KEY); return null; }
+    // Drafts from the older three-step form kept the NIM and phone under `profile`.
+    return sanitize({ ...d.profile, ...d } as SignupValues, d.savedAt);
   } catch { return null; }
 }
 

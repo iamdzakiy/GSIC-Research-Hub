@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { registerSchema } from "@/lib/validation/auth";
+import { profileFromNim, registerSchema } from "@/lib/validation/auth";
 import { profileToData } from "@/lib/validation/profile";
 import { fail, guard, mapServerError } from "@/lib/auth-route";
 import { siteUrl, supabaseAdmin } from "@/lib/supabaseAdmin";
@@ -16,7 +16,8 @@ const ALREADY = "This email is already registered. Sign in or reset your passwor
 export async function POST(req: Request) {
   const g = await guard(req, "register", registerSchema);
   if (!g.ok) return g.res;
-  const { name, email, password, confirm, ...profile } = g.data;
+  const { name, email, password, ...asked } = g.data;
+  const profile = { ...asked, ...profileFromNim(asked.institution, asked.nim) };
   const admin = supabaseAdmin();
   try {
     const nim = profileToData(profile).nim as string | undefined;

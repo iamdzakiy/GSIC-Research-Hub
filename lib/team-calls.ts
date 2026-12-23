@@ -13,16 +13,17 @@ export async function closeExpired() {
   await prisma.teamCall.updateMany({ where: { status: "open", deadline: { lt: new Date() } }, data: { status: "closed" } });
 }
 
-export const PERSON = { id: true, name: true, major: true, faculty: true, institution: true, linkedinUrl: true, preferredRole: true, cvPath: true, whatsapp: true } as const;
+export const PERSON = { id: true, name: true, major: true, faculty: true, institution: true, linkedinUrl: true, preferredRole: true, cvPath: true, whatsapp: true, lineId: true } as const;
 type Person = Prisma.UserGetPayload<{ select: typeof PERSON }>;
 
-/** Name, role, major, LinkedIn and CV are always visible; WhatsApp only when `reveal` is true. */
+/** Name, role, major, LinkedIn and CV are always visible; WhatsApp and ID Line only when `reveal` is true. */
 export async function personView(u: Person, opts: { reveal: boolean; withCv: boolean }) {
   return {
     id: u.id, name: u.name ?? "Member", major: u.major, faculty: u.faculty, institution: u.institution, linkedinUrl: u.linkedinUrl,
     preferredRole: u.preferredRole, hasCv: !!u.cvPath,
     cvUrl: opts.withCv ? await signedCvUrl(u.cvPath) : null,
     whatsapp: opts.reveal ? u.whatsapp : null,
+    lineId: opts.reveal ? u.lineId : null,
   };
 }
 

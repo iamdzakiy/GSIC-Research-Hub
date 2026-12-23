@@ -6,7 +6,7 @@ import { confetti } from "@/lib/confetti";
 import Link from "next/link";
 import { ArrowLeft, Check, ExternalLink, Loader2 } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
-import { useNimGate } from "@/components/portal/NimGate";
+import { missingFields, useProfileGate, type GateField } from "@/components/portal/NimGate";
 import TeamMembers, { type MemberRow } from "@/components/events/TeamMembers";
 import AddToCalendar, { type CalendarWhen } from "@/components/events/AddToCalendar";
 import SaveStatus from "@/components/motion/SaveStatus";
@@ -46,7 +46,7 @@ function fromDetails(d: Record<string, unknown> | null): RegistrationDraft {
   };
 }
 
-const MISSING_ANCHOR: Record<string, string> = { name: "st-name", faculty: "faculty", major: "major", LinkedIn: "linkedin", WhatsApp: "whatsapp", "ID Line": "lineId" };
+const NEEDED: GateField[] = ["name", "nim", "faculty", "major", "whatsapp", "linkedinUrl", "lineId"];
 const ERROR_FIELDS = {
   scheme: { id: "ev-scheme", label: "Skema PKM" }, teamMembers: { id: "ev-members", label: "Anggota tim" }, lecturer: { id: "ev-lect", label: "Dosen pembimbing" },
   hope: { id: "ev-hope", label: "Harapan" }, groupJoined: { id: "ev-group", label: "Grup GSIC Hub" },
@@ -55,7 +55,7 @@ const ERROR_FIELDS = {
 export default function EventRegister({ event, closedReason, full = false, completed = null, when = null }: Props) {
   const { user, userProfile, loading } = useAuth();
   const { toast } = useToast();
-  const nimGate = useNimGate();
+  const gate = useProfileGate("The committee needs these to register you and send the event link.");
   const [access, setAccess] = useState<Access | null>(null);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -97,7 +97,7 @@ export default function EventRegister({ event, closedReason, full = false, compl
     if (!editing) draft.save(next, nextStep);
   };
 
-  const missing = [!userProfile?.name && "name", !userProfile?.faculty && "faculty", !userProfile?.major && "major", !userProfile?.linkedinUrl && "LinkedIn", !userProfile?.whatsapp && "WhatsApp", !userProfile?.lineId && "ID Line"].filter(Boolean) as string[];
+  const missing = missingFields(userProfile, NEEDED);
   const answers = useMemo(() => bootcamp
     ? { groupJoined: form.groupJoined, scheme: form.scheme, needsTeam: form.needsTeam, teamMembers: form.needsTeam ? [] : form.members.map((m) => ({ nim: m.nim, name: m.name || undefined, email: m.email || undefined })), lecturer: form.lecturer || undefined }
     : { groupJoined: form.groupJoined, hope: form.hope || undefined }, [bootcamp, form]);
@@ -109,14 +109,14 @@ export default function EventRegister({ event, closedReason, full = false, compl
 
   function next(e?: React.FormEvent) {
     e?.preventDefault();
-    if (step === 1) { setStep(2); return; }
+    if (step === 1) { void gate.ensure(NEEDED).then((ok) => { if (ok) setStep(2); }); return; }
     if (step === 2) { const v = validate(); setErrors(v); if (Object.keys(v).length) { setAttempt((n) => n + 1); return; } setStep(3); return; }
     void submit();
   }
 
   async function submit() {
     if (busy) return;
-    if (!(await nimGate.ensureNim())) return;
+    if (!(await gate.ensure(NEEDED))) return;
     const v = validate();
     if (Object.keys(v).length) { setErrors(v); setAttempt((n) => n + 1); setStep(2); return; }
     setErrors({});
@@ -263,19 +263,6 @@ export default function EventRegister({ event, closedReason, full = false, compl
     );
   }
 
-  if (missing.length) {
-    return (
-      <div className={card}>
-        <p className="font-semibold text-slate-900">Lengkapi profil dulu</p>
-        <p className="mt-1 text-sm text-slate-600">Ketuk yang masih kosong, kamu langsung dibawa ke kolomnya.</p>
-        <ul className="mt-3 flex flex-wrap gap-2">
-          {missing.map((m) => <li key={m}><Link href={`/settings#${MISSING_ANCHOR[m]}`} className="inline-flex h-9 items-center rounded-lg border border-rose-300 bg-rose-50 px-3 text-sm font-semibold text-rose-900 hover:bg-rose-100">{m} →</Link></li>)}
-        </ul>
-        <Link href={`/settings#${MISSING_ANCHOR[missing[0]!]}`} className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700">Lengkapi sekarang</Link>
-      </div>
-    );
-  }
-
   const profileRows: [string, string][] = [
     ["Nama", userProfile?.name ?? ""], ["NIM", userProfile?.nim ?? ""], ["Fakultas", userProfile?.faculty ?? ""], ["Jurusan", userProfile?.major ?? ""],
     ["WhatsApp", userProfile?.whatsapp ?? ""], ["ID Line", userProfile?.lineId ?? ""], ["LinkedIn", userProfile?.linkedinUrl ?? ""], ["Email", user.email ?? ""],
@@ -284,8 +271,9 @@ export default function EventRegister({ event, closedReason, full = false, compl
   const memberErr = form.members.some((m) => m.nim && nimError("ITB", m.nim)) ? "Periksa NIM anggota." : errors.teamMembers;
 
   return (
-    <form onSubmit={next} noValidate className={card} lang="id">
-      {nimGate.sheet}
+    <>
+    {gate.sheet}
+    <form onSubmit={next} noValidate className={card}>
       <div className="flex items-center justify-between">
         <p className="font-semibold text-slate-900">{editing ? "Ubah pendaftaran" : full ? "Daftar tunggu" : "Daftar"}</p>
         <span className="text-xs text-slate-500">Langkah {step} dari 3</span>
@@ -309,7 +297,7 @@ export default function EventRegister({ event, closedReason, full = false, compl
             <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1.5 text-sm">
               {profileRows.filter(([, v]) => v).map(([k, v]) => (<div key={k} className="contents"><dt className="text-slate-500">{k}</dt><dd className="break-words text-slate-900">{v}</dd></div>))}
             </dl>
-            {!ownNim && <p className="mt-3 text-sm text-rose-700">NIM belum diisi. Kami minta saat kamu menekan tombol daftar.</p>}
+            {missing.length > 0 && <p className="mt-3 text-sm text-slate-700">We will ask for {missing.length} missing {missing.length === 1 ? "detail" : "details"} when you continue.</p>}
             <p className="mt-3 text-xs text-slate-500">Data ini diambil dari profilmu, jadi tidak perlu mengetik ulang. <Link href="/settings" className="font-medium text-brand-700 underline">Edit profile</Link></p>
           </div>
         )}
@@ -386,5 +374,6 @@ export default function EventRegister({ event, closedReason, full = false, compl
         {bootcamp && !form.needsTeam && step === 2 && <Link href={teamsHref} className="text-xs font-medium text-brand-700 hover:underline">Cari partner</Link>}
       </div>
     </form>
+    </>
   );
 }

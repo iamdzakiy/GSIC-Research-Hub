@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 export const POST = withErrorHandler(async (request: Request, { params }: { params: { id: string } }) => {
   const me = await requireUser(request);
-  if (!me.linkedinUrl) throw new HttpError(403, "Add your LinkedIn profile before applying.");
+  if (!me.lineId) throw new HttpError(403, "Add your ID Line before responding.");
   const parsed = applySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) throw new HttpError(422, "Check the highlighted fields.", zodFieldErrors(parsed.error));
   const { role, message } = parsed.data;
