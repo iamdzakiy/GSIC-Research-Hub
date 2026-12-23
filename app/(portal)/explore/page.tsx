@@ -7,7 +7,7 @@ import { attempt } from "@/lib/attempt";
 import { getClosingSoonByType } from "@/lib/rails";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Explore", description: "Scholarships, competitions and research programs for ITB students." };
+export const metadata: Metadata = { alternates: { canonical: "/explore" }, title: "Explore · GSIC Hub", description: "Scholarships, competitions and research programs for ITB students." };
 
 const SEGMENTS = [
   { id: "scholarship", label: "Scholarships", href: "/opportunities?type=scholarship" },

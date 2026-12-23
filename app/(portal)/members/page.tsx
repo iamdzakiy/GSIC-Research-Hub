@@ -12,7 +12,7 @@ import { attempt } from "@/lib/attempt";
 import Blank from "@/components/hub/Blank";
 import { btnSecondary, chip, input } from "@/components/hub/buttons";
 
-export const metadata: Metadata = { title: "Members · GSIC Hub", description: "Find teammates by skill, role and the competitions they want to join." };
+export const metadata: Metadata = { robots: { index: false, follow: true }, title: "Members · GSIC Hub", description: "Find teammates by skill, role and the competitions they want to join." };
 export const dynamic = "force-dynamic";
 
 type SP = { q?: string; role?: string; cat?: string; open?: string };

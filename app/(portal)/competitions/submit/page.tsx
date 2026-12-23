@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import SubmitCompetitionForm from "@/components/hub/SubmitCompetitionForm";
 
-export const metadata: Metadata = { title: "Submit a competition · GSIC Hub" };
+export const metadata: Metadata = { robots: { index: false }, title: "Submit a competition · GSIC Hub" };
 
 export default function SubmitCompetitionPage() {
   return (

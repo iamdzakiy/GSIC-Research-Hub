@@ -21,16 +21,14 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "GSIC Hub", statusBarStyle: "default" },
   metadataBase: siteBase(),
+  // Set GOOGLE_SITE_VERIFICATION in Vercel to the code Google Search Console gives for the "HTML tag" method.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
   title: "GSIC Hub · Ganesha Students Innovation Center",
   description:
     "Scholarships, competitions, research grants and careers for ITB students, plus the GSIC PKM Bootcamp and Sandbox.",
   authors: [{ name: "GSIC Hub" }],
-  openGraph: {
-    title: "GSIC Hub · Ganesha Students Innovation Center",
-    description: "Scholarships, competitions, research grants and careers for ITB students.",
-    type: "website",
-    locale: "en_US",
-  },
+  // No title or description here: Next fills them from each page's own.
+  openGraph: { siteName: "GSIC Hub", type: "website", locale: "en_US" },
   // PNG only. A leftover favicon.svg in the list wins in Chrome and keeps showing the old icon.
   // "?v=" busts the browser's very sticky favicon cache; bump it when the file changes.
   icons: {

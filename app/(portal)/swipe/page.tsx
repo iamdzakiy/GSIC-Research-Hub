@@ -13,7 +13,7 @@ import { isDeck, type SwipeCard } from "@/lib/swipe";
 import { T } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: T.swipe.metaTitle, description: T.swipe.metaDesc };
+export const metadata: Metadata = { robots: { index: false, follow: true }, title: T.swipe.metaTitle, description: T.swipe.metaDesc };
 
 export default async function SwipePage({ searchParams }: { searchParams: { deck?: string | string[] } }) {
   const now = new Date();

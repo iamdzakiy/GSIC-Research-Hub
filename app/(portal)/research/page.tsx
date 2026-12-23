@@ -11,7 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { openWhere } from "@/lib/rails";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Student research · GSIC Hub", description: "Research programs, calls and a path from curiosity to a submitted proposal for ITB students." };
+export const metadata: Metadata = { alternates: { canonical: "/research" }, title: "Student research · GSIC Hub", description: "Research programs, calls and a path from curiosity to a submitted proposal for ITB students." };
 
 const PATH = [
   { title: "Curious", body: "Read one short guide and write down one thing that puzzles you.", href: "/blog?tag=Riset", cta: "Read a 3-minute guide" },

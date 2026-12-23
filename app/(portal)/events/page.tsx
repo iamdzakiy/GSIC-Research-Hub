@@ -10,7 +10,7 @@ import PageHero from "@/components/hub/PageHero";
 import Blank from "@/components/hub/Blank";
 import { T } from "@/lib/text";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { alternates: { canonical: "/events" },
   title: "GSIC Programs · GSIC Hub",
   description: "GSIC PKM Bootcamp and The Sandbox Series.",
 };

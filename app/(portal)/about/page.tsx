@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import PillarTabs from "@/components/portal/PillarTabs";
 import Reveal from "@/components/portal/Reveal";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { alternates: { canonical: "/about" },
   title: "About GSIC Research · GSIC Hub",
   description: "What GSIC Research does at ITB: Connection, the PKM Bootcamp and the Sandbox.",
 };

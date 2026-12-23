@@ -13,7 +13,7 @@ import Blank from "@/components/hub/Blank";
 import { btnSecondary } from "@/components/hub/buttons";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const metadata: Metadata = { alternates: { canonical: "/competitions" },
   title: "Competitions · GSIC Hub",
   description: "BCC, BPC, case competitions, hackathons, LKTI and more for ITB students. Sorted by when registration closes, with guidebooks and partner posts.",
 };

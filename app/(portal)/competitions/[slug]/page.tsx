@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await getCompetition(decodeURIComponent(params.slug)).catch(() => null);
   if (!c) return { title: "Competition not found · GSIC Hub" };
   const desc = [c.category && categoryLabel(c.category), c.theme, `Registration closes ${wibDateLong(c.deadline)}`].filter(Boolean).join(" · ");
-  return { title: `${c.title} · Competitions · GSIC Hub`, description: desc, openGraph: { title: c.title, description: desc } };
+  return { title: `${c.title} · Competitions · GSIC Hub`, description: desc, alternates: { canonical: `/competitions/${c.slug}` }, openGraph: { title: c.title, description: desc } };
 }
 
 const team = (min: number | null, max: number | null) => (max === 1 ? "Individual" : min && max ? (min === max ? `${max} people` : `${min} to ${max} people`) : max ? `Up to ${max}` : null);

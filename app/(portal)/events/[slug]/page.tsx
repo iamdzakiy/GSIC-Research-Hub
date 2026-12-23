@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, MapPin, Users, Video } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { eventTime, eventWhen } from "@/lib/event-links";
+import JsonLd from "@/components/seo/JsonLd";
+import { absoluteUrl } from "@/lib/site";
+import { eventHref, eventTime, eventWhen } from "@/lib/event-links";
 import { BackLink } from "@/components/motion/ViewTransitions";
 import EventRegister from "@/components/events/EventRegister";
 import Materi from "@/components/events/Materi";
@@ -24,7 +26,7 @@ const load = (slug: string) =>
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const e = await load(decodeURIComponent(params.slug)).catch(() => null);
-  return e ? { title: `${e.title} · GSIC Hub`, description: e.shortDescription } : { title: "Event not found · GSIC Hub" };
+  return e ? { title: `${e.title} · GSIC Hub`, description: e.shortDescription, alternates: { canonical: eventHref(e) } } : { title: "Event not found · GSIC Hub" };
 }
 
 export default async function EventPage({ params }: Props) {
@@ -45,6 +47,17 @@ export default async function EventPage({ params }: Props) {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+      {/* Only events with a confirmed date: search engines reject an event without one. */}
+      {exact && (
+        <JsonLd data={{
+          "@context": "https://schema.org", "@type": "Event", name: e.title, description: e.shortDescription, url: absoluteUrl(eventHref(e)),
+          startDate: e.startDate!.toISOString(), endDate: e.endDate!.toISOString(), eventStatus: "https://schema.org/EventScheduled",
+          eventAttendanceMode: `https://schema.org/${e.mode === "online" ? "Online" : e.mode === "onsite" ? "Offline" : "Mixed"}EventAttendanceMode`,
+          location: e.mode === "online" ? { "@type": "VirtualLocation", url: absoluteUrl(eventHref(e)) } : { "@type": "Place", name: e.location || "Institut Teknologi Bandung", address: "Bandung, Indonesia" },
+          organizer: { "@type": "Organization", name: "GSIC Hub", url: absoluteUrl("/") },
+          image: [absoluteUrl("/opengraph-image")],
+        }} />
+      )}
       <BackLink href="/events" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-brand-700"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> {T.event.all}</BackLink>
 
       <header className="mt-5">

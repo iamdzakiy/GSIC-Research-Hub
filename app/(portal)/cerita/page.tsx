@@ -10,7 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { STORY_SERIES } from "@/lib/validation/story";
 import { T } from "@/lib/text";
 
-export const metadata: Metadata = { title: T.stories.metaTitle, description: T.stories.metaDesc };
+export const metadata: Metadata = { alternates: { canonical: "/cerita" }, title: T.stories.metaTitle, description: T.stories.metaDesc };
 export const dynamic = "force-dynamic";
 
 export default async function StoriesPage() {

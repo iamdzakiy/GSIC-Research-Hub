@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import PartnerForm from "@/components/partners/PartnerForm";
 
-export const metadata: Metadata = { title: "Post · Seeking Partner · GSIC Hub" };
+export const metadata: Metadata = { robots: { index: false }, title: "Post · Seeking Partner · GSIC Hub" };
 
 export default function NewPartnerPostPage() {
   return (

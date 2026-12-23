@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PageHero from "@/components/hub/PageHero";
 import SettingsClient from "@/components/settings/SettingsClient";
 
-export const metadata: Metadata = { title: "Settings · GSIC Hub" };
+export const metadata: Metadata = { robots: { index: false }, title: "Settings · GSIC Hub" };
 
 export default function SettingsPage() {
   return (

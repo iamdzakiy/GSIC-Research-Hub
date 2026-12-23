@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${post.title} · GSIC Hub`,
     description: excerptOf(post),
     alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: { title: post.title, description: excerptOf(post), type: "article", locale: post.lang === "id" ? "id_ID" : "en_US", publishedTime: (post.publishedAt ?? post.createdAt).toISOString() },
+    openGraph: { siteName: "GSIC Hub", title: post.title, description: excerptOf(post), type: "article", locale: post.lang === "id" ? "id_ID" : "en_US", publishedTime: (post.publishedAt ?? post.createdAt).toISOString() },
     twitter: { card: "summary_large_image", title: post.title, description: excerptOf(post) },
   };
 }
@@ -56,7 +56,7 @@ export default async function BlogPostPage({ params }: Props) {
   const jsonLd = {
     "@context": "https://schema.org", "@type": "Article", headline: post.title, description: excerptOf(post), inLanguage: post.lang,
     datePublished: when.toISOString(), dateModified: post.updatedAt.toISOString(), mainEntityOfPage: url,
-    author: { "@type": "Person", name: author }, publisher: { "@type": "Organization", name: "GSIC Hub" },
+    author: { "@type": "Person", name: author }, publisher: { "@type": "Organization", name: "GSIC Hub", url: base.toString(), logo: { "@type": "ImageObject", url: new URL("/icons/icon-512.png", base).toString() } },
     image: [new URL(`/blog/${post.slug}/opengraph-image`, base).toString()],
     ...(post.series ? { isPartOf: { "@type": "CreativeWorkSeries", name: post.series } } : {}),
   };
