@@ -6,6 +6,7 @@ import { mapPrismaUserToProfile } from "@/services/userService";
 import { profileResponse } from "@/lib/cv";
 import { syncProfileToSheet } from "@/lib/matchmaking-sheet";
 import { saveUser } from "@/lib/save-user";
+import { upsertUser } from "@/lib/create-user";
 import { uniqueUsername } from "@/lib/username";
 import { profileUpdateSchema, profileToData } from "@/lib/validation/profile";
 
@@ -25,7 +26,7 @@ export const POST = withErrorHandler(async (request: Request) => {
   if (!parsed.success) return NextResponse.json({ error: "Invalid profile data" }, { status: 400 });
   const data = profileToData(parsed.data);
 
-  const saved = await prisma.user.upsert({
+  const saved = await upsertUser({
     where: { id: user.id },
     // existing rows keep their role/verification; only profile fields are refreshed
     update: { ...data, email: String(body.email) },
