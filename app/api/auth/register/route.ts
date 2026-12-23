@@ -17,7 +17,8 @@ const ALREADY = "This email is already registered. Sign in or reset your passwor
 export async function POST(req: Request) {
   const g = await guard(req, "register", registerSchema);
   if (!g.ok) return g.res;
-  const { name, email, password, ...asked } = g.data;
+  // `confirm` was checked by the schema. It is dropped here so it never reaches the stored metadata.
+  const { name, email, password, confirm: _confirm, ...asked } = g.data;
   const profile = { ...asked, ...profileFromNim(asked.institution, asked.nim) };
   const admin = supabaseAdmin();
   try {
