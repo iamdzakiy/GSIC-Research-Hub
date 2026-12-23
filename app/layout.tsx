@@ -29,12 +29,15 @@ export const metadata: Metadata = {
   authors: [{ name: "GSIC Hub" }],
   // No title or description here: Next fills them from each page's own.
   openGraph: { siteName: "GSIC Hub", type: "website", locale: "en_US" },
-  // PNG only. A leftover favicon.svg in the list wins in Chrome and keeps showing the old icon.
-  // "?v=" busts the browser's very sticky favicon cache; bump it when the file changes.
+  // The mark sits on a white tile so it stays visible on dark browser tabs; 16 to 48 px drop the pulse line, which blurs at that size.
+  // "?v=" busts the browser's very sticky favicon cache; bump it when the files change.
   icons: {
-    icon: [{ url: "/favicon-192.png", type: "image/png" }],
-    shortcut: [{ url: "/favicon-192.png" }],
-    apple: [{ url: "/icons/apple-touch-icon.png" }],
+    icon: [
+      { url: "/favicon.ico?v=5", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+      { url: "/favicon-48.png?v=5", sizes: "48x48", type: "image/png" },
+      { url: "/favicon-192.png?v=5", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png?v=5" }],
   },
 };
 
