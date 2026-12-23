@@ -33,7 +33,7 @@ export function invalidateSheetCache() { cache = null; }
 
 export async function loadCandidates(): Promise<Candidate[]> {
   const [users, sheet] = await Promise.all([
-    prisma.user.findMany({ where: { linkedinUrl: { not: null } }, select: { email: true, name: true, preferredRole: true, pkmRole: true, interests: true, fields: true, major: true, faculty: true, institution: true, linkedinUrl: true, skills: true } }),
+    prisma.user.findMany({ where: { AND: [{ linkedinUrl: { not: null } }, { linkedinUrl: { not: "" } }] }, select: { email: true, name: true, preferredRole: true, pkmRole: true, interests: true, fields: true, major: true, faculty: true, institution: true, linkedinUrl: true, skills: true } }),
     sheetRows(),
   ]);
   const hub = users.map(hubCandidate);

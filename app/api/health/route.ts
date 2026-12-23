@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { requiredUserColumns } from "@/lib/create-user";
 import { prisma } from "@/lib/prisma";
+import { isOptionalUserColumn } from "@/lib/user-blanks";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +22,9 @@ export async function GET() {
   await probe("table_ResourceLink", () => prisma.resourceLink.count());
   await probe("table_GalleryItem", () => prisma.galleryItem.count());
   await probe("auth_users_readable", () => prisma.$queryRaw`SELECT 1 FROM auth.users LIMIT 1`);
+  // Columns the schema leaves optional but this database does not. Sign-up works around them; `prisma db push` removes them.
+  const stricter = await requiredUserColumns().then((c) => c.filter(isOptionalUserColumn), () => null);
+  checks.user_optional_columns = stricter === null ? "error" : stricter.length ? `still required: ${stricter.join(", ")}` : true;
   const ok = checks.db_connect === true && Object.values(checks).every((v) => v === true);
   return NextResponse.json({ ok, checks, env, hint: ok ? undefined : "Any value other than true is a problem. P2021 or P2022: run `npx prisma db push`." }, { status: ok ? 200 : 503 });
 }

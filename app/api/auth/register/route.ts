@@ -7,6 +7,7 @@ import { renderWelcomeEmail } from "@/lib/email-templates";
 import { sendViaOutbox } from "@/lib/notify";
 import { prisma } from "@/lib/prisma";
 import { syncProfileToSheet } from "@/lib/matchmaking-sheet";
+import { upsertUser } from "@/lib/create-user";
 import { uniqueUsername } from "@/lib/username";
 import { NIM_TAKEN } from "@/lib/nim";
 
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
 
     try {
       const fields = profileToData(profile);
-      await prisma.user.upsert({
+      await upsertUser({
         where: { id: data.user.id },
         update: { ...fields, name, email, emailConfirmed: true },
         create: {
