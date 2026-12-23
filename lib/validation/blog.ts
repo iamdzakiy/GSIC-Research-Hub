@@ -13,7 +13,7 @@ export const editorialInput = z.object({
 }).partial();
 export type EditorialInput = z.input<typeof editorialInput>;
 
-export const BLOG_SERIES = ["Sandbox", "Learning How to Learn", "PKM Bootcamp", "Kebijakan", "Kolom Opini", "Riset & Inovasi"] as const;
+export const BLOG_SERIES = ["Sandbox Energi", "Sandbox", "Learning How to Learn", "PKM Bootcamp", "Kebijakan", "Kolom Opini", "Riset & Inovasi"] as const;
 
 /** Figures with no source list or link are worth a second look before publishing. */
 export function needsSources(content: string): boolean {
