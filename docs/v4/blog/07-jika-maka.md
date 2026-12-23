@@ -1,31 +1,44 @@
 ---
 slug: learning-how-to-learn-4-jika-maka
-title: "Niat Saja Belum Cukup: Rencana Jika-Maka"
-excerpt: "Satu kalimat berbentuk jika-maka membuat niat lebih mungkin jadi tindakan. Contohnya untuk deadline beasiswa dan PKM."
+title: "Kalau Selesai Makan Siang, Maka Buka Draf"
+excerpt: "Satu kalimat dengan pola jika-maka sudah diuji di ratusan percobaan. Efeknya nyata, dan ada syarat yang membuatnya tidak bekerja."
 tags: [LearningHowToLearn, Produktivitas, Riset]
 series: Learning How to Learn
 seriesOrder: 4
 cover: /blog/gsic/cover-rencana.svg
 ---
 
-"Minggu ini aku mau nyicil proposal." Kalimat itu tulus, tapi tidak bilang kapan, di mana, dan mulai dari apa. **Rencana jika-maka** mengisinya: *"Kalau aku selesai makan siang hari Selasa, maka aku buka draf dan menulis satu paragraf latar belakang."*
+"Minggu ini aku mau nyicil proposal" adalah kalimat yang tulus dan hampir pasti gagal. Tidak ada hari di dalamnya, tidak ada tempat, dan tidak ada langkah pertama. Setiap kali punya waktu luang, kamu harus memutuskan ulang apakah sekarang waktunya. Jawabannya selalu bisa "nanti".
 
-![Tiga langkah menyusun rencana jika-maka](/blog/gsic/jika-maka.svg "Semakin jelas pemicunya, semakin sedikit yang perlu diputuskan saat itu.")
+Bandingkan dengan ini: "Kalau aku selesai makan siang hari Selasa, maka aku buka draf di perpustakaan dan menulis satu paragraf latar belakang." Keputusannya sudah dibuat hari Minggu. Hari Selasa tinggal menjalankan.
 
-## Apa kata risetnya
+Peter Gollwitzer menamai kalimat semacam itu *implementation intention*, dan sejak itu para psikolog mengujinya untuk urusan yang sangat beragam. Pada 2006 ia dan Paschal Sheeran mengumpulkan 94 uji. Orang yang menulis rencana jika-maka lebih sering mencapai tujuannya, dengan efek d = 0,65, tergolong sedang sampai besar [1]. Untuk intervensi yang modalnya satu kalimat, itu angka yang mencolok.
 
-Meta-analisis atas 94 uji menemukan rencana seperti ini berpengaruh sedang sampai besar terhadap pencapaian tujuan (d = 0,65) [1]. Tinjauan yang jauh lebih besar, 642 uji, menemukan efeknya bervariasi (d = 0,27 sampai 0,66). Efeknya lebih kuat kalau berbentuk jika-maka, orangnya memang termotivasi, dan rencananya diulang-ulang [2].
+## Delapan belas tahun kemudian
 
-Jadi ini bukan sihir. Kalau tujuannya sendiri tidak kamu pedulikan, rencananya tidak banyak menolong.
+Angka yang mencolok pantas dicurigai, dan bidang ini cukup sehat untuk memeriksanya lagi. Tinjauan terbaru, terbit 2024, mencakup 642 uji. Efeknya masih ada, tetapi rentangnya lebar, dari 0,27 sampai 0,66 tergantung apa yang diukur [2].
 
-## Contoh buat mahasiswa
+Yang lebih berguna dari tinjauan itu adalah daftar syaratnya. Efeknya lebih kuat kalau rencananya benar-benar berbentuk jika-maka, kalau orangnya memang menginginkan tujuannya, dan kalau rencana itu diulang-ulang dalam kepala [2]. Syarat kedua yang paling sering diabaikan. Rencana jika-maka untuk lomba yang kamu ikuti karena sungkan menolak ajakan teman tidak akan banyak menolong. Kalimat itu mengantar niat ke tindakan, dan niatnya harus sudah ada.
 
-- Kalau kelas jam 9 selesai, maka aku minta transkrip di TU.
-- Kalau Jumat jam 19.00, maka aku kirim draf ke satu teman buat dikritik.
-- Kalau aku mau buka media sosial saat mengerjakan, maka aku tulis dulu kalimat berikutnya.
+![Tiga langkah menyusun rencana jika-maka](/blog/gsic/jika-maka.svg "Pemicu yang jelas mengurangi keputusan yang harus dibuat saat itu juga.")
 
-> [!TIP]
-> Simpan peluang yang kamu incar di GSIC Hub, lalu tulis satu rencana jika-maka untuk berkas pertamanya.
+## Memilih pemicu
+
+Pemicu yang baik adalah kejadian yang pasti terjadi dan mudah dikenali. "Kalau ada waktu luang" bukan kejadian. "Kalau kelas jam sembilan bubar" jelas kapan mulainya, dan kamu sudah berada di kampus.
+
+Beberapa contoh yang pas untuk musim beasiswa:
+
+- Kalau kelas Kamis pagi bubar, maka aku ke tata usaha minta transkrip.
+- Kalau sudah Jumat jam tujuh malam, maka aku kirim draf esai ke satu teman, sejelek apa pun drafnya.
+- Kalau tanganku mengambil ponsel saat menulis, maka aku selesaikan dulu kalimat yang sedang kutulis.
+
+Contoh terakhir punya fungsi lain. Pemicunya adalah gangguan, jadi rencananya menunggu di tempat kamu biasanya tergelincir.
+
+Tindakannya sebaiknya cukup kecil untuk dimulai tanpa persiapan. "Menyelesaikan bab dua" terlalu besar untuk siang hari Selasa. "Menulis satu paragraf" bisa dimulai sebelum rasa malas sempat menyusun argumen, dan sering berlanjut jadi dua.
+
+## Satu saja
+
+Godaan berikutnya adalah membuat dua belas rencana sekaligus. Tahan dulu. Pilih satu berkas yang paling lama kamu tunda, tulis satu kalimat jika-maka untuknya, dan baca lagi kalimat itu besok pagi. Kalau peluangnya sudah kamu simpan di GSIC Hub, tempelkan kalimat itu di samping tanggal tutupnya.
 
 ## Sumber
 
