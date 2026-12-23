@@ -1,5 +1,5 @@
 // A Seeking Partner post as a card. Same anatomy everywhere: who, for what, which roles, by when.
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/ViewTransitions";
 import { MessageSquare } from "lucide-react";
 import Avatar from "@/components/hub/Avatar";
 import Countdown from "@/components/hub/Countdown";
@@ -10,13 +10,13 @@ import type { PartnerPost } from "@/lib/partners";
 export default function PartnerCard({ p, compact = false }: { p: PartnerPost; compact?: boolean }) {
   const lft = p.kind === "looking_for_team";
   return (
-    <article className="lift relative flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5">
+    <article data-vt-card className="lift relative flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5">
       <div className="flex items-center justify-between gap-2">
         <span className={`label-mono rounded px-1.5 py-0.5 ${lft ? "bg-cream-200 text-navy" : "bg-mint-100 text-navy"}`}>{lft ? "Looking for a team" : `Needs ${p.slots}`}</span>
         {p.category && <span className="label-mono text-ink-3">{categoryShort(p.category)}</span>}
       </div>
-      <h3 className="mt-3 font-display text-[16px] font-semibold leading-snug text-ink">
-        <Link href={`/partners/${p.id}`} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none">{p.title}</Link>
+      <h3 data-vt="title" className="mt-3 font-display text-[16px] font-semibold leading-snug text-ink">
+        <TransitionLink href={`/partners/${p.id}`} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none">{p.title}</TransitionLink>
       </h3>
       <p className="mt-0.5 line-clamp-1 text-sm text-ink-3">{p.opportunity?.title ?? p.event?.title ?? p.competition}</p>
       <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={lft ? "Roles offered" : "Roles needed"}>

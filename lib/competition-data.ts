@@ -48,7 +48,9 @@ export async function listCompetitions(f: CompetitionFilters, now = new Date()) 
   for (const r of rows) if (r.category) counts[r.category] = (counts[r.category] ?? 0) + 1;
   const list = f.cat.length ? rows.filter((r) => r.category && f.cat.includes(r.category)) : rows;
   const closedFirstLast = f.closed ? [...list.filter((r) => r.deadline > now), ...list.filter((r) => r.deadline <= now).reverse()] : list;
-  return { items: await withPartnerCounts(closedFirstLast), counts, total: closedFirstLast.length };
+  const closedCount = f.closed ? closedFirstLast.filter((r) => r.deadline <= now).length : f.within !== "any" ? 0
+    : (await prisma.opportunity.findMany({ where: { ...base, status: undefined, deadline: { lte: now }, ...(f.cat.length ? { category: { in: f.cat } } : {}) }, select: { registrationFee: true } })).filter((r) => !f.free || isFree(r.registrationFee)).length;
+  return { items: await withPartnerCounts(closedFirstLast), counts, total: closedFirstLast.length, closedCount };
 }
 
 export async function withPartnerCounts<T extends { id: string }>(rows: T[]): Promise<(T & { partnerCount: number })[]> {

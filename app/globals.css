@@ -81,7 +81,7 @@
 .bp-fade { -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent); mask-image: linear-gradient(to bottom, #000 40%, transparent); }
 
 @keyframes draw-line { to { stroke-dashoffset: 0; } }
-.silhouette-draw path { stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: draw-line 2.4s cubic-bezier(.65,0,.35,1) var(--draw-delay, .2s) forwards; }
+.silhouette-draw path { stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: draw-line var(--dur-set-piece) var(--ease-out) var(--draw-delay, .2s) forwards; }
 .silhouette-still path { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
 
 .lift { transition: transform var(--dur-base) var(--ease-spring), box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base) ease; }
@@ -136,11 +136,11 @@
 /* ---- Hero set piece. Plays once per session: the inline script in app/layout.tsx sets data-hero-played on <html>. ---- */
 .hero-mark { position: relative; }
 .hero-mark svg { position: absolute; inset: 0; }
-.hero-mark circle { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw-line var(--dur-set-piece) var(--ease-out) 80ms forwards, fade-out var(--dur-slow) ease-out 900ms forwards; }
-.hero-mark img { animation: fade var(--dur-slow) ease-out 700ms both; }
-.hero-word { display: inline-block; animation: rise var(--dur-slow) var(--ease-out) both; animation-delay: calc(var(--i) * 70ms + 650ms); }
-.hero-line { animation: grow-x var(--dur-set-piece) var(--ease-out) 1150ms both; }
-.hero-late { animation: fade var(--dur-slow) ease-out 1250ms both; }
+.hero-mark circle { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw-line var(--dur-set-piece) var(--ease-out) forwards, fade-out var(--dur-slow) ease-out 700ms forwards; }
+.hero-mark img { animation: fade var(--dur-slow) ease-out 280ms both; }
+.hero-word { display: inline-block; animation: rise var(--dur-slow) var(--ease-out) both; animation-delay: calc(var(--i) * 40ms); }
+.hero-line { animation: grow-x var(--dur-set-piece) var(--ease-out) both; }
+.hero-late { animation: fade var(--dur-slow) ease-out 240ms both; }
 @keyframes fade-out { to { opacity: 0; } }
 @keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 [data-hero-played] .hero-mark circle { animation: none; opacity: 0; }
@@ -237,3 +237,8 @@
 @keyframes loader-turn { to { transform: rotate(1turn); } }
 @keyframes loader-breathe { 50% { transform: scale(.92); } }
 @media (prefers-reduced-motion: reduce) { .loader-ring, .loader-mark { animation: none; } }
+
+/* The tour's first step is server HTML. It shows only when TOUR_SCRIPT marked this visit as due. */
+.tour-server { display: none; }
+html[data-tour-due] .tour-server { display: flex; }
+html[data-tour-due] body { overflow: hidden; }

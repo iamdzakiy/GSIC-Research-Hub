@@ -21,7 +21,7 @@ export function HeroMark({ size = 72 }: { size?: number }) {
         <defs><LogoGradientDef id={id} /></defs>
         <circle cx="50" cy="50" r="41" pathLength={1} stroke={`url(#${id})`} strokeWidth="2" strokeLinecap="round" transform="rotate(-38 50 50)" />
       </svg>
-      <Image src="/favicon.png" alt="" width={size} height={size} sizes={`${size}px`} priority className="relative block object-contain" style={{ width: size, height: size }} />
+      <Image src="/brand/mark-256.png" alt="" width={size} height={size} sizes={`${size}px`} priority className="relative block object-contain" style={{ width: size, height: size }} />
     </span>
   );
 }

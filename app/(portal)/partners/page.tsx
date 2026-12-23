@@ -6,6 +6,8 @@ import { listPartnerPosts, parsePartnerFilters, type PartnerFilters } from "@/li
 import { COMPETITION_CATEGORIES, categoryLabel } from "@/lib/competitions";
 import { prisma } from "@/lib/prisma";
 import PartnerCard from "@/components/hub/PartnerCard";
+import LoadFailed from "@/components/hub/LoadFailed";
+import { attempt } from "@/lib/attempt";
 import Blank from "@/components/hub/Blank";
 import { btnPrimary, btnSecondary, chip, input } from "@/components/hub/buttons";
 
@@ -26,8 +28,8 @@ const href = (f: PartnerFilters, patch: Partial<PartnerFilters>) => {
 
 export default async function PartnersPage({ searchParams }: Props) {
   const f = parsePartnerFilters(searchParams);
-  const [{ items, total, kinds }, comp] = await Promise.all([
-    listPartnerPosts(f).catch(() => ({ items: [], total: 0, kinds: {} as Record<string, number> })),
+  const [{ failed, data: { items, total, kinds } }, comp] = await Promise.all([
+    attempt(listPartnerPosts(f), { items: [], total: 0, kinds: {} as Record<string, number> }),
     f.competition ? prisma.opportunity.findFirst({ where: { OR: [{ slug: f.competition }, { id: f.competition }] }, select: { id: true, slug: true, title: true } }).catch(() => null) : null,
   ]);
   const newHref = comp ? `/partners/new?competition=${comp.id}` : "/partners/new";
@@ -63,6 +65,7 @@ export default async function PartnersPage({ searchParams }: Props) {
       </div></div>
 
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {failed ? <LoadFailed what="Partner posts" still={[{ href: "/competitions", label: "Competitions" }, { href: "/blog", label: "Blog" }]} /> : <>
         <p className="mb-4 text-sm text-ink-3">
           <span className="tnum font-semibold text-ink">{total}</span> open {total === 1 ? "post" : "posts"}
           {f.cat && <> in {categoryLabel(f.cat)}</>}
@@ -75,6 +78,7 @@ export default async function PartnersPage({ searchParams }: Props) {
             <Link href={newHref} className={btnSecondary}>Post what you need</Link>
           </Blank>
         )}
+        </>}
       </section>
     </main>
   );

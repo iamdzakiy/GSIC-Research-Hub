@@ -8,6 +8,7 @@ import { KIND_LABEL, roleText } from "@/lib/partner-labels";
 import Avatar from "@/components/hub/Avatar";
 import Countdown from "@/components/hub/Countdown";
 import ShareWhatsApp from "@/components/hub/ShareWhatsApp";
+import { BackLink } from "@/components/motion/ViewTransitions";
 import PartnerActions from "@/components/partners/PartnerActions";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PartnerPostPage({ params }: Props) {
-  const p = await getPartnerPost(params.id).catch(() => null);
+  const p = await getPartnerPost(params.id); // a database error goes to error.tsx, not to "not found"
   if (!p) notFound();
   const lft = p.kind === "looking_for_team";
   const open = p.status === "open" && !closesLabel(p.deadline).closed;
@@ -38,7 +39,7 @@ export default async function PartnerPostPage({ params }: Props) {
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 md:pb-12">
-      <Link href={p.opportunity ? `/partners?competition=${p.opportunity.slug}` : "/partners"} className="inline-flex items-center gap-1 text-sm text-ink-3 hover:text-ink"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Seeking Partner</Link>
+      <BackLink href={p.opportunity ? `/partners?competition=${p.opportunity.slug}` : "/partners"} className="inline-flex min-h-11 items-center gap-1 text-sm text-ink-3 hover:text-ink md:min-h-0"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Seeking Partner</BackLink>
 
       <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <article className="min-w-0">
@@ -46,7 +47,7 @@ export default async function PartnerPostPage({ params }: Props) {
             <span className={`label-mono rounded px-1.5 py-0.5 ${lft ? "bg-cream-200 text-navy" : "bg-mint-100 text-navy"}`}>{KIND_LABEL[p.kind]}</span>
             {p.status !== "open" && <span className="label-mono rounded bg-slate-100 px-1.5 py-0.5 text-ink-3">{p.status}</span>}
           </div>
-          <h1 className="rise mt-3 font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">{p.title}</h1>
+          <h1 data-vt-page="" style={{ viewTransitionName: "vt-title" }} className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">{p.title}</h1>
           <p className="mt-2 text-base text-ink-2">
             For {p.opportunity ? <Link href={`/competitions/${p.opportunity.slug}`} className="font-medium text-brand-700 underline-offset-2 hover:underline">{compName}</Link> : p.event ? <Link href={`/events/${p.event.slug}`} className="font-medium text-brand-700 hover:underline">{compName}</Link> : <span className="font-medium">{compName}</span>}
           </p>

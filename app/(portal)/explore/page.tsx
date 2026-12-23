@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import OppRail, { type RailItem } from "@/components/discovery/OppRail";
+import LoadFailed from "@/components/hub/LoadFailed";
+import { attempt } from "@/lib/attempt";
 import { getClosingSoonByType } from "@/lib/rails";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +16,7 @@ const SEGMENTS = [
 
 export default async function ExplorePage({ searchParams }: { searchParams: { view?: string } }) {
   const active = SEGMENTS.find((s) => s.id === searchParams.view) ?? SEGMENTS[0];
-  const items: RailItem[] = await getClosingSoonByType(active.id, 12).catch(() => []);
+  const { data: items, failed } = await attempt<RailItem[]>(getClosingSoonByType(active.id, 12), []);
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Explore</h1>
@@ -24,7 +26,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: { vi
             className={`rounded-lg px-2 py-2.5 text-center text-sm font-semibold ${s.id === active.id ? "bg-navy text-white" : "text-ink-2 hover:bg-paper"}`}>{s.label}</Link>
         ))}
       </nav>
-      <OppRail title={`${active.label} closing soonest`} href={active.href} cta="See all" items={items} empty="Nothing is open here right now. Check the blog for how to prepare in the meantime." />
+      {failed ? <LoadFailed what={active.label} className="mt-6" still={[{ href: "/blog", label: "Blog" }, { href: "/pkm", label: "PKM guide" }]} /> : <OppRail title={`${active.label} closing soonest`} href={active.href} cta="See all" items={items} empty="Nothing is open here right now. Check the blog for how to prepare in the meantime." />}
     </main>
   );
 }

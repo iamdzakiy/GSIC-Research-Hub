@@ -1,12 +1,14 @@
 "use client";
 // The Indonesian feature tour. It cannot be skipped: no close button and Escape does nothing.
+// The first step is in the server HTML, hidden by CSS unless TOUR_SCRIPT marked <html>, so a first visit paints it at once.
 // Only a replay asked for from the footer may be closed. When to show it lives in lib/tour.ts.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { Bell, BookOpen, Compass, Filter, FlaskConical, Users, X } from "lucide-react";
 import { completeTour, tourDue, touchVisit, TOUR_REPLAY_EVENT } from "@/lib/tour-client";
-import { EASE_OUT } from "@/lib/motion";
+import { claimInterruption } from "@/lib/interruptions";
+import { DUR, EASE_OUT, SPRING, STAGGER } from "@/lib/motion";
 
 const STEPS = [
   { title: "Selamat datang di GSIC Hub.", body: "Satu tempat untuk beasiswa, lomba, dan program riset mahasiswa.", Icon: Compass, chips: ["Beasiswa", "Lomba", "Riset"] },
@@ -20,14 +22,16 @@ const STEPS = [
 export default function FeatureTour() {
   const pathname = usePathname();
   const reduce = useReducedMotion();
-  const [mode, setMode] = useState<null | "required" | "replay">(null);
+  const [mode, setMode] = useState<null | "server" | "required" | "replay">("server");
   const [i, setI] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   const primary = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (tourDue(pathname)) { setI(0); setMode("required"); } else touchVisit();
+    const due = tourDue(pathname) && claimInterruption("tour");
+    if (due) { setI(0); setMode("required"); } else { setMode((m) => (m === "replay" ? m : null)); touchVisit(); }
+    document.documentElement.removeAttribute("data-tour-due");
   }, [pathname]);
   useEffect(() => {
     const replay = () => { opener.current = document.activeElement as HTMLElement | null; setI(0); setMode("replay"); };
@@ -42,7 +46,7 @@ export default function FeatureTour() {
   }, [mode]);
 
   useEffect(() => {
-    if (!mode) return;
+    if (!mode || mode === "server") return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     primary.current?.focus();
@@ -50,7 +54,7 @@ export default function FeatureTour() {
   }, [mode]);
 
   useEffect(() => {
-    if (!mode) return;
+    if (!mode || mode === "server") return;
     const key = (e: KeyboardEvent) => {
       // Stop global shortcuts (Ctrl K search) from opening over the tour.
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); e.stopImmediatePropagation(); return; }
@@ -73,18 +77,18 @@ export default function FeatureTour() {
   const s = STEPS[i]!;
   const last = i === STEPS.length - 1;
   return (
-    <div ref={box} role="dialog" aria-modal="true" aria-labelledby="tour-title" lang="id" className="fixed inset-0 z-[120] flex flex-col overflow-y-auto bg-navy text-white">
+    <div ref={box} role="dialog" aria-modal="true" aria-labelledby="tour-title" lang="id" className={`fixed inset-0 z-[120] flex flex-col overflow-y-auto bg-navy text-white ${mode === "server" ? "tour-server" : ""}`}>
       <div className="bp-grid-dark pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
       {mode === "replay" && (
         <button type="button" onClick={finish} aria-label="Tutup" className="absolute right-4 top-4 z-10 rounded-full bg-white/10 p-2.5 hover:bg-white/20"><X className="h-4 w-4" aria-hidden="true" /></button>
       )}
       <div className="relative m-auto flex w-full max-w-md flex-col items-center px-6 py-10 text-center">
         <AnimatePresence mode="wait" initial={false}>
-          <m.div key={i} initial={{ opacity: 0, y: reduce ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -12 }} transition={{ duration: 0.22, ease: EASE_OUT }} className="flex flex-col items-center">
+          <m.div key={i} initial={{ opacity: 0, y: reduce ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -12 }} transition={{ duration: DUR.base, ease: EASE_OUT }} className="flex flex-col items-center">
             <div className="relative grid h-44 w-44 place-items-center rounded-3xl border border-white/10 bg-navy-800" aria-hidden="true">
-              <m.span initial={{ scale: reduce ? 1 : 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 300, damping: 20 }} className="grid h-20 w-20 place-items-center rounded-2xl bg-logo-gradient text-navy"><s.Icon className="h-10 w-10" /></m.span>
+              <m.span initial={i === 0 ? false : { scale: reduce ? 1 : 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={SPRING} className="grid h-20 w-20 place-items-center rounded-2xl bg-logo-gradient text-navy"><s.Icon className="h-10 w-10" /></m.span>
               {s.chips.map((c, k) => (
-                <m.span key={c} initial={{ opacity: 0, y: reduce ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + k * 0.12, duration: 0.3 }}
+                <m.span key={c} initial={i === 0 ? false : { opacity: 0, y: reduce ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: k * STAGGER, duration: DUR.base, ease: EASE_OUT }}
                   className={`absolute whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-semibold text-navy shadow-lift ${["-left-6 top-4", "-right-8 top-20", "-bottom-3 left-6"][k]}`}>{c}</m.span>
               ))}
             </div>

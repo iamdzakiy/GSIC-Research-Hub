@@ -7,6 +7,8 @@ import { COMPETITION_CATEGORIES, categoryShort } from "@/lib/competitions";
 import { PREFERRED_ROLES, labelOf } from "@/lib/profile-options";
 import Avatar from "@/components/hub/Avatar";
 import PageHero from "@/components/hub/PageHero";
+import LoadFailed from "@/components/hub/LoadFailed";
+import { attempt } from "@/lib/attempt";
 import Blank from "@/components/hub/Blank";
 import { btnSecondary, chip, input } from "@/components/hub/buttons";
 
@@ -36,9 +38,10 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
       { softSkills: { has: q } },
     ] } : {}),
   };
-  const [items, total] = await Promise.all([
+  const [{ failed, data: items }, total] = await Promise.all([
+    attempt(
     prisma.user.findMany({ where, orderBy: [{ openToTeam: "desc" }, { updatedAt: "desc" }], take: PAGE,
-      select: { id: true, username: true, name: true, avatarUrl: true, headline: true, major: true, faculty: true, year: true, preferredRole: true, skills: true, competitionInterests: true, openToTeam: true } }).catch(() => []),
+      select: { id: true, username: true, name: true, avatarUrl: true, headline: true, major: true, faculty: true, year: true, preferredRole: true, skills: true, competitionInterests: true, openToTeam: true } }), []),
     prisma.user.count({ where }).catch(() => 0),
   ]);
 
@@ -78,6 +81,7 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
       </div>
 
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8" aria-live="polite">
+        {failed ? <LoadFailed what="Members" still={[{ href: "/partners", label: "Partner posts" }]} /> : <>
         <p className="mb-4 text-sm text-ink-3"><span className="tnum font-semibold text-ink">{total}</span> {total === 1 ? "member" : "members"}{(q || role || cat || open) && <> · <Link href="/members" className="font-medium text-brand-700 underline">Clear</Link></>}</p>
         {items.length ? (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -108,6 +112,7 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
             <Link href="/members" className={btnSecondary}>Clear filters</Link>
           </Blank>
         )}
+        </>}
       </section>
     </>
   );

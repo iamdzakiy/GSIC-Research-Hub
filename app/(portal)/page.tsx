@@ -12,14 +12,17 @@ import EventCountdown from "@/components/hub/EventCountdown";
 import ForYouCard from "@/components/hub/ForYouCard";
 import { HeroMark, HeroWords } from "@/components/hub/HeroIntro";
 import VideoInline from "@/components/hub/VideoInline";
-import OppRail from "@/components/discovery/OppRail";
+import OppRail, { type RailItem } from "@/components/discovery/OppRail";
 import { getClosingSoonByType } from "@/lib/rails";
 import CampusLinks from "@/components/hub/CampusLinks";
 import Blank from "@/components/hub/Blank";
 import Reveal from "@/components/portal/Reveal";
 import { btnSecondary } from "@/components/hub/buttons";
 import { ScrollHero, ScrollSpine } from "@/components/motion/ScrollFx";
-import { ScrollStory, StackCards } from "@/components/motion/ScrollStory";
+import { ScrollStory, type Chapter } from "@/components/motion/ScrollStory";
+import JourneyPath from "@/components/motion/JourneyPath";
+import LoadFailed from "@/components/hub/LoadFailed";
+import { attempt } from "@/lib/attempt";
 import FeatureShowcase from "@/components/hub/FeatureShowcase";
 import BlogCard from "@/components/portal/BlogCard";
 import { publishNewArticles } from "@/lib/blog-publish";
@@ -29,12 +32,18 @@ import { BOOTCAMP_SERIES, bootcampRunning, getSeriesParts } from "@/lib/blog-ser
 
 export const dynamic = "force-dynamic";
 
-function Head({ kicker, title, href, cta }: { kicker: string; title: string; href?: string; cta?: string }) {
+const MORE = [
+  { title: "Write a PKM proposal that gets funded", body: "Schemes, the four-episode bootcamp, proposal coaching and a reference timeline.", href: "/pkm", cta: "Read the PKM guide", tone: "bg-brand-700 text-white" },
+  { title: "Bootcamp and Sandbox", body: "Hands-on sessions to build, test and pitch ideas with people from other majors.", href: "/events", cta: "See events", tone: "bg-mint text-navy" },
+  { title: "See your own progress", body: "Your pre-test, post-test and results from each event, in one place.", href: "/rapor", cta: "Open your Rapor", tone: "bg-cream text-navy" },
+  { title: "Photos from the sessions", body: "Moments from GSIC bootcamps, sandboxes and community events.", href: "/gallery", cta: "Open the gallery", tone: "bg-navy text-white" },
+];
+
+function Head({ title, href, cta }: { title: string; href?: string; cta?: string }) {
   return (
     <Reveal className="mb-6 flex items-end justify-between gap-4">
       <div>
-        <p className="label-mono text-brand-700">{kicker}</p>
-        <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">{title}</h2>
+        <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">{title}</h2>
       </div>
       {href && <Link href={href} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-800">{cta ?? "See all"} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
     </Reveal>
@@ -57,8 +66,10 @@ export default async function HomePage() {
     ]).catch(() => [0, 0, 0, 0]),
   ]);
   const [openScholarships, openComps, openPosts, members] = stats;
-  const rail = (t: "scholarship" | "competition" | "research" | null) => getClosingSoonByType(t, 8).catch(() => []);
-  const [soon, scholarRail, compRail, researchRail] = await Promise.all([rail(null), rail("scholarship"), rail("competition"), rail("research")]);
+  const rail = (t: "scholarship" | "competition" | "research" | null) => attempt<RailItem[]>(getClosingSoonByType(t, 8), []);
+  const [soonR, scholarR, compR, researchR] = await Promise.all([rail(null), rail("scholarship"), rail("competition"), rail("research")]);
+  const railsFailed = soonR.failed && scholarR.failed && compR.failed && researchR.failed;
+  const soon = soonR.data;
   const openResearch = await prisma.opportunity.count({ where: { type: "research", isPublished: true, deadline: { gt: now } } }).catch(() => 0);
   // The Bootcamp article series is shown only while the Bootcamp is running.
   const seriesParts = (await bootcampRunning(now).catch(() => false)) ? await getSeriesParts(BOOTCAMP_SERIES).catch(() => []) : [];
@@ -66,6 +77,7 @@ export default async function HomePage() {
   await publishNewArticles();
   const latest = await listPosts({ variants: new Map() }).then((r) => r.posts.slice(0, 3)).catch(() => []);
 
+  const totalOpen = openScholarships + openComps + openResearch;
   const daysTo = (d: Date) => Math.ceil((d.getTime() - now.getTime()) / 86_400_000);
   const forYou = [
     ...scholarships.map((o) => ({ href: `/opportunities/${o.slug}`, title: o.title, org: o.organizer, kind: "scholarship", category: null, days: daysTo(o.deadline) })),
@@ -78,36 +90,49 @@ export default async function HomePage() {
     ...COMPETITION_CATEGORIES.filter((c) => c.id !== "other").slice(0, 11).map((c) => ({ id: c.id, short: c.short, label: c.label, href: `/competitions?cat=${c.id}` })),
   ];
 
+  const chapters: Chapter[] = [
+    { kicker: "Discover", title: "Start with what closes next.", body: "Scholarships, competitions and research calls in one place, with the deadline up front so nothing sneaks past you.", stat: { value: totalOpen, label: "open right now" }, items: soon.slice(0, 3).map((o) => o.title), href: "/explore", cta: "Discover" },
+    { kicker: "Prepare", title: "Turn a deadline into a short to-do list.", body: "Save an opportunity, tick off its documents and get a reminder 7 days and 1 day before it closes.", stat: { value: SERIES.length, label: "GSIC programs to learn with" }, items: [...SERIES, "Document checklist"], href: "/blog", cta: "Read the guides" },
+    { kicker: "Team up", title: "Your teammate is already on campus.", body: "Post the role you need or answer someone else's post. The analyst, designer or engineer you are looking for is probably one faculty away.", stat: { value: openPosts, label: "partner posts open" }, items: posts.slice(0, 3).map((p) => p.title), href: "/partners", cta: "Find a partner" },
+    { kicker: "Submit", title: "Send it before the last night.", body: "Track each application from Saved to Submitted, so you always know what is left.", stat: { value: closing.length, label: "competitions closing this week" }, items: closing.slice(0, 3).map((c) => c.title), href: "/dashboard", cta: "Open your tracker" },
+    { kicker: "Win", title: "Then help the next person.", body: "Share what you learned with the community. The Hub grows every time someone passes a tip or a listing on.", stat: { value: members, label: "members on the Hub" }, items: ["Join the GSIC Hub group", "Share and save opportunities", "Track your progress in Rapor"], href: "/about", cta: "About GSIC" },
+  ];
+
   return (
     <>
-      {/* HERO: navy, blueprint, one huge statement */}
+      {/* HERO: what this is, how much is open, one thing to press. All three fit a 390 x 844 screen. */}
       <ScrollHero className="hero relative overflow-hidden bg-navy text-white" bg={<>
         <div className="bp-grid-dark absolute inset-0" aria-hidden="true" />
-        <CampusSilhouette draw className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto w-full max-w-[1500px] text-brand-400/50 [--draw-delay:1.5s]" strokeWidth={1.2} />
+        <CampusSilhouette draw className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto w-full max-w-[1500px] text-brand-400/50 [--draw-delay:.2s]" strokeWidth={1.2} />
       </>}>
-        <div className="relative mx-auto max-w-7xl px-4 pb-28 pt-14 sm:px-6 sm:pb-36 lg:px-8 lg:pt-20">
-          <div className="flex items-center gap-4">
-            <HeroMark size={64} />
-            <p className="label-mono hero-late text-mint">GSIC Research Hub<br />Institut Teknologi Bandung</p>
+        <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6 sm:pb-36 sm:pt-14 lg:px-8 lg:pt-20">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <span className="hidden sm:block"><HeroMark size={64} /></span>
+            <p className="text-sm font-semibold leading-snug text-mint">GSIC Research Hub, Institut Teknologi Bandung</p>
           </div>
-          <h1 className="mt-7 max-w-5xl font-display text-[2.6rem] font-bold leading-[0.98] tracking-[-0.03em] sm:text-7xl lg:text-[5.2rem]">
+          <h1 className="mt-4 max-w-5xl font-display text-[2.6rem] font-bold leading-[0.98] tracking-[-0.03em] sm:mt-7 sm:text-7xl lg:text-[5.2rem]">
             <HeroWords text="Find the opportunity" /><br /><HeroWords text="made for you." startIndex={3} className="text-mint" />
           </h1>
-          <div className="logo-line hero-line mt-8 w-40" aria-hidden="true" />
-          <p className="hero-late mt-7 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">Scholarships, competitions and student research programs for ITB students, sorted by the day they close. Then find the teammates to do it with.</p>
-          <div className="hero-late mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/explore" className="press inline-flex h-12 items-center gap-2 rounded-lg bg-mint px-6 text-sm font-semibold text-navy hover:bg-mint-300">Find my opportunity <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-            <Link href="/research" className="press inline-flex h-12 items-center gap-2 rounded-lg border border-white/25 px-6 text-sm font-semibold text-white hover:border-mint hover:text-mint">Explore research</Link>
+          <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 sm:mt-7 sm:text-lg">Scholarships, competitions and student research programs for ITB students, sorted by the day they close.</p>
+          <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-3 sm:mt-8">
+            {totalOpen > 0 && <p className="flex items-end gap-3"><span className="tnum font-display text-6xl font-bold leading-[0.85] tracking-tight text-mint">{totalOpen}</span><span className="text-sm leading-snug text-slate-200"><span className="block font-semibold text-white">open right now</span>{openScholarships} scholarships, {openComps} competitions, {openResearch} research</span></p>}
           </div>
-          <p className="hero-late label-mono mt-6 text-slate-300"><span className="tnum text-mint">{openScholarships}</span> scholarships · <span className="tnum text-mint">{openComps}</span> competitions · <span className="tnum text-mint">{openResearch}</span> research calls open now</p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Link href="/explore" className="press inline-flex h-14 w-full items-center justify-center gap-2 rounded-lg bg-mint px-7 text-base font-semibold text-navy hover:bg-mint-300 sm:w-auto">Find my opportunity <ArrowRight className="h-5 w-5" aria-hidden="true" /></Link>
+            <Link href="/research" className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-200 underline decoration-white/30 underline-offset-4 hover:text-mint">New to research? Start here</Link>
+          </div>
           {nextEvent?.startDate && <EventCountdown title={nextEvent.title} href={eventHref(nextEvent)} startIso={nextEvent.startDate.toISOString()} />}
         </div>
       </ScrollHero>
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-        <OppRail kicker="Closing soon" title="Don't let these slip" href="/explore" cta="Explore all" items={soon} empty="Nothing is closing right now. New listings are added as they are checked." />
-        <OppRail kicker="Door 01" title="Scholarships" href="/opportunities?type=scholarship" cta="All scholarships" items={scholarRail} empty="No open scholarships right now. Browse the directory for the ones that return every year." />
-        <OppRail kicker="Door 02" title="Competitions" href="/competitions" cta="All competitions" items={compRail} empty="No open competitions right now. Know one that is missing? Submit it from the competitions page." />
-        <OppRail kicker="Door 03" title="Research" href="/research" cta="Start your research path" items={researchRail} empty="No research calls are open right now. The research path shows what to prepare first." />
+        {railsFailed ? <LoadFailed what="Opportunities" className="my-8" still={[{ href: "/blog", label: "Blog" }, { href: "/research", label: "Research path" }]} /> : (
+          <>
+            <OppRail title="Don't let these slip" href="/explore" cta="Explore all" items={soon} empty="Nothing is closing right now. New listings are added as they are checked." />
+            <OppRail title="Scholarships" href="/opportunities?type=scholarship" cta="All scholarships" items={scholarR.data} empty="No open scholarships right now. Browse the directory for the ones that return every year." />
+            <OppRail title="Competitions" href="/competitions" cta="All competitions" items={compR.data} empty="No open competitions right now. Know one that is missing? Submit it from the competitions page." />
+            <OppRail title="Research" href="/research" cta="Start your research path" items={researchR.data} empty="No research calls are open right now. The research path shows what to prepare first." />
+          </>
+        )}
       </div>
       <ForYouCard items={forYou} />
       <FeatureShowcase />
@@ -129,13 +154,9 @@ export default async function HomePage() {
         </section>
       )}
 
-      <ScrollStory chapters={[
-        { kicker: "Discover", title: "Start with what closes next.", body: "Scholarships, competitions and research calls in one place, with the deadline up front so nothing sneaks past you.", stat: { value: openScholarships + openComps + openResearch, label: "open right now" }, items: soon.slice(0, 3).map((o) => o.title), href: "/explore", cta: "Discover" },
-        { kicker: "Prepare", title: "Turn a deadline into a short to-do list.", body: "Save an opportunity, tick off its documents and get a reminder 7 days and 1 day before it closes.", stat: { value: SERIES.length, label: "GSIC programs to learn with" }, items: [...SERIES, "Document checklist"], href: "/blog", cta: "Read the guides" },
-        { kicker: "Team up", title: "Your teammate is already on campus.", body: "Post the role you need or answer someone else's post. The analyst, designer or engineer you are looking for is probably one faculty away.", stat: { value: openPosts, label: "partner posts open" }, items: posts.slice(0, 3).map((p) => p.title), href: "/partners", cta: "Find a partner" },
-        { kicker: "Submit", title: "Send it before the last night.", body: "Track each application from Saved to Submitted, so you always know what is left.", stat: { value: closing.length, label: "competitions closing this week" }, items: closing.slice(0, 3).map((c) => c.title), href: "/dashboard", cta: "Open your tracker" },
-        { kicker: "Win", title: "Then help the next person.", body: "Share what you learned with the community. The Hub grows every time someone passes a tip or a listing on.", stat: { value: members, label: "members on the Hub" }, items: ["Join the GSIC Hub group", "Share and save opportunities", "Track your progress in Rapor"], href: "/about", cta: "About GSIC" },
-      ]} />
+      {/* Pinned from 1024 px up. Smaller screens swipe through the same five steps. */}
+      <div className="lg:hidden"><JourneyPath chapters={chapters} /></div>
+      <div className="hidden lg:block"><ScrollStory chapters={chapters} /></div>
 
       <VideoInline videoId="tMVDaB8SY6c" title="Rekaman Sandbox: Pulau Energi Terbarukan" />
 
@@ -146,15 +167,25 @@ export default async function HomePage() {
       )}
 
       <ScrollSpine>
-      {/* CATEGORIES */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <Head kicker="Browse by type" title="So, what are you into?" />
+      {/* BROWSE: by type, then everything else around it */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <Head title="So, what are you into?" />
         <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-300 bg-slate-300 sm:grid-cols-3 lg:grid-cols-4">
           {cats.map((c, i) => (
             <li key={c.id} className="bg-white">
-              <Reveal index={i} className="h-full"><Link href={c.href} className="tile flex h-full min-h-[7.5rem] flex-col justify-between border border-transparent p-5">
-                <span className="tile-n tnum label-mono text-ink-3">{String(i + 1).padStart(2, "0")}</span>
-                <span><span className="block font-display text-2xl font-bold tracking-tight">{c.short}</span><span className="mt-0.5 block text-sm opacity-70">{c.label}</span></span>
+              <Reveal index={i} className="h-full"><Link href={c.href} className="tile flex h-full min-h-16 flex-col justify-center border border-transparent px-4 py-3 sm:min-h-24 sm:p-5">
+                <span className="block font-display text-lg font-bold tracking-tight sm:text-2xl">{c.short}</span><span className="mt-0.5 hidden text-sm opacity-70 sm:block">{c.label}</span>
+              </Link></Reveal>
+            </li>
+          ))}
+        </ul>
+        <ul tabIndex={0} aria-label="More on the Hub" className="rail -mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
+          {MORE.map((x, i) => (
+            <li key={x.href} className="w-[78%] shrink-0 snap-start sm:w-auto">
+              <Reveal index={i} className="h-full"><Link href={x.href} className={`lift flex h-full flex-col rounded-2xl p-5 ${x.tone}`}>
+                <span className="font-display text-xl font-bold leading-tight tracking-tight">{x.title}</span>
+                <span className="mt-2 text-sm leading-6 opacity-85">{x.body}</span>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold">{x.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
               </Link></Reveal>
             </li>
           ))}
@@ -162,29 +193,16 @@ export default async function HomePage() {
       </section>
 
       {/* PARTNERS */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <Head kicker="Seeking Partner" title="Find your people" href="/partners" />
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
+        <Head title="Find your people" href="/partners" />
         {posts.length ? (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{posts.map((p, i) => <li key={p.id}><Reveal index={i}><PartnerCard p={p} /></Reveal></li>)}</ul>
+          <ul tabIndex={0} aria-label="Open partner posts" className="rail -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">{posts.map((p, i) => <li key={p.id} className="w-[82%] shrink-0 snap-start sm:w-auto"><Reveal index={i} className="h-full"><PartnerCard p={p} /></Reveal></li>)}</ul>
         ) : (
           <Blank title="No partner posts yet" hint="Need a financial modeler or a UI designer? Say which competition and which role."><Link href="/partners/new" className={btnSecondary}>Post what you need</Link></Blank>
         )}
       </section>
 
       </ScrollSpine>
-
-      <section className="bg-slate-50 px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl">
-          <Head kicker="More on the Hub" title="Everything around the competition" />
-          <StackCards items={[
-            { kicker: "Scholarships", title: "Scholarships and grants, all in one place.", body: "A friendly directory of scholarships, research grants and more for ITB students. Filter by level, type and benefit, and we will keep the deadlines in your face.", href: "/opportunities", cta: "Open the directory", tone: "navy", chips: ["Scholarships", "Research grants", "Study abroad", "Competitions"] },
-            { kicker: "PKM guide", title: "Write a PKM proposal that gets funded.", body: "Schemes, the four-episode bootcamp, proposal coaching and a reference timeline.", href: "/pkm", cta: "Read the PKM guide", tone: "brand", chips: ["Episode 1 · Problem", "Episode 2 · Design", "Episode 3 · Proposal", "Episode 4 · Submit"] },
-            { kicker: "Programs", title: "Bootcamp and Sandbox, on the calendar.", body: "Hands-on sessions to build, test and pitch ideas with people from other majors. Register right here.", href: "/events", cta: "See events", tone: "mint", chips: [...SERIES, "Live sessions", "Recordings"] },
-            { kicker: "Rapor", title: "See your own progress.", body: "Your progress in each event, in one place, so you know what is done and what is next.", href: "/rapor", cta: "Open your Rapor", tone: "cream", chips: ["Your events", "Assessments"] },
-            { kicker: "Gallery", title: "Photos from the sessions.", body: "Moments from GSIC bootcamps, sandboxes and community events.", href: "/gallery", cta: "Open the gallery", tone: "slate", chips: ["Bootcamp", "Sandbox", "Community"] },
-          ]} />
-        </div>
-      </section>
 
       {/* PROGRAMS: dark panels */}
       <section className="-mb-20 bg-navy pb-20 text-white">

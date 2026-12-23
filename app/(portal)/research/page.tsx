@@ -4,6 +4,8 @@ import PageHero from "@/components/hub/PageHero";
 import OppRail, { type RailItem } from "@/components/discovery/OppRail";
 import ResearchQuiz from "@/components/discovery/ResearchQuiz";
 import Reveal from "@/components/portal/Reveal";
+import LoadFailed from "@/components/hub/LoadFailed";
+import { attempt } from "@/lib/attempt";
 import { prisma } from "@/lib/prisma";
 import { openWhere } from "@/lib/rails";
 
@@ -20,10 +22,10 @@ const PATH = [
 ];
 
 export default async function ResearchPage() {
-  const rows = await prisma.opportunity.findMany({
+  const { data: rows, failed } = await attempt(prisma.opportunity.findMany({
     where: { ...openWhere(), type: "research" }, orderBy: { deadline: "asc" }, take: 60,
     select: { slug: true, title: true, organizer: true, deadline: true, summary: true, tags: true },
-  }).catch(() => []);
+  }), []);
   const items = rows.map((r): RailItem & { text: string } => ({
     href: `/opportunities/${r.slug}`, title: r.title, org: r.organizer, deadline: r.deadline.toISOString(), tag: "Research",
     text: [r.title, r.organizer, r.summary, ...r.tags].filter(Boolean).join(" "),
@@ -56,7 +58,7 @@ export default async function ResearchPage() {
           <ResearchQuiz items={items} />
         </section>
         <div id="calls" className="scroll-mt-24 pt-4">
-          <OppRail title="Open research calls" href="/opportunities?type=research" cta="All research" items={items.slice(0, 12)} empty="No research calls are open right now. Save the search on the opportunities page and we will e-mail you when one is added." />
+          {failed ? <LoadFailed what="Research calls" /> : <OppRail title="Open research calls" href="/opportunities?type=research" cta="All research" items={items.slice(0, 12)} empty="No research calls are open right now. Save the search on the opportunities page and we will e-mail you when one is added." />}
         </div>
         <p className="text-sm text-ink-3">Running a program that belongs here? Tell GSIC through <Link href="/about" className="font-semibold text-brand-700">the about page</Link>.</p>
       </main>

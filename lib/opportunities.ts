@@ -17,6 +17,8 @@ export type { FacetCounts, ListingItem };
 export interface DirectoryResult {
   items: ListingItem[];
   total: number;
+  /** Matching listings that are closed, whether or not they are shown. */
+  closedCount: number;
   page: number;
   pageCount: number;
   facets: FacetCounts;
@@ -69,12 +71,13 @@ export async function queryOpportunities(f: OpportunityFilters, now = new Date()
   const all = rows.map((r) => toListingItem(r, now));
 
   const facets = countFacets(all);
-  const filtered = f.status.length ? all.filter((i) => f.status.includes(i.status as never)) : all;
+  const filtered = f.status.length ? all.filter((i) => f.status.includes(i.status as never)) : f.closed ? all : all.filter((i) => i.status !== "closed");
+  const closedCount = all.filter((i) => i.status === "closed").length;
   const ordered = orderListings(filtered, f.sort);
 
   const pageCount = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE));
   const page = Math.min(f.page, pageCount);
-  return { items: ordered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), total: ordered.length, page, pageCount, facets };
+  return { items: ordered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), total: ordered.length, closedCount, page, pageCount, facets };
 }
 
 /** Live (not closed) opportunity counts per type — drives the type tabs & home tiles. */

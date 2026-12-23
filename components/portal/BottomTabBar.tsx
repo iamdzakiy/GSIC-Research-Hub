@@ -15,7 +15,7 @@ export default function BottomTabBar() {
   const { unread } = useNotifications();
 
   // Opportunity detail pages carry their own sticky apply bar; auth screens need the room.
-  if (pathname.startsWith("/auth") || /^\/opportunities\/[^/]+/.test(pathname) || pathname.startsWith("/partners/new")) return null;
+  if (pathname.startsWith("/auth") || /^\/(opportunities|competitions)\/(?!submit$)[^/]+/.test(pathname) || pathname.startsWith("/partners/new")) return null;
 
   // Signed in with an unfinished profile: a quiet dot on Profile points at the next step.
   const nudge = !!user && !!userProfile && profileProgress(userProfile).pct < 100;

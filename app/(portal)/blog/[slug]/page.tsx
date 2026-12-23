@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BlogPostPage({ params }: Props) {
-  const post = await getPostBySlug(params.slug).catch(() => null);
+  const post = await getPostBySlug(params.slug); // a database error goes to error.tsx, not to "not found"
   if (!post) notFound();
   const [related, parts] = await Promise.all([
     getRelatedPosts(post, 3).catch(() => []),

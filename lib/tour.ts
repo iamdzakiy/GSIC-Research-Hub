@@ -6,6 +6,9 @@ export const TOUR_PATHS = ["/", "/dashboard", "/opportunities", "/competitions",
 
 export interface TourState { v: number; completedAt: number; lastVisitAt: number }
 
+/** Runs before first paint (app/layout.tsx). Marks <html> when the tour is due, so its first step is part of the first paint instead of popping in after the scripts load. */
+export const TOUR_SCRIPT = `try{var p=location.pathname,d=${JSON.stringify(TOUR_PATHS)}.indexOf(p)>-1;try{if(sessionStorage.getItem("gsic_tour_session")==="1")d=false}catch(e){}if(d){var m=document.cookie.match(/(?:^|; )${TOUR_COOKIE}=([^;]*)/);if(m){var s=JSON.parse(decodeURIComponent(m[1]));if(s.v>=${TOUR_VERSION}&&Date.now()-s.lastVisitAt<${AWAY_DAYS * 86_400_000})d=false}}if(d)document.documentElement.setAttribute("data-tour-due","1")}catch(e){}`;
+
 /** The tour only ever appears on these exact pages, never on a deep link, a form or a live quiz. */
 export const tourAllowedOn = (pathname: string): boolean => (TOUR_PATHS as readonly string[]).includes(pathname);
 

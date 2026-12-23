@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, MapPin, Users, Video } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { eventTime, eventWhen } from "@/lib/event-links";
+import { BackLink } from "@/components/motion/ViewTransitions";
 import EventRegister from "@/components/events/EventRegister";
 import Materi from "@/components/events/Materi";
 import { BOOTCAMP_EVENT_SLUG } from "@/lib/blog-series";
@@ -18,10 +19,10 @@ interface Mod { id?: string; title: string; description?: string; dateLabel?: st
 interface Spk { id?: string; name: string; roleTitle?: string; institution?: string }
 
 const load = (slug: string) =>
-  prisma.event.findFirst({ where: { OR: [{ slug }, { id: slug }] } }).catch(() => null);
+  prisma.event.findFirst({ where: { OR: [{ slug }, { id: slug }] } });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const e = await load(decodeURIComponent(params.slug));
+  const e = await load(decodeURIComponent(params.slug)).catch(() => null);
   return e ? { title: `${e.title} · GSIC Hub`, description: e.shortDescription } : { title: "Event not found · GSIC Hub" };
 }
 
@@ -43,11 +44,11 @@ export default async function EventPage({ params }: Props) {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <Link href="/events" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-brand-700"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Semua program</Link>
+      <BackLink href="/events" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-brand-700"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Semua program</BackLink>
 
       <header className="mt-5">
         <span className="rounded-md bg-brand-50 px-2 py-0.5 text-xs font-semibold capitalize text-brand-700">{e.type}</span>
-        <h1 className="mt-3 font-heading text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">{e.title}</h1>
+        <h1 data-vt-page="" style={{ viewTransitionName: "vt-title" }} className="mt-3 font-heading text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">{e.title}</h1>
         <p className="mt-2 max-w-2xl text-base text-slate-600">{e.shortDescription}</p>
         <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-700">
           <li className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-slate-400" aria-hidden="true" />{eventWhen(e)}{exact && e.startDate && e.endDate && `, ${eventTime(e.startDate)}–${eventTime(e.endDate)} WIB`}</li>
@@ -130,9 +131,9 @@ async function ComingSoon({ e }: { e: Ev }) {
       <section className="relative overflow-hidden border-b border-slate-200 bg-navy text-white">
         <div className="bp-grid-dark bp-fade absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto max-w-5xl px-4 pb-0 pt-10 sm:px-6">
-          <Link href="/events" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/70 hover:text-white"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Semua program</Link>
+          <BackLink href="/events" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/70 hover:text-white"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Semua program</BackLink>
           <p className="label-mono mt-8 text-mint">{seriesOf(e)} · Segera hadir</p>
-          <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold tracking-tight sm:text-5xl">{e.title}</h1>
+          <h1 data-vt-page="" style={{ viewTransitionName: "vt-title" }} className="mt-3 max-w-3xl font-display text-4xl font-bold tracking-tight sm:text-5xl">{e.title}</h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-white/75">{e.shortDescription}</p>
           <CampusSilhouette draw className="mt-10 text-mint/60" strokeWidth={1.4} />
         </div>

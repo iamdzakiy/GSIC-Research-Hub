@@ -8,6 +8,8 @@ import LinkCard from "@/components/portal/LinkCard";
 import EmptyState from "@/components/portal/EmptyState";
 import TagBadge from "@/components/portal/TagBadge";
 import { getLinkData, hostOf } from "@/lib/links";
+import LoadFailed from "@/components/hub/LoadFailed";
+import { attempt } from "@/lib/attempt";
 import CampusLinks from "@/components/hub/CampusLinks";
 
 export const metadata: Metadata = {
@@ -22,7 +24,7 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 export default async function LinksPage({ searchParams }: { searchParams: SP }) {
   const q = first(searchParams.q).trim().slice(0, 100);
   const category = first(searchParams.category).trim().slice(0, 60);
-  const { links, counts, categories, total } = await getLinkData({ q, category });
+  const { failed, data: { links, counts, categories, total } } = await attempt(getLinkData({ q, category }), { links: [], counts: {}, categories: [], total: 0 } as Awaited<ReturnType<typeof getLinkData>>);
 
   const filtering = !!(q || category);
   const featured = filtering ? [] : links.filter((l) => l.isFeatured);
@@ -45,7 +47,8 @@ export default async function LinksPage({ searchParams }: { searchParams: SP }) 
       </nav>
 
       <div className="mt-8 space-y-10">
-        {links.length === 0 && (
+        {failed && <LoadFailed what="Links" />}
+        {!failed && links.length === 0 && (
           <EmptyState title="No matching links" hint="Try other keywords or choose a different category.">
             <Link href="/links" className="text-sm font-medium text-brand-700 hover:underline">Clear search</Link>
           </EmptyState>
