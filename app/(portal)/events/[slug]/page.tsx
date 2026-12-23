@@ -13,6 +13,7 @@ import { BOOTCAMP_EVENT_SLUG, SANDBOX_EVENT_SLUG, SANDBOX_SERIES } from "@/lib/b
 import CampusSilhouette from "@/components/hub/CampusSilhouette";
 import { seriesOf } from "@/lib/event-links";
 import { T } from "@/lib/text";
+import PageGuide from "@/components/hub/PageGuide";
 
 export const dynamic = "force-dynamic";
 type Props = { params: { slug: string } };
@@ -71,6 +72,7 @@ export default async function EventPage({ params }: Props) {
           <li className="flex items-center gap-2"><Users className="h-4 w-4 text-slate-400" aria-hidden="true" />{seatsLeft} of {e.maxParticipants ?? 0} seats left</li>
         </ul>
       </header>
+      <PageGuide id="acara" quiet className="mt-6" />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-10">
@@ -153,6 +155,7 @@ async function ComingSoon({ e }: { e: Ev }) {
           <CampusSilhouette draw className="mt-10 text-mint/60" strokeWidth={1.4} />
         </div>
       </section>
+      <PageGuide id="acara" quiet className="mx-auto max-w-5xl px-4 pt-6 sm:px-6" />
       <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_20rem]">
         <section aria-labelledby="tentang">
           <h2 id="tentang" className="font-display text-xl font-bold text-ink">{T.event.aboutProgram}</h2>

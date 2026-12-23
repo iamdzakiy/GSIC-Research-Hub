@@ -5,6 +5,7 @@ import OppRail, { type RailItem } from "@/components/discovery/OppRail";
 import LoadFailed from "@/components/hub/LoadFailed";
 import { attempt } from "@/lib/attempt";
 import { getClosingSoonByType } from "@/lib/rails";
+import PageGuide from "@/components/hub/PageGuide";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { alternates: { canonical: "/explore" }, title: "Explore · GSIC Hub", description: "Scholarships, competitions and research programs for ITB students." };
@@ -21,6 +22,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: { vi
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Explore</h1>
+      <PageGuide id="explore" className="mt-4" />
       <nav aria-label="Categories" className="mt-4 grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-white p-1 sm:max-w-md">
         {SEGMENTS.map((s) => (
           <Link key={s.id} href={`/explore?view=${s.id}`} scroll={false} aria-current={s.id === active.id ? "page" : undefined}

@@ -19,6 +19,7 @@ import GuidebookButton from "@/components/hub/GuidebookButton";
 import PartnerCard from "@/components/hub/PartnerCard";
 import CampusSilhouette from "@/components/hub/CampusSilhouette";
 import { btnPrimary, btnSecondary } from "@/components/hub/buttons";
+import PageGuide from "@/components/hub/PageGuide";
 
 export const dynamic = "force-dynamic";
 type Props = { params: { slug: string } };
@@ -75,6 +76,7 @@ export default async function CompetitionPage({ params }: Props) {
           </div>
         </div>
       </header>
+      <PageGuide id="detail" quiet className="mx-auto max-w-6xl px-4 pt-6 sm:px-6" />
 
       <div className="mx-auto mt-8 grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-10">

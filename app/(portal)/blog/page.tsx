@@ -15,6 +15,7 @@ import { getTagCounts, listPosts, tagKey } from "@/lib/blog";
 import { publishNewArticles } from "@/lib/blog-publish";
 import { getSeriesParts } from "@/lib/blog-series";
 import { BLOG_SERIES } from "@/lib/validation/blog";
+import PageGuide from "@/components/hub/PageGuide";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,7 @@ export default async function BlogIndexPage({ searchParams }: { searchParams: SP
     <>
       <PageHero compact kicker="Blog" title={<>Notes from the <span className="outline-cream">community</span></>}>Research tips, scholarship guides and competition preparation from the GSIC community.</PageHero>
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <PageGuide id="blog" className="mb-8" />
 
       {story && (
         <article data-vt-card className="mb-10 grid overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-[1.4fr_1fr]">

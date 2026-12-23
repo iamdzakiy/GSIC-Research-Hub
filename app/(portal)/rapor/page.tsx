@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useAuth } from "@/components/AuthContext";
 import RaporView from "@/components/portal/rapor/RaporView";
+import PageGuide from "@/components/hub/PageGuide";
 
 export default function RaporPage() {
   const { user, loading } = useAuth();
@@ -15,6 +16,7 @@ export default function RaporPage() {
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <PageGuide id="rapor" className="mb-6" />
         {loading ? <div className="h-40 animate-pulse rounded-xl bg-white" /> : !user ? (
           <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
             <p className="font-semibold text-slate-900">Sign in to view your report card</p>

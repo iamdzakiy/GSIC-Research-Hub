@@ -250,6 +250,7 @@ export const T = {
   features: {
     kicker: "What you can do here",
     title: "More than a list of competitions",
+    guide: "First time here? See how it works, step by step (in Bahasa Indonesia)",
     explore: { title: "Browse opportunities", body: "Scholarships, competitions and research in one list, the ones closing soonest first.", cta: "Browse" },
     swipe: { title: "Swipe to choose", body: "Right keeps it, left skips it. Opportunities, teams and programs in one deck.", cta: "Start swiping" },
     save: { title: "Save and get reminded", body: "Save one and we email you 7 days and 1 day before it closes.", cta: "Find one to save" },

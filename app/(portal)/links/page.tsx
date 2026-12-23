@@ -11,6 +11,7 @@ import { getLinkData, hostOf } from "@/lib/links";
 import LoadFailed from "@/components/hub/LoadFailed";
 import { attempt } from "@/lib/attempt";
 import CampusLinks from "@/components/hub/CampusLinks";
+import PageGuide from "@/components/hub/PageGuide";
 
 export const metadata: Metadata = { alternates: { canonical: "/links" },
   title: "Links: Scholarships, Research, Careers and Tools · GSIC Hub",
@@ -36,6 +37,7 @@ export default async function LinksPage({ searchParams }: { searchParams: SP }) 
     <>
       <PageHero compact kicker="Links" title={<>Everything worth <span className="outline-cream">bookmarking</span></>}>Links selected by the GSIC team: scholarship portals, research journals and repositories, internship platforms, templates and communities. {total > 0 && <>There are currently <span className="font-semibold text-white">{total}</span> links.</>}</PageHero>
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <PageGuide id="links" className="mb-8" />
 
       {!filtering && <div className="mb-8"><CampusLinks /></div>}
 

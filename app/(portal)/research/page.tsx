@@ -9,6 +9,7 @@ import LoadFailed from "@/components/hub/LoadFailed";
 import { attempt } from "@/lib/attempt";
 import { prisma } from "@/lib/prisma";
 import { openWhere } from "@/lib/rails";
+import PageGuide from "@/components/hub/PageGuide";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { alternates: { canonical: "/research" }, title: "Student research · GSIC Hub", description: "Research programs, calls and a path from curiosity to a submitted proposal for ITB students." };
@@ -37,6 +38,7 @@ export default async function ResearchPage() {
         Nobody starts with a finished proposal. Pick the next step on the path and do only that one today.
       </PageHero>
       <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+        <PageGuide id="riset" className="mb-10" />
         <section aria-labelledby="path-h">
           <h2 id="path-h" className="font-display text-2xl font-bold tracking-tight text-ink">From curious to submitted</h2>
           <ol className="relative mt-6 space-y-4 pl-8">

@@ -23,6 +23,7 @@ import {
 } from "@/lib/opportunity-config";
 import { applyStep, eligibilityItem, faqItem, readList, selectionStage, socialLink, timelineItem } from "@/lib/validation/opportunity";
 import { stripToText } from "@/lib/content";
+import PageGuide from "@/components/hub/PageGuide";
 
 export const dynamic = "force-dynamic";
 type Props = { params: { slug: string } };
@@ -116,6 +117,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
           {o.levels.length > 0 && <div><dt className="text-xs text-slate-500">Level</dt><dd className="mt-0.5 text-sm font-semibold text-slate-900">{o.levels.join(", ")}</dd></div>}
         </dl>
       </header>
+      <PageGuide id="detail" quiet className="mt-4" />
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)_19rem]">
         {/* in-page nav */}

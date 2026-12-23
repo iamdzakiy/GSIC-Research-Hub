@@ -25,6 +25,7 @@ export default function SiteFooter() {
             <li><Link href="/members" className="hover:text-white">Members</Link></li>
             <li><Link href="/opportunities?type=scholarship" className="hover:text-white">Scholarships</Link></li>
             <li><Link href="/competitions/submit" className="hover:text-white">Submit a competition</Link></li>
+            <li><Link href="/panduan" lang="id" className="hover:text-white">Panduan pemakaian</Link></li>
             <li><ReplayTour /></li>
           </ul>
         </nav>
