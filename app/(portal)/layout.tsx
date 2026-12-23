@@ -3,6 +3,7 @@ import SiteFooter from "@/components/portal/SiteFooter";
 import BottomTabBar from "@/components/portal/BottomTabBar";
 import { ToastProvider } from "@/components/ui/Toast";
 import FeatureTour from "@/components/tour/FeatureTour";
+import CornerNudge from "@/components/nudge/CornerNudge";
 import ScrollProgress from "@/components/portal/motion/ScrollProgress";
 
 /** Light portal shell used by every public page. */
@@ -19,6 +20,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
         <SiteFooter />
         <BottomTabBar />
         <FeatureTour />
+        <CornerNudge />
       </div>
     </ToastProvider>
   );
