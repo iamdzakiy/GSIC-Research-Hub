@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { Bell, Compass, Filter, FlaskConical, Users, X } from "lucide-react";
+import { Bell, BookOpen, Compass, Filter, FlaskConical, Users, X } from "lucide-react";
 import { completeTour, tourDue, touchVisit, TOUR_REPLAY_EVENT } from "@/lib/tour-client";
 import { EASE_OUT } from "@/lib/motion";
 
@@ -14,6 +14,7 @@ const STEPS = [
   { title: "Simpan, lalu kami ingatkan.", body: "Peluang yang kamu simpan diingatkan 7 hari dan 1 hari sebelum ditutup lewat email.", Icon: Bell, chips: ["Disimpan", "H-7", "H-1"] },
   { title: "Jangan jalan sendirian.", body: "Cari rekan tim di Seeking Partner.", Icon: Users, chips: ["Analis", "Desainer", "Engineer"] },
   { title: "Mulai risetmu.", body: "Ikuti langkah kecil dari ide sampai proposal.", Icon: FlaskConical, chips: ["Ide", "Mentor", "Proposal"] },
+  { title: "Baca blog, kenali anggota.", body: "Panduan belajar, kebijakan, dan opini ada di Blog. Cari orang dengan skill yang kamu butuhkan di Members.", Icon: BookOpen, chips: ["Blog", "Members", "Opini"] },
 ] as const;
 
 export default function FeatureTour() {

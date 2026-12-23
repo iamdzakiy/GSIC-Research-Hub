@@ -31,6 +31,12 @@ export const EMPTY_PROFILE: ProfileValues = {
   skills: [], softSkills: [], interests: [], linkedinUrl: "", githubUrl: "", lineId: "", preferredRole: "", pkmRole: "", fields: [], institution: "ITB",
 };
 
+/** Where each profile error lives on screen, in page order. */
+export const PROFILE_FIELD_REFS = {
+  institution: { id: "institution", label: "University" }, nim: { id: "nim", label: "NIM" }, faculty: { id: "faculty", label: "Faculty or school" }, major: { id: "major", label: "Major" },
+  year: { id: "year", label: "Intake year" }, whatsapp: { id: "whatsapp", label: "WhatsApp" }, linkedinUrl: { id: "linkedin", label: "LinkedIn" }, lineId: { id: "lineId", label: "ID Line" }, githubUrl: { id: "githubUrl", label: "GitHub" },
+};
+
 const toggle = (list: string[], v: string, max: number) =>
   list.includes(v) ? list.filter((x) => x !== v) : list.length >= max ? list : [...list, v];
 
@@ -153,7 +159,7 @@ export default function ProfileFields({
         </div>
         <div>
           <label htmlFor="whatsapp" className="mb-1.5 block text-sm font-medium text-slate-700">WhatsApp</label>
-          <input id="whatsapp" required inputMode="tel" autoComplete="tel" value={value.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} placeholder="+62 812 0000 0000" className={field(errors.whatsapp)} />
+          <input id="whatsapp" required inputMode="tel" autoComplete="tel" value={value.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} placeholder="08123456789" className={field(errors.whatsapp)} />
           <Err k="whatsapp" />
         </div>
         <div className="sm:col-span-2">
@@ -163,7 +169,7 @@ export default function ProfileFields({
         </div>
         <div>
           <label htmlFor="lineId" className="mb-1.5 block text-sm font-medium text-slate-700">ID Line</label>
-          <input id="lineId" required autoComplete="off" value={value.lineId} onChange={(e) => set("lineId", e.target.value)} placeholder="your.line.id" aria-invalid={!!errors.lineId} className={field(errors.lineId)} />
+          <input id="lineId" required autoComplete="off" value={value.lineId} onChange={(e) => set("lineId", e.target.value)} placeholder="ID Line kamu" aria-invalid={!!errors.lineId} className={field(errors.lineId)} />
           <Err k="lineId" />
         </div>
         <div>

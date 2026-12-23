@@ -7,7 +7,11 @@ import Link from "next/link";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
 import { useToast } from "@/components/ui/Toast";
-import ProfileFields, { EMPTY_PROFILE, type ProfileValues } from "@/components/portal/ProfileFields";
+import ProfileFields, { EMPTY_PROFILE, PROFILE_FIELD_REFS, type ProfileValues } from "@/components/portal/ProfileFields";
+import ErrorSummary, { type FieldRef } from "@/components/ui/ErrorSummary";
+import { focusField } from "@/lib/focus-field";
+import { fieldErrors } from "@/lib/validation/auth";
+import { profileUpdateSchema } from "@/lib/validation/profile";
 import AvatarPicker from "@/components/settings/AvatarPicker";
 import { btnPrimary, btnSecondary, chip, input } from "@/components/hub/buttons";
 import { callApi } from "@/components/teams/shared";
@@ -26,6 +30,11 @@ const profileDraftSchema = z.object({
   preferredRole: z.string().max(60), pkmRole: z.string().max(60), fields: z.array(z.string().max(60)).max(30), institution: z.string().max(80),
 });
 type Ach = { title: string; year?: number; result?: string };
+
+const SECTION_FIELDS: Record<string, Record<string, FieldRef>> = {
+  profile: { name: { id: "st-name", label: "Full name" }, ...PROFILE_FIELD_REFS, bio: { id: "st-bio", label: "Bio" } },
+  hub: { username: { id: "st-user", label: "Username" }, headline: { id: "st-head", label: "Headline" }, portfolioUrl: { id: "st-port", label: "Portfolio" }, githubUrl: { id: "st-gh", label: "GitHub" }, achievements: { id: "st-ach", label: "Achievements" } },
+};
 
 function Card({ id, title, note, children }: { id: string; title: string; note?: string; children: React.ReactNode }) {
   return (
@@ -63,6 +72,15 @@ export default function SettingsClient() {
   const [prefs, setPrefs] = useState<Record<string, boolean> | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [confirm, setConfirm] = useState("");
+  const [attempt, setAttempt] = useState<{ section: string; n: number }>({ section: "", n: 0 });
+  const ready = !loading && !!userProfile;
+  // A link such as /settings#whatsapp lands on that exact field.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!ready || !id || NAV.some(([section]) => section === id)) return;
+    const t = setTimeout(() => focusField(id), 250);
+    return () => clearTimeout(t);
+  }, [ready]);
 
   useEffect(() => {
     if (!userProfile) return;
@@ -95,7 +113,17 @@ export default function SettingsClient() {
 
   async function save(section: string, patch: Record<string, unknown>) {
     if (!user) return;
-    setSaving(section); setErrs({});
+    setErrs({});
+    if (section !== "account") {
+      // Same rules as the server, checked here so every wrong field can be pointed at.
+      const checked = profileUpdateSchema.safeParse(patch);
+      if (!checked.success) {
+        setErrs({ ...fieldErrors(checked.error), [section]: "Some fields need a fix. They are listed above." });
+        setAttempt((a) => ({ section, n: a.n + 1 }));
+        return;
+      }
+    }
+    setSaving(section);
     try {
       await updateUserProfile(user.id, patch as never);
       if (section === "profile" && cvFile) { await uploadCv(cvFile); setCvFile(null); }
@@ -108,6 +136,9 @@ export default function SettingsClient() {
       setErrs({ [section]: m, ...(/username/i.test(m) ? { username: m } : {}), ...(/linkedin/i.test(m) ? { linkedinUrl: m } : {}) });
     } finally { setSaving(""); }
   }
+  const summary = (section: string) => (
+    <div className="mt-4 empty:hidden"><ErrorSummary errors={errs} fields={SECTION_FIELDS[section]!} attempt={attempt.section === section ? attempt.n : 0} /></div>
+  );
   const Save = ({ s, data }: { s: string; data: Record<string, unknown> }) => (
     <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-5">
       {errs[s] ? <p role="alert" className="mr-auto text-sm text-rose-700">{errs[s]}</p> : s === "profile" ? <SaveStatus state={draft.status} className="mr-auto" /> : null}
@@ -132,6 +163,7 @@ export default function SettingsClient() {
           {userProfile.hasCv && <button type="button" onClick={async () => { await removeCv().catch(() => undefined); await refreshProfile(); }} className="mt-3 text-sm font-medium text-rose-700 underline">Remove CV</button>}
           <label htmlFor="st-bio" className="mb-1.5 mt-6 block text-sm font-medium text-ink">Bio <span className="font-normal text-ink-3">(optional)</span></label>
           <textarea id="st-bio" rows={3} maxLength={500} value={bio} onChange={(e) => setBio(e.target.value)} className={cn(input(), "h-auto py-2.5")} />
+          {summary("profile")}
           <Save s="profile" data={{ name: name.trim(), bio: bio.trim(), ...values, preferredRole: values.preferredRole || null, pkmRole: values.pkmRole || null }} />
         </Card>
 
@@ -158,7 +190,7 @@ export default function SettingsClient() {
           </fieldset>
           <fieldset className="mt-6">
             <legend className="text-sm font-medium text-ink">Achievements <span className="font-normal text-ink-3">(up to 5)</span></legend>
-            <ul className="mt-2 space-y-2">
+            <ul id="st-ach" tabIndex={-1} className="mt-2 space-y-2">
               {ach.map((a, i) => (
                 <li key={i} className="grid grid-cols-[1fr_5rem_8rem_auto] gap-2">
                   <input aria-label="Title" value={a.title} onChange={(e) => setAch(ach.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} placeholder="Shopee Code League" className={cn(input(), "h-10")} />
@@ -174,6 +206,7 @@ export default function SettingsClient() {
             <Toggle on={hub.openToTeam} onChange={(v) => setHub({ ...hub, openToTeam: v })} label="Open to joining a team" hint="Shows a badge on your profile and in the matching sheet." />
             <Toggle on={hub.directoryVisible} onChange={(v) => setHub({ ...hub, directoryVisible: v })} label="Show me in the member directory" hint="Anyone on GSIC Hub can find you by skill and role. Your email and WhatsApp are never shown there." />
           </div>
+          {summary("hub")}
           <Save s="hub" data={{ ...hub, lineId: undefined, username: hub.username || undefined, portfolioUrl: hub.portfolioUrl || null, githubUrl: hub.githubUrl || null, achievements: ach.filter((a) => a.title.trim()) }} />
         </Card>
 

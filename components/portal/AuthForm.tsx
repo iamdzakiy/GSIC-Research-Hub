@@ -15,7 +15,8 @@ import { ago, clearDraft, loadDraft, sanitize, saveDraft, type SignupDraft } fro
 import type { NimAvailability } from "@/components/portal/NimField";
 import SaveStatus, { type SaveState } from "@/components/motion/SaveStatus";
 import { FIELDS, INTERESTS, PKM_ROLES, PREFERRED_ROLES, labelOf } from "@/lib/profile-options";
-import ProfileFields, { EMPTY_PROFILE, type ProfileValues } from "@/components/portal/ProfileFields";
+import ProfileFields, { EMPTY_PROFILE, PROFILE_FIELD_REFS, type ProfileValues } from "@/components/portal/ProfileFields";
+import ErrorSummary from "@/components/ui/ErrorSummary";
 
 export type AuthMode = "signin" | "signup" | "magic" | "forgot" | "reset";
 
@@ -57,6 +58,11 @@ function hasNext(): boolean {
   try { return new URLSearchParams(window.location.search).has("next"); } catch { return false; }
 }
 
+const ERROR_FIELDS = {
+  name: { id: "name", label: "Name" }, email: { id: "email", label: "Email" }, password: { id: "password", label: "Password" }, confirm: { id: "confirm", label: "Repeat password" },
+  ...PROFILE_FIELD_REFS,
+};
+
 export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -82,7 +88,8 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [touched, setTouched] = useState<Set<string>>(new Set());
   const [done, setDone] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const failed = () => setAttempt((n) => n + 1);
 
   useEffect(() => setMode(initialMode), [initialMode]);
   useEffect(() => {
@@ -142,12 +149,6 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, email, password, confirm, profile, touched, mode, step]);
 
-  // After a failed submit, move focus to the first field with an error.
-  useEffect(() => {
-    const first = Object.keys(errors).find((k) => k !== "form" && document.getElementById(k === "linkedinUrl" ? "linkedin" : k));
-    if (first && loading === false && submitted) { document.getElementById(first === "linkedinUrl" ? "linkedin" : first)?.focus(); setSubmitted(false); }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [errors, submitted]);
   const pw = useMemo(() => strength(password), [password]);
   const usesPassword = mode === "signin" || mode === "signup" || mode === "reset";
 
@@ -155,6 +156,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
     setMode(m);
     setStep(1);
     setErrors({});
+    setAttempt(0);
     setTouched(new Set());
     // Keep ?next= so someone who switches between Sign in and Create account still lands back on the event they came from.
     const n = new URLSearchParams(window.location.search).get("next");
@@ -185,13 +187,14 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
         setStep(1);
         setErrors({ ...fe, form: "Enter your password again. We never keep passwords on this device." });
       } else setErrors(fe);
-      setSubmitted(true);
+      failed();
       return;
     }
 
-    if (mode === "signup" && step === 1) { setStep(2); return; }
+    if (mode === "signup" && step === 1) { setAttempt(0); setStep(2); return; }
     if (mode === "signup" && step === 2) {
-      if (nimAvail === "taken") { setErrors({ nim: NIM_TAKEN }); setSubmitted(true); return; }
+      if (nimAvail === "taken") { setErrors({ nim: NIM_TAKEN }); failed(); return; }
+      setAttempt(0);
       setStep(3);
       return;
     }
@@ -229,7 +232,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
           if (mode === "signup") setStep(["name", "email", "password", "confirm"].some((k) => res.fieldErrors?.[k]) ? 1 : 2);
         }
         setErrors((p) => ({ ...p, form: res.error ?? "Something went wrong." }));
-        setSubmitted(true);
+        failed();
         if (res.retryAfterSec) setCooldown(Math.min(res.retryAfterSec, 600));
         return;
       }
@@ -358,6 +361,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
       <p className="mt-1.5 text-sm text-slate-600">{mode === "signup" && step === 2 ? "This sets up your profile and helps us point you to the right opportunities. You can change everything later." : mode === "signup" && step === 3 ? "One last look. Use Edit to change anything before you create the account." : copy.p}</p>
 
       <form onSubmit={submit} noValidate className="mt-6 space-y-4">
+        <ErrorSummary errors={errors} fields={ERROR_FIELDS} attempt={attempt} />
         {errors.form && (
           <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-800">
             {errors.form}

@@ -8,22 +8,34 @@ import { FIELD_IDS, HARD_SKILLS, INTEREST_IDS, PKM_ROLE_IDS, PREFERRED_ROLE_IDS,
 const pick = (allowed: readonly string[], max: number) =>
   z.array(z.string()).max(max, `Pick at most ${max}`).transform((a) => Array.from(new Set(a.filter((x) => allowed.includes(x)))));
 
-/** Required WhatsApp number: digits, spaces, + ( ) - only, at least 9 digits. */
+/** "08…", "8…", "628…" and "+62 8…" all become 628…; other numbers keep their country code. Digits only. */
+export function normalizePhone(v: string): string {
+  const plus = v.trim().startsWith("+");
+  let d = v.replace(/\D/g, "");
+  if (!plus) {
+    if (d.startsWith("00")) d = d.slice(2);
+    else if (d.startsWith("0")) d = `62${d.slice(1)}`;
+    else if (d.startsWith("8")) d = `62${d}`;
+  }
+  return d.startsWith("620") ? `62${d.slice(3)}` : d;
+}
+
+/** Required WhatsApp number. Any common way of typing it is accepted and stored joined. */
 export const whatsappSchema = z
   .string({ required_error: "WhatsApp number is required" })
   .trim()
   .min(1, "WhatsApp number is required")
-  .max(20, "That number is too long")
-  .regex(/^[+0-9 ()-]+$/, "Use digits, spaces, + or - only")
-  .refine((v) => v.replace(/\D/g, "").length >= 9, "Enter a valid WhatsApp number");
+  .max(40, "That number is too long")
+  .regex(/^[+0-9\s().\/-]+$/, "Type the number only, for example 08123456789")
+  .refine((v) => { const n = normalizePhone(v).length; return n >= 9 && n <= 15; }, "Check the number, for example 08123456789")
+  .transform(normalizePhone);
 
-/** Required Line ID. */
+/** Required Line ID, free format. */
 export const lineIdSchema = z
   .string({ required_error: "ID Line is required" })
   .trim()
   .min(1, "ID Line is required")
-  .max(40, "Keep it under 40 characters")
-  .regex(/^[A-Za-z0-9._@-]+$/, "Use letters, numbers, . _ - or @ only");
+  .max(60, "Keep it under 60 characters");
 
 /** Required LinkedIn profile URL, normalised to https://www.linkedin.com/in/<slug>. */
 export const linkedinSchema = z

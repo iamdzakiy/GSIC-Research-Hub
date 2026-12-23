@@ -20,6 +20,9 @@ import Reveal from "@/components/portal/Reveal";
 import { btnSecondary } from "@/components/hub/buttons";
 import { ScrollHero, ScrollSpine } from "@/components/motion/ScrollFx";
 import { ScrollStory, StackCards } from "@/components/motion/ScrollStory";
+import FeatureShowcase from "@/components/hub/FeatureShowcase";
+import BlogCard from "@/components/portal/BlogCard";
+import { listPosts } from "@/lib/blog";
 import SeriesBand from "@/components/blog/SeriesBand";
 import { BOOTCAMP_SERIES, bootcampRunning, getSeriesParts } from "@/lib/blog-series";
 
@@ -58,6 +61,8 @@ export default async function HomePage() {
   const openResearch = await prisma.opportunity.count({ where: { type: "research", isPublished: true, deadline: { gt: now } } }).catch(() => 0);
   // The Bootcamp article series is shown only while the Bootcamp is running.
   const seriesParts = (await bootcampRunning(now).catch(() => false)) ? await getSeriesParts(BOOTCAMP_SERIES).catch(() => []) : [];
+
+  const latest = await listPosts({ variants: new Map() }).then((r) => r.posts.slice(0, 3)).catch(() => []);
 
   const daysTo = (d: Date) => Math.ceil((d.getTime() - now.getTime()) / 86_400_000);
   const forYou = [
@@ -103,6 +108,23 @@ export default async function HomePage() {
         <OppRail kicker="Door 03" title="Research" href="/research" cta="Start your research path" items={researchRail} empty="No research calls are open right now. The research path shows what to prepare first." />
       </div>
       <ForYouCard items={forYou} />
+      <FeatureShowcase />
+
+      {/* BLOG: invite people to read */}
+      {latest.length > 0 && (
+        <section lang="id" aria-labelledby="baca" className="bg-slate-50 px-4 py-16 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="label-mono text-brand-700">Blog GSIC</p>
+                <h2 id="baca" className="mt-1.5 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Lima menit baca, satu cara baru buat belajar.</h2>
+              </div>
+              <Link href="/blog" className="press inline-flex h-11 items-center gap-2 rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700">Baca semua artikel <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{latest.map((p, i) => <Reveal key={p.id} index={i} className="h-full"><BlogCard post={p} /></Reveal>)}</div>
+          </div>
+        </section>
+      )}
 
       <ScrollStory chapters={[
         { kicker: "Discover", title: "Start with what closes next.", body: "Scholarships, competitions and research calls in one place, with the deadline up front so nothing sneaks past you.", stat: { value: openScholarships + openComps + openResearch, label: "open right now" }, items: soon.slice(0, 3).map((o) => o.title), href: "/explore", cta: "Discover" },

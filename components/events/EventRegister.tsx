@@ -1,5 +1,6 @@
 "use client";
 
+import ErrorSummary from "@/components/ui/ErrorSummary";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { confetti } from "@/lib/confetti";
 import Link from "next/link";
@@ -45,6 +46,12 @@ function fromDetails(d: Record<string, unknown> | null): RegistrationDraft {
   };
 }
 
+const MISSING_ANCHOR: Record<string, string> = { name: "st-name", faculty: "faculty", major: "major", LinkedIn: "linkedin", WhatsApp: "whatsapp", "ID Line": "lineId" };
+const ERROR_FIELDS = {
+  scheme: { id: "ev-scheme", label: "Skema PKM" }, teamMembers: { id: "ev-members", label: "Anggota tim" }, lecturer: { id: "ev-lect", label: "Dosen pembimbing" },
+  hope: { id: "ev-hope", label: "Harapan" }, groupJoined: { id: "ev-group", label: "Grup GSIC Hub" },
+};
+
 export default function EventRegister({ event, closedReason, full = false, completed = null, when = null }: Props) {
   const { user, userProfile, loading } = useAuth();
   const { toast } = useToast();
@@ -52,6 +59,7 @@ export default function EventRegister({ event, closedReason, full = false, compl
   const [access, setAccess] = useState<Access | null>(null);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [attempt, setAttempt] = useState(0);
   const [form, setForm] = useState<RegistrationDraft>(EMPTY);
   const [step, setStepRaw] = useState(1);
   const [dir, setDir] = useState<"fwd" | "back">("fwd");
@@ -102,7 +110,7 @@ export default function EventRegister({ event, closedReason, full = false, compl
   function next(e?: React.FormEvent) {
     e?.preventDefault();
     if (step === 1) { setStep(2); return; }
-    if (step === 2) { const v = validate(); setErrors(v); if (Object.keys(v).length) return; setStep(3); return; }
+    if (step === 2) { const v = validate(); setErrors(v); if (Object.keys(v).length) { setAttempt((n) => n + 1); return; } setStep(3); return; }
     void submit();
   }
 
@@ -110,7 +118,7 @@ export default function EventRegister({ event, closedReason, full = false, compl
     if (busy) return;
     if (!(await nimGate.ensureNim())) return;
     const v = validate();
-    if (Object.keys(v).length) { setErrors(v); setStep(2); return; }
+    if (Object.keys(v).length) { setErrors(v); setAttempt((n) => n + 1); setStep(2); return; }
     setErrors({});
     setBusy(true);
     try {
@@ -152,7 +160,7 @@ export default function EventRegister({ event, closedReason, full = false, compl
         Buka grup <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
       </a>
       <label className="mt-3 flex items-start gap-2 text-sm text-slate-700">
-        <input type="checkbox" checked={form.groupJoined} onChange={(e) => update({ groupJoined: e.target.checked })} aria-invalid={!!errors.groupJoined} className="mt-0.5 h-4 w-4 accent-brand-600" />
+        <input id="ev-group" type="checkbox" checked={form.groupJoined} onChange={(e) => update({ groupJoined: e.target.checked })} aria-invalid={!!errors.groupJoined} className="mt-0.5 h-4 w-4 accent-brand-600" />
         <span>Saya sudah masuk ke grup GSIC Hub</span>
       </label>
       {errors.groupJoined && <p className="mt-1.5 text-xs text-rose-600">{errors.groupJoined}</p>}
@@ -259,8 +267,11 @@ export default function EventRegister({ event, closedReason, full = false, compl
     return (
       <div className={card}>
         <p className="font-semibold text-slate-900">Lengkapi profil dulu</p>
-        <p className="mt-1 text-sm text-slate-600">Yang masih kosong: {missing.join(", ")}.</p>
-        <Link href="/dashboard" className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700">Buka profil</Link>
+        <p className="mt-1 text-sm text-slate-600">Ketuk yang masih kosong, kamu langsung dibawa ke kolomnya.</p>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {missing.map((m) => <li key={m}><Link href={`/settings#${MISSING_ANCHOR[m]}`} className="inline-flex h-9 items-center rounded-lg border border-rose-300 bg-rose-50 px-3 text-sm font-semibold text-rose-900 hover:bg-rose-100">{m} →</Link></li>)}
+        </ul>
+        <Link href={`/settings#${MISSING_ANCHOR[missing[0]!]}`} className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700">Lengkapi sekarang</Link>
       </div>
     );
   }
@@ -289,6 +300,7 @@ export default function EventRegister({ event, closedReason, full = false, compl
       </ol>
       {full && !editing && <p className="mt-3 rounded-lg bg-warning-50 px-3 py-2 text-xs text-slate-700">Kuota penuh. Kamu masuk daftar tunggu dan naik otomatis kalau ada yang mundur.</p>}
       {!editing && draft.restored && step > 0 && <p className="mt-3 text-xs text-slate-500">Draf dipulihkan ({savedAgo(draft.restored.savedAt)}).</p>}
+      <div className="mt-3 empty:hidden"><ErrorSummary errors={errors} fields={ERROR_FIELDS} attempt={attempt} title="Masih ada yang perlu diperbaiki" /></div>
       {errors.form && <p role="alert" className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{errors.form}</p>}
 
       <div key={step} data-dir={dir} className="step-in mt-4">
@@ -306,7 +318,7 @@ export default function EventRegister({ event, closedReason, full = false, compl
           <div className="space-y-4">
             <fieldset>
               <legend className="mb-1.5 text-sm font-medium text-slate-700">Skema PKM</legend>
-              <div className="grid grid-cols-2 gap-2">
+              <div id="ev-scheme" tabIndex={-1} className="grid grid-cols-2 gap-2 rounded-lg">
                 {BOOTCAMP_SCHEMES.map((sc) => (
                   <button key={sc} type="button" aria-pressed={form.scheme === sc} onClick={() => update({ scheme: sc })} className={cn("h-10 rounded-lg border text-sm font-medium transition-colors", form.scheme === sc ? "border-brand-600 bg-brand-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-brand-400")}>{sc}</button>
                 ))}
@@ -319,7 +331,7 @@ export default function EventRegister({ event, closedReason, full = false, compl
             </div>
             {!form.needsTeam && (
               <div>
-                <p className="mb-1.5 text-sm font-medium text-slate-700">Anggota tim (maksimal 4)</p>
+                <p id="ev-members" tabIndex={-1} className="mb-1.5 rounded text-sm font-medium text-slate-700">Anggota tim (maksimal 4)</p>
                 <TeamMembers rows={form.members as MemberRow[]} onChange={(members) => update({ members })} ownNim={ownNim} error={memberErr} />
               </div>
             )}

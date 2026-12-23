@@ -1,5 +1,5 @@
 // When to show the unskippable feature tour. Pure, so the rules are testable.
-export const TOUR_VERSION = 1;
+export const TOUR_VERSION = 2;
 export const TOUR_COOKIE = "gsic_tour";
 export const AWAY_DAYS = 5;
 export const TOUR_PATHS = ["/", "/dashboard", "/opportunities", "/competitions", "/research"] as const;

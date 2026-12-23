@@ -219,3 +219,8 @@
 /* v4: footnote pop-up in articles. */
 .footnote-ref { color: rgb(var(--brand-700)); font-weight: 600; font-size: 0.8em; vertical-align: super; padding: 0 0.15em; }
 .footnote-pop { display: block; margin: 0.5rem 0; padding: 0.75rem 1rem; border: 1px solid rgb(var(--brand-200)); border-radius: var(--radius-lg); background: rgb(var(--brand-50)); font-size: 0.85rem; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* The field an error message points at (lib/focus-field.ts). */
+.field-flash { animation: field-flash 1.4s ease-out 1; scroll-margin-block: 6rem; }
+@keyframes field-flash { 0%, 40% { box-shadow: 0 0 0 4px rgb(244 63 94 / 0.55); } 100% { box-shadow: 0 0 0 4px rgb(244 63 94 / 0); } }
+@media (prefers-reduced-motion: reduce) { .field-flash { animation: none; outline: 3px solid rgb(244 63 94); } }
