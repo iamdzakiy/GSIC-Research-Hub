@@ -1,17 +1,18 @@
 // A student's "how I got in" story: shared by the form and the API. Stored as a draft blog post until an admin publishes it.
 import { z } from "zod";
+import { T } from "@/lib/text";
 
 export const STORY_SERIES = "Cerita Lolos";
 
-const part = (min: number, max: number) => z.string().trim().min(min, `Ceritakan sedikit lagi, minimal ${min} huruf`).max(max, `Maksimal ${max} huruf`);
+const part = (min: number, max: number) => z.string().trim().min(min, `Tell us a little more, at least ${min} characters`).max(max, `Use at most ${max} characters`);
 
 export const storySchema = z.object({
-  program: z.string().trim().min(3, "Tulis nama beasiswa, lomba, atau programnya").max(90, "Maksimal 90 huruf"),
-  name: z.string().trim().min(2, "Tulis nama yang mau ditampilkan").max(60, "Maksimal 60 huruf"),
+  program: z.string().trim().min(3, T.stories.needProgram).max(90, T.stories.max90),
+  name: z.string().trim().min(2, T.stories.needName).max(60, T.stories.max60),
   story: part(80, 3000),
   prep: part(40, 2000),
   tips: part(20, 1000),
-  consent: z.literal(true, { errorMap: () => ({ message: "Centang dulu kalau kamu setuju ceritanya dipublikasikan" }) }),
+  consent: z.literal(true, { errorMap: () => ({ message: T.stories.needConsent }) }),
 });
 export type StoryInput = z.infer<typeof storySchema>;
 

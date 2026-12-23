@@ -27,7 +27,7 @@ export default function GalleryMarquee({ items }: { items: GalleryEntry[] }) {
             <li key={`${g.id}-${i}`} aria-hidden={animated && i >= items.length ? true : undefined}>
               <button type="button" onClick={() => setOpen(g)} tabIndex={animated && i >= items.length ? -1 : 0} className="group relative block h-44 w-64 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 sm:h-52 sm:w-72">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={g.imageUrl} alt={g.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <img src={g.imageUrl} alt={g.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-[var(--dur-slow)] group-hover:scale-105" />
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/85 to-transparent p-3 text-left">
                   <span className="block truncate text-sm font-semibold text-white">{g.title}</span>
                   {g.eventLabel && <span className="block truncate text-xs text-mint">{g.eventLabel}</span>}

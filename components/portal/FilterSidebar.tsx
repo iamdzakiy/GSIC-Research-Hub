@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { ChevronDown, Loader2, SlidersHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useDialog } from "@/lib/hooks/useDialog";
 import { useUrlParams } from "@/components/portal/useUrlParams";
 import { BENEFIT_CATEGORIES, LEVELS, SCOPE_LABEL, STATUS_LABEL } from "@/lib/opportunity-status";
 import { FUNDING_SHORT, MODE_SHORT } from "@/lib/opportunity-config";
@@ -57,7 +58,7 @@ function CollapsibleGroup({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between text-left text-sm font-semibold text-slate-900"
+        className="flex min-h-11 w-full items-center justify-between text-left text-sm lg:min-h-0 font-semibold text-slate-900"
       >
         <span>
           {group.title}
@@ -79,7 +80,7 @@ function CollapsibleGroup({
                 <label
                   htmlFor={id}
                   className={cn(
-                    "flex cursor-pointer items-center gap-3 rounded-md px-1 py-1.5 text-sm hover:bg-slate-50",
+                    "flex cursor-pointer items-center gap-3 rounded-md px-1 py-2.5 text-sm hover:bg-slate-50 lg:py-1.5",
                     disabled && "cursor-not-allowed opacity-40 hover:bg-transparent"
                   )}
                 >
@@ -103,8 +104,7 @@ function CollapsibleGroup({
   );
 }
 
-function Panel({ filters, facets }: { filters: OpportunityFilters; facets: FacetCounts }) {
-  const { update } = useUrlParams();
+function Panel({ filters, facets, update, pending }: { filters: OpportunityFilters; facets: FacetCounts } & Pick<ReturnType<typeof useUrlParams>, "update" | "pending">) {
   const active =
     filters.level.length + filters.scope.length + filters.benefit.length + filters.funding.length + filters.mode.length + filters.status.length;
 
@@ -121,11 +121,11 @@ function Panel({ filters, facets }: { filters: OpportunityFilters; facets: Facet
     });
 
   return (
-    <>
+    <div aria-busy={pending}>
       <div className="mb-4 flex items-center justify-between border-b border-slate-300 pb-3">
-        <h2 className="text-xl font-bold tracking-tight text-slate-900 font-heading">Filter opportunities</h2>
+        <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 font-heading">Filter opportunities<Loader2 className={cn("h-4 w-4 text-brand-600 opacity-0 transition-opacity", pending && "animate-spin opacity-100 delay-150")} aria-hidden="true" /></h2>
         {active > 0 && (
-          <button type="button" onClick={reset} className="text-xs font-medium text-brand-700 hover:underline">
+          <button type="button" onClick={reset} className="min-h-11 px-1 text-xs font-medium text-brand-700 hover:underline lg:min-h-0">
             Reset ({active})
           </button>
         )}
@@ -140,32 +140,24 @@ function Panel({ filters, facets }: { filters: OpportunityFilters; facets: Facet
           defaultOpen={i < 3}
         />
       ))}
-    </>
+    </div>
   );
 }
 
 export default function FilterSidebar({ filters, facets, total }: { filters: OpportunityFilters; facets: FacetCounts; total: number }) {
   const [drawer, setDrawer] = useState(false);
+  const { update, pending } = useUrlParams();
   const active =
     filters.level.length + filters.scope.length + filters.benefit.length + filters.funding.length + filters.mode.length + filters.status.length;
 
-  useEffect(() => {
-    if (!drawer) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawer(false);
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [drawer]);
+  const box = useRef<HTMLDivElement>(null);
+  useDialog(box, drawer, () => setDrawer(false));
 
   return (
     <>
       {/* Desktop */}
       <aside aria-label="Filter opportunities" className="sticky top-24 hidden self-start lg:block">
-        <Panel filters={filters} facets={facets} />
+        <Panel filters={filters} facets={facets} update={update} pending={pending} />
       </aside>
 
       {/* Mobile trigger + drawer */}
@@ -180,16 +172,16 @@ export default function FilterSidebar({ filters, facets, total }: { filters: Opp
       </button>
 
       {drawer && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filter opportunities">
+        <div ref={box} className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filter opportunities">
           <button type="button" aria-label="Close filters" className="absolute inset-0 bg-slate-900/40" onClick={() => setDrawer(false)} />
           <div className="absolute inset-y-0 left-0 flex w-[88%] max-w-sm flex-col bg-white">
             <div className="flex items-center justify-end border-b border-slate-200 px-4 py-3">
-              <button type="button" onClick={() => setDrawer(false)} aria-label="Close" className="rounded-md p-2 text-slate-500 hover:bg-slate-100">
+              <button type="button" onClick={() => setDrawer(false)} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-md text-slate-500 hover:bg-slate-100">
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-5 py-5">
-              <Panel filters={filters} facets={facets} />
+              <Panel filters={filters} facets={facets} update={update} pending={pending} />
             </div>
             <div className="border-t border-slate-200 p-4">
               <button
@@ -197,7 +189,7 @@ export default function FilterSidebar({ filters, facets, total }: { filters: Opp
                 onClick={() => setDrawer(false)}
                 className="h-11 w-full rounded-lg bg-brand-600 text-sm font-medium text-white hover:bg-brand-700"
               >
-                Show {total} results
+                {pending ? "Updating…" : total === 1 ? "Show 1 result" : `Show ${total} results`}
               </button>
             </div>
           </div>

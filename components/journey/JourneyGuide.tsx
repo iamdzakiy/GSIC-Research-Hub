@@ -10,6 +10,7 @@ import { apiFetch } from "@/lib/apiFetch";
 import { confetti } from "@/lib/confetti";
 import { GROUP_FLAG, journeySteps, profileProgress } from "@/lib/journey";
 import type { UserProfile } from "@/lib/types";
+import { DUR, EASE_OUT } from "@/lib/motion";
 
 const DONE_FLAG = "gsic_journey_done";
 
@@ -50,7 +51,7 @@ export default function JourneyGuide({ profile, eventCount, welcome }: { profile
         </div>
 
         <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={doneCount}>
-          <m.div initial={{ width: 0 }} animate={{ width: `${(doneCount / steps.length) * 100}%` }} transition={{ duration: reduce ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }} className="h-full rounded-full bg-logo-gradient" />
+          <m.div initial={{ width: 0 }} animate={{ width: `${(doneCount / steps.length) * 100}%` }} transition={{ duration: reduce ? 0 : DUR.setPiece, ease: EASE_OUT }} className="h-full rounded-full bg-logo-gradient" />
         </div>
 
         <ol className="mt-6 grid gap-2 sm:grid-cols-5">
@@ -69,7 +70,7 @@ export default function JourneyGuide({ profile, eventCount, welcome }: { profile
         </ol>
 
         {next && (
-          <m.div key={next.key} initial={{ opacity: 0, y: reduce ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="mt-5 flex flex-col gap-3 rounded-xl border border-white/15 bg-white/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <m.div key={next.key} initial={{ opacity: 0, y: reduce ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.slow, ease: EASE_OUT }} className="mt-5 flex flex-col gap-3 rounded-xl border border-white/15 bg-white/5 p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-xl text-sm leading-6 text-slate-200">{next.hint}</p>
             {next.external ? (
               <a href={next.href} target="_blank" rel="noopener noreferrer" onClick={() => { try { localStorage.setItem(GROUP_FLAG, "1"); } catch { /* ignore */ } setGroup(true); }}

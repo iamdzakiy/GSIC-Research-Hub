@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { SERIES, eventHref, eventWhen, seriesOf } from "@/lib/event-links";
 import PageHero from "@/components/hub/PageHero";
 import Blank from "@/components/hub/Blank";
+import { T } from "@/lib/text";
 
 export const metadata: Metadata = {
   title: "GSIC Programs · GSIC Hub",
@@ -15,8 +16,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const BLURB: Record<string, string> = {
-  "GSIC PKM Bootcamp": "Pendampingan PKM dari keresahan sampai proposal yang siap submit.",
-  "The Sandbox Series": "Design sprint lintas disiplin: satu pertanyaan besar per sesi.",
+  "GSIC PKM Bootcamp": T.event.bootcampBlurb,
+  "The Sandbox Series": T.event.sandboxBlurb,
 };
 
 export default async function EventsIndexPage() {
@@ -26,7 +27,7 @@ export default async function EventsIndexPage() {
   return (
     <main>
       <PageHero kicker="GSIC Programs" title={<>Programs run <span className="outline-cream">by GSIC</span></>}>
-        Every program is being prepared. Open one and press &ldquo;Kabari saya&rdquo; to get an email when registration opens.
+        Open a program that is not out yet and press &ldquo;{T.event.notifyMe}&rdquo; to get an email when registration opens.
       </PageHero>
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:px-6 lg:px-8">
@@ -42,10 +43,10 @@ export default async function EventsIndexPage() {
               {g.items.map((e) => (
                 <li key={e.id} data-vt-card>
                   <TransitionLink href={eventHref(e)} className="lift group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
-                    <span className={`label-mono w-fit rounded px-1.5 py-0.5 ${e.comingSoon ? "bg-cream-100 text-cream-700" : "bg-mint-50 text-mint-800"}`}>{e.comingSoon ? (e.dateLabel ? `Segera hadir · ${e.dateLabel}` : "Segera hadir") : eventWhen(e)}</span>
+                    <span className={`label-mono w-fit rounded px-1.5 py-0.5 ${e.comingSoon ? "bg-cream-100 text-cream-700" : "bg-mint-50 text-mint-800"}`}>{e.comingSoon ? (e.dateLabel ? `${T.event.soon} · ${e.dateLabel}` : T.event.soon) : eventWhen(e)}</span>
                     <h3 data-vt="title" className="mt-3 font-display text-lg font-semibold leading-snug text-ink">{e.title}</h3>
                     <p className="mt-1.5 line-clamp-3 flex-1 text-sm leading-6 text-ink-3">{e.shortDescription}</p>
-                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-700">{e.comingSoon ? "Kabari saya" : "Lihat program"} <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" /></span>
+                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-700">{e.comingSoon ? T.event.notifyMe : T.event.open} <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" /></span>
                   </TransitionLink>
                 </li>
               ))}

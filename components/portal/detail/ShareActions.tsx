@@ -20,7 +20,7 @@ export default function ShareActions({ title, icsHref }: { title: string; icsHre
   };
 
   const send = (to: "wa" | "line") => {
-    const text = `${title}\nCek detail dan deadline di GSIC Hub: ${url()}`;
+    const text = `${title}\nDetails and deadline on GSIC Hub: ${url()}`;
     window.open(to === "wa" ? `https://wa.me/?text=${encodeURIComponent(text)}` : `https://line.me/R/share?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
   const btn = "inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600";

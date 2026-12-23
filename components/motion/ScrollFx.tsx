@@ -13,14 +13,14 @@ export function ScrollHero({ bg, children, className }: { bg: React.ReactNode; c
   const bgY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 140]);
   const fgY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -70]);
   const fgOpacity = useTransform(scrollYProgress, [0, 0.85], [1, reduce ? 1 : 0.15]);
-  // A soft mint light follows the pointer (mouse only: touch never fires pointermove), over two slow drifting orbs.
+  // A soft mint light follows the pointer (mouse only: touch never fires pointermove), over two still glows.
   const px = useMotionValue(640), py = useMotionValue(280);
   const light = useMotionTemplate`radial-gradient(520px circle at ${px}px ${py}px, rgb(45 212 191 / 0.16), transparent 62%)`;
   return (
     <section ref={ref} className={className} onPointerMove={reduce ? undefined : (e) => { const r = e.currentTarget.getBoundingClientRect(); px.set(e.clientX - r.left); py.set(e.clientY - r.top); }}>
       <m.div aria-hidden="true" style={{ backgroundImage: light }} className="pointer-events-none absolute inset-0" />
-      <div aria-hidden="true" className="orb orb-a pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-mint/15 blur-3xl" />
-      <div aria-hidden="true" className="orb orb-b pointer-events-none absolute -right-20 bottom-16 h-80 w-80 rounded-full bg-brand-500/20 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-mint/15 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-20 bottom-16 h-80 w-80 rounded-full bg-brand-500/20 blur-3xl" />
       <m.div style={{ y: bgY }} className="absolute inset-x-0 -top-10 bottom-0 will-change-transform">{bg}</m.div>
       <m.div style={{ y: fgY, opacity: fgOpacity }} className="relative will-change-transform">{children}</m.div>
     </section>

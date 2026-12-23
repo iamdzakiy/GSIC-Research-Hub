@@ -196,7 +196,7 @@ export default function DashboardPage() {
             live.length === 0 ? <p className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">No opportunities are open right now.</p> : (
               <div className="grid gap-3 md:grid-cols-2">
                 {live.map((o) => (
-                  <Link key={o.id} href={`/opportunities/${o.slug}`} className="rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
+                  <Link key={o.id} href={detailHref(o.type, o.slug)} className="rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
                     <div className="flex items-center justify-between gap-2"><span className="rounded-md bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">{typeLabel(o.type)}</span><span className={cn("rounded-md px-2 py-0.5 text-xs font-semibold", o.display === "closing" ? "bg-rose-50 text-rose-700" : "bg-mint-100 text-mint-800")}>{STATUS_LABEL[o.display]}</span></div>
                     <p className="mt-2 text-sm font-semibold text-slate-900">{o.title}</p><p className="text-xs text-slate-500">{o.organizer}</p>
                     <p className="mt-2 text-xs text-slate-600">Deadline {formatDate(o.deadline)}</p>

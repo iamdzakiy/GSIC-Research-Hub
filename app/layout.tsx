@@ -5,7 +5,7 @@ import { AuthProvider } from "@/components/AuthContext";
 import VisitorAnalytics from "@/components/VisitorAnalytics";
 import MotionProvider from "@/components/motion/MotionProvider";
 import ViewTransitions from "@/components/motion/ViewTransitions";
-import { HERO_SCRIPT } from "@/components/hub/HeroIntro";
+import { HERO_SCRIPT } from "@/lib/hero";
 import { TOUR_SCRIPT } from "@/lib/tour";
 import { siteBase } from "@/lib/site";
 

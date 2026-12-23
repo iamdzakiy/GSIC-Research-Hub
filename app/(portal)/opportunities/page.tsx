@@ -70,7 +70,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
 
             <div className="mt-4 space-y-4">
               {result.items.length === 0 ? (
-                <OpportunitiesEmpty filters={filters} />
+                <OpportunitiesEmpty filters={filters} closed={result.closedCount} />
               ) : (
                 result.items.map((item) => <ListingCard key={item.id} item={item} />)
               )}

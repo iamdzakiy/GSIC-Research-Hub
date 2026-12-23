@@ -4,6 +4,7 @@ import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { EPISODES } from "@/lib/pkm-content";
+import { DUR } from "@/lib/motion";
 
 /** Accordion of the four bootcamp episodes with a workshop/theory bar. */
 export default function BootcampEpisodes() {
@@ -32,7 +33,7 @@ export default function BootcampEpisodes() {
             </button>
             <AnimatePresence initial={false}>
               {on && (
-                <m.div id={`ep-${e.n}`} initial={reduce ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reduce ? undefined : { height: 0, opacity: 0 }} transition={{ duration: 0.22 }} className="overflow-hidden">
+                <m.div id={`ep-${e.n}`} initial={reduce ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reduce ? undefined : { height: 0, opacity: 0 }} transition={{ duration: DUR.base }} className="overflow-hidden">
                   <div className="grid gap-5 border-t border-slate-100 px-5 py-5 text-sm md:grid-cols-2">
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">Workshop</p>

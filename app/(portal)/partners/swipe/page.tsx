@@ -3,9 +3,10 @@ import Link from "next/link";
 import PageHero from "@/components/hub/PageHero";
 import SwipeDeck, { type SwipePost } from "@/components/hub/SwipeDeck";
 import { listPartnerPosts } from "@/lib/partners";
+import { T } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Cari tim cepat · GSIC Hub", description: "Geser kartu untuk menjelajah postingan cari tim. Tandai yang menarik, lalu kirim respons." };
+export const metadata: Metadata = { title: T.swipe.title, description: T.swipe.desc };
 
 export default async function SwipePage() {
   const now = Date.now();
@@ -17,8 +18,8 @@ export default async function SwipePage() {
   }));
   return (
     <main>
-      <PageHero compact kicker="Seeking Partner" title={<>Cari tim, <span className="outline-cream">geser saja</span></>}>
-        Geser kanan untuk yang menarik, kiri untuk lewati. Tombol dan panah keyboard juga bisa. <Link href="/partners" className="underline">Lihat daftar lengkap</Link>
+      <PageHero compact kicker="Seeking Partner" title={<>Find a team, <span className="outline-cream">just swipe</span></>}>
+        Swipe right if you are interested, left to skip. The buttons and arrow keys work too. <Link href="/partners" className="underline">{T.swipe.fullList}</Link>
       </PageHero>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8"><SwipeDeck posts={posts} /></div>
     </main>

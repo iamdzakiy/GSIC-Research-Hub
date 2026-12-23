@@ -22,7 +22,7 @@ export default function SeriesBand({ series, parts, dark = false, heading = "Rea
             <Link href={`/blog/${p.slug}`} className="group block focus-visible:outline-none">
               {p.coverImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.coverImage} alt="" width={1600} height={900} loading="lazy" className={`aspect-[16/9] w-full rounded-lg border object-cover transition-transform duration-200 group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-brand-600 motion-reduce:transition-none ${dark ? "border-white/10" : "border-slate-200"}`} />
+                <img src={p.coverImage} alt="" width={1600} height={900} loading="lazy" className={`aspect-[16/9] w-full rounded-lg border object-cover transition-transform duration-[var(--dur-base)] group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-brand-600 motion-reduce:transition-none ${dark ? "border-white/10" : "border-slate-200"}`} />
               ) : (
                 <div className="aspect-[16/9] w-full rounded-lg bg-brand-50" aria-hidden="true" />
               )}

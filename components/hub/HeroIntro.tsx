@@ -3,10 +3,7 @@ import { useEffect, useId } from "react";
 import Image from "next/image";
 import { confetti } from "@/lib/confetti";
 import { LogoGradientDef } from "@/components/motion/Progress";
-
-export const HERO_FLAG = "gsic_hero_played";
-/** Runs before first paint (see app/layout.tsx) so a returning visitor never sees the intro start. */
-export const HERO_SCRIPT = `try{if(sessionStorage.getItem("${HERO_FLAG}"))document.documentElement.setAttribute("data-hero-played","1")}catch(e){}`;
+import { HERO_FLAG } from "@/lib/hero";
 
 /** The G mark: an outline traces the mark, then the real logo file fades in. The logo itself is never redrawn. */
 export function HeroMark({ size = 72 }: { size?: number }) {

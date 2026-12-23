@@ -29,6 +29,7 @@ import { publishNewArticles } from "@/lib/blog-publish";
 import { listPosts } from "@/lib/blog";
 import SeriesBand from "@/components/blog/SeriesBand";
 import { BOOTCAMP_SERIES, bootcampRunning, getSeriesParts } from "@/lib/blog-series";
+import { T } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
 
@@ -139,15 +140,15 @@ export default async function HomePage() {
 
       {/* BLOG: invite people to read */}
       {latest.length > 0 && (
-        <section lang="id" aria-labelledby="baca" className="bg-slate-50 px-4 py-16 sm:px-6 lg:px-8">
+        <section aria-labelledby="baca" className="bg-slate-50 px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="label-mono text-brand-700">Blog GSIC</p>
-                <h2 id="baca" className="mt-1.5 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Baca singkat, satu cara baru buat belajar.</h2>
+                <p className="label-mono text-brand-700">{T.home.blog}</p>
+                <h2 id="baca" className="mt-1.5 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{T.home.blogTitle}</h2>
               </div>
-              <Link href="/blog" className="press inline-flex h-11 items-center gap-2 rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700">Baca semua artikel <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-              <Link href="/cerita" className="press inline-flex h-11 items-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-ink-2 hover:border-brand-400">Cerita Lolos</Link>
+              <Link href="/blog" className="press inline-flex h-11 items-center gap-2 rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700">{T.home.allArticles} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              <Link href="/cerita" className="press inline-flex h-11 items-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-ink-2 hover:border-brand-400">{T.home.stories}</Link>
             </div>
             <div tabIndex={0} role="group" aria-labelledby="baca" className="rail -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 sm:grid-cols-2 lg:grid-cols-3">{latest.map((p, i) => <Reveal key={p.id} index={i} className="w-[82%] shrink-0 snap-start sm:h-full sm:w-auto"><BlogCard post={p} /></Reveal>)}</div>
           </div>
@@ -158,7 +159,7 @@ export default async function HomePage() {
       <div className="lg:hidden"><JourneyPath chapters={chapters} /></div>
       <div className="hidden lg:block"><ScrollStory chapters={chapters} /></div>
 
-      <VideoInline videoId="tMVDaB8SY6c" title="Rekaman Sandbox: Pulau Energi Terbarukan" />
+      <VideoInline videoId="tMVDaB8SY6c" title={T.home.videoTitle} />
 
       {seriesParts.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">

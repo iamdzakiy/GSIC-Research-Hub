@@ -7,6 +7,7 @@ import { closeExpired } from "@/lib/team-calls";
 import { queryOpportunities } from "@/lib/opportunities";
 import { parseFilters } from "@/lib/opportunity-query";
 import { uncheckedCount } from "@/lib/tracker";
+import { T } from "@/lib/text";
 
 const DAY = 86_400_000;
 const isoDay = (d: Date) => new Date(d.getTime() + 7 * 3600_000).toISOString().slice(0, 10); // WIB date
@@ -151,11 +152,11 @@ export async function notifyEventOpened(eventId: string) {
       path: `/events/${ev.slug ?? ev.id}`,
       dedupeKey: `event-open:${ev.id}:${w.userId}`,
       email: {
-        subject: `Pendaftaran dibuka: ${ev.title}`,
-        preheader: "Anda meminta kami mengabari saat pendaftaran dibuka.",
-        title: "Pendaftaran sudah dibuka",
-        body: `Halo, pendaftaran <strong>${esc(ev.title)}</strong> sudah dibuka. Kursi bisa terbatas, jadi daftar lebih awal.`,
-        cta: "Daftar sekarang",
+        subject: `Registration is open: ${ev.title}`,
+        preheader: T.mail.openPre,
+        title: T.mail.openTitle,
+        body: `Hi, registration for <strong>${esc(ev.title)}</strong> is open. Seats may be limited, so register early.`,
+        cta: T.mail.registerNow,
       },
     });
   }

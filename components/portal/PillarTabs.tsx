@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/cn";
 import { PILLARS } from "@/lib/pkm-content";
+import { DUR } from "@/lib/motion";
 
 /** The three GSIC Research pillars as an interactive tab set. */
 export default function PillarTabs() {
@@ -22,7 +23,7 @@ export default function PillarTabs() {
       </div>
       <div role="tabpanel" className="rounded-xl border border-slate-200 bg-white p-6">
         <AnimatePresence mode="wait">
-          <m.div key={cur.id} initial={reduce ? false : { opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0 }} transition={{ duration: 0.2 }}>
+          <m.div key={cur.id} initial={reduce ? false : { opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0 }} transition={{ duration: DUR.base }}>
             <h3 className="text-lg font-bold font-heading text-slate-900">{cur.name}</h3>
             <p className="mt-1 text-sm text-slate-600">{cur.line}</p>
             <ul className="mt-4 space-y-2.5">

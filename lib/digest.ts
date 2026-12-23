@@ -1,4 +1,6 @@
 // The weekly "3 peluang + 1 artikel" message for the GSIC Hub group. Pure: rows in, text out.
+import { detailHref } from "@/lib/dashboard";
+
 export interface DigestOpp { slug: string; title: string; type: string; organizer: string; deadline: Date }
 export interface DigestPost { slug: string; title: string }
 
@@ -16,7 +18,7 @@ export function pickOpportunities<T extends DigestOpp>(rows: T[], now = new Date
 export function digestText(opps: DigestOpp[], post: DigestPost | null, base: URL): string {
   const link = (path: string) => new URL(path, base).toString();
   const lines = [`*${opps.length} peluang${post ? " + 1 bacaan" : ""} minggu ini* 👀`, ""];
-  opps.forEach((o, i) => lines.push(`${i + 1}. *${o.title}* (${TYPE_LABEL[o.type] ?? "Peluang"})`, `   ${o.organizer} · tutup ${day(o.deadline)}`, `   ${link(`/opportunities/${o.slug}`)}`, ""));
+  opps.forEach((o, i) => lines.push(`${i + 1}. *${o.title}* (${TYPE_LABEL[o.type] ?? "Peluang"})`, `   ${o.organizer} · tutup ${day(o.deadline)}`, `   ${link(detailHref(o.type, o.slug))}`, ""));
   if (post) lines.push(`📖 *${post.title}*`, link(`/blog/${post.slug}`), "");
   lines.push(`Peluang lainnya: ${link("/opportunities")}`);
   return lines.join("\n");

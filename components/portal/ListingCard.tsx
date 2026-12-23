@@ -8,6 +8,7 @@ import EligibilityChip from "@/components/discovery/EligibilityChip";
 import { SCOPE_LABEL, daysLeft, formatPeriod } from "@/lib/opportunity-status";
 import { FUNDING_SHORT, MODE_SHORT, formatPlace, typeLabel } from "@/lib/opportunity-config";
 import type { ListingItem } from "@/lib/opportunity-sort";
+import { detailHref } from "@/lib/dashboard";
 
 function initials(name: string): string {
   return name.replace(/\(.*?\)/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
@@ -26,7 +27,7 @@ export default function ListingCard({ item, compact = false }: { item: ListingIt
   const closed = item.status === "closed";
   const remaining = daysLeft(item.deadline);
   const benefits = (item.benefitCategories.length ? item.benefitCategories : item.benefits).slice(0, 4);
-  const href = `/opportunities/${item.slug || item.id}`;
+  const href = detailHref(item.type, item.slug || item.id);
   const place = formatPlace(item.city, item.country) ?? (item.attendanceMode ? MODE_SHORT[item.attendanceMode] : null);
 
   return (

@@ -8,8 +8,9 @@ import LoadFailed from "@/components/hub/LoadFailed";
 import { attempt } from "@/lib/attempt";
 import { prisma } from "@/lib/prisma";
 import { STORY_SERIES } from "@/lib/validation/story";
+import { T } from "@/lib/text";
 
-export const metadata: Metadata = { title: "Cerita Lolos · GSIC Hub", description: "Cerita mahasiswa yang lolos beasiswa, lomba, dan program riset." };
+export const metadata: Metadata = { title: T.stories.metaTitle, description: T.stories.metaDesc };
 export const dynamic = "force-dynamic";
 
 export default async function StoriesPage() {
@@ -18,14 +19,14 @@ export default async function StoriesPage() {
     include: { author: { select: { id: true, name: true, avatarUrl: true } } },
   }), []);
   return (
-    <div lang="id">
-      <PageHero compact kicker="Cerita Lolos" title={<>Dari mereka yang <span className="outline-cream">sudah coba</span></>}>Cerita asli dari anggota GSIC Hub. Setiap cerita dikirim sendiri oleh orangnya dan ditinjau admin sebelum tampil.</PageHero>
+    <div>
+      <PageHero compact kicker={T.home.stories} title={<>From people who <span className="outline-cream">got in</span></>}>{T.stories.intro}</PageHero>
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mb-8 flex justify-end"><Link href="/cerita/tulis" className={btnPrimary}>Tulis ceritamu</Link></div>
+        <div className="mb-8 flex justify-end"><Link href="/cerita/tulis" className={btnPrimary}>{T.stories.write}</Link></div>
         {failed ? <LoadFailed what="Stories" /> : posts.length ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{posts.map((p) => <BlogCard key={p.id} post={p} />)}</div>
         ) : (
-          <Blank title="Belum ada cerita" hint="Pernah lolos beasiswa, lomba, atau program riset? Jadilah yang pertama berbagi."><Link href="/cerita/tulis" className={btnPrimary}>Tulis ceritamu</Link></Blank>
+          <Blank title={T.stories.none} hint={T.stories.noneHint}><Link href="/cerita/tulis" className={btnPrimary}>{T.stories.write}</Link></Blank>
         )}
       </main>
     </div>

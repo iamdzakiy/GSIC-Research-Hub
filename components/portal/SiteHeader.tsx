@@ -11,6 +11,7 @@ import { supabase } from "@/lib/supabaseClient";
 import Avatar from "@/components/hub/Avatar";
 import NotificationBell from "@/components/hub/NotificationBell";
 import SearchPalette, { openSearch } from "@/components/hub/SearchPalette";
+import { T } from "@/lib/text";
 
 const MAIN = [
   { href: "/opportunities?type=scholarship", label: "Scholarships" },
@@ -24,7 +25,7 @@ const MAIN = [
 const MORE = [
   { href: "/pkm", label: "PKM guide" },
   { href: "/opportunities", label: "All opportunities" },
-  { href: "/cerita", label: "Cerita Lolos" },
+  { href: "/cerita", label: T.home.stories },
   { href: "/links", label: "Links, SIX and Edunex" },
   { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About GSIC" },
