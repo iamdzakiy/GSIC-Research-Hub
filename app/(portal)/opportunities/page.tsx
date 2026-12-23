@@ -1,3 +1,4 @@
+import SwipeLink from "@/components/hub/SwipeLink";
 import { redirect } from "next/navigation";
 import PageHero from "@/components/hub/PageHero";
 import type { Metadata } from "next";
@@ -61,6 +62,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
               <SortSelect value={filters.sort} />
             </div>
             <QuickFit />
+            <div className="mt-3"><SwipeLink deck={activeType && isOppType(activeType) ? activeType : "all"} /></div>
             <SaveSearchButton />
             {failed ? <LoadFailed what="Opportunities" className="mt-6" still={[{ href: "/blog", label: "Blog" }, { href: "/research", label: "Research path" }]} /> : <>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4">

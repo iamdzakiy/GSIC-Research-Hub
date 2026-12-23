@@ -1,3 +1,4 @@
+import SwipeLink from "@/components/hub/SwipeLink";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/hub/PageHero";
@@ -32,7 +33,7 @@ export default async function CompetitionsPage({ searchParams }: Props) {
       <div className="border-b border-slate-200 bg-paper"><div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8"><Suspense><CompetitionFilters counts={counts} closedCount={closedCount} /></Suspense></div></div>
 
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8" aria-live="polite">
-        {!failed && <p className="mb-4 text-sm text-ink-3"><span className="tnum font-semibold text-ink">{total}</span> {total === 1 ? "competition" : "competitions"}</p>}
+        {!failed && <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-ink-3"><span className="tnum font-semibold text-ink">{total}</span> {total === 1 ? "competition" : "competitions"}</p><SwipeLink deck="competition" /></div>}
         {failed ? <LoadFailed what="Competitions" still={[{ href: "/blog", label: "Blog" }, { href: "/pkm", label: "PKM guide" }]} /> : items.length ? (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{items.map((c) => <li key={c.id}><CompetitionCard c={c} /></li>)}</ul>
         ) : (

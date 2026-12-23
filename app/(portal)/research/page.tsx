@@ -1,3 +1,4 @@
+import SwipeLink from "@/components/hub/SwipeLink";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/hub/PageHero";
@@ -58,6 +59,7 @@ export default async function ResearchPage() {
           <ResearchQuiz items={items} />
         </section>
         <div id="calls" className="scroll-mt-24 pt-4">
+          <SwipeLink deck="research" />
           {failed ? <LoadFailed what="Research calls" /> : <OppRail title="Open research calls" href="/opportunities?type=research" cta="All research" items={items.slice(0, 12)} empty="No research calls are open right now. Save the search on the opportunities page and we will e-mail you when one is added." />}
         </div>
         <p className="text-sm text-ink-3">Running a program that belongs here? Tell GSIC through <Link href="/about" className="font-semibold text-brand-700">the about page</Link>.</p>

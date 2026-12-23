@@ -1,3 +1,4 @@
+import SwipeLink from "@/components/hub/SwipeLink";
 import type { Metadata } from "next";
 import { TransitionLink } from "@/components/motion/ViewTransitions";
 import LoadFailed from "@/components/hub/LoadFailed";
@@ -33,6 +34,7 @@ export default async function EventsIndexPage() {
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:px-6 lg:px-8">
         {failed && <LoadFailed what="Programs" still={[{ href: "/research", label: "Research path" }, { href: "/pkm", label: "PKM guide" }]} />}
         {!failed && groups.length === 0 && <Blank title="No programs yet" hint="GSIC programs appear here as soon as they are announced." />}
+        {groups.length > 0 && <SwipeLink deck="event" />}
         {groups.map((g) => (
           <section key={g.name} aria-labelledby={g.name}>
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 pb-3">

@@ -1,3 +1,4 @@
+import SwipeLink from "@/components/hub/SwipeLink";
 import Link from "next/link";
 import type { Metadata } from "next";
 import OppRail, { type RailItem } from "@/components/discovery/OppRail";
@@ -26,6 +27,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: { vi
             className={`rounded-lg px-2 py-2.5 text-center text-sm font-semibold ${s.id === active.id ? "bg-navy text-white" : "text-ink-2 hover:bg-paper"}`}>{s.label}</Link>
         ))}
       </nav>
+      <SwipeLink deck={active.id} className="mt-4" />
       {failed ? <LoadFailed what={active.label} className="mt-6" still={[{ href: "/blog", label: "Blog" }, { href: "/pkm", label: "PKM guide" }]} /> : <OppRail title={`${active.label} closing soonest`} href={active.href} cta="See all" items={items} empty="Nothing is open here right now. Check the blog for how to prepare in the meantime." />}
     </main>
   );

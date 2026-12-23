@@ -27,7 +27,7 @@ export default function BottomTabBar() {
     { href: user ? "/dashboard" : "/auth?mode=signin", label: "Me", Icon: User, badge: unread, nudge },
   ];
   const active = (href: string) => href === "/" ? pathname === "/"
-    : href === "/explore" ? ["/explore", "/opportunities", "/competitions", "/research"].some((p) => pathname.startsWith(p))
+    : href === "/explore" ? ["/explore", "/swipe", "/opportunities", "/competitions", "/research"].some((p) => pathname.startsWith(p))
     : pathname.startsWith(href.split("?")[0]!);
 
   return (

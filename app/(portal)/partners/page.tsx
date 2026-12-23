@@ -1,3 +1,4 @@
+import SwipeLink from "@/components/hub/SwipeLink";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/hub/PageHero";
@@ -37,7 +38,7 @@ export default async function PartnersPage({ searchParams }: Props) {
   return (
     <main>
       <PageHero kicker="Seeking Partner" title={comp ? <>Partners for <span className="outline-cream">{comp.title}</span></> : <>Find the people your team <span className="outline-cream">is missing</span></>}
-        actions={<><Link href={newHref} className="inline-flex items-center gap-2 rounded-lg bg-mint px-4 py-2.5 text-sm font-semibold text-navy hover:bg-mint-100"><Plus className="h-4 w-4" aria-hidden="true" /> Post what you need</Link><Link href="/partners/swipe" className="inline-flex items-center rounded-lg border border-white/25 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10">Mode geser</Link><Link href="/partners/manage" className="inline-flex items-center rounded-lg border border-white/25 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10">My posts and responses</Link></>}>
+        actions={<><Link href={newHref} className="inline-flex items-center gap-2 rounded-lg bg-mint px-4 py-2.5 text-sm font-semibold text-navy hover:bg-mint-100"><Plus className="h-4 w-4" aria-hidden="true" /> Post what you need</Link><SwipeLink deck="team" onDark /><Link href="/partners/manage" className="inline-flex items-center rounded-lg border border-white/25 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10">My posts and responses</Link></>}>
         Each post names the competition, the roles and the skills. Respond with one role and a short note. Contacts open up for both sides after an accept.
       </PageHero>
       <div className="border-b border-slate-200 bg-paper"><div className="mx-auto max-w-7xl px-4 pb-5 pt-1 sm:px-6 lg:px-8">

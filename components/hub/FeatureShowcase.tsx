@@ -1,11 +1,12 @@
 // "What can I do here?" on the home page: every feature, one line on why it matters, one tap to try it.
 import Link from "next/link";
-import { ArrowUpRight, Bell, BookOpen, CalendarDays, Compass, FlaskConical, ListChecks, UserSearch, Users } from "lucide-react";
+import { ArrowUpRight, Bell, BookOpen, CalendarDays, Compass, FlaskConical, GalleryHorizontalEnd, ListChecks, UserSearch, Users } from "lucide-react";
 import Reveal from "@/components/portal/Reveal";
 import { T } from "@/lib/text";
 
 const FEATURES = [
   { Icon: Compass, href: "/explore", ...T.features.explore },
+  { Icon: GalleryHorizontalEnd, href: "/swipe", ...T.features.swipe },
   { Icon: Bell, href: "/opportunities", ...T.features.save },
   { Icon: ListChecks, href: "/dashboard", ...T.features.track },
   { Icon: Users, href: "/partners", ...T.features.team },
