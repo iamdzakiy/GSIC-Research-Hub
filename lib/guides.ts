@@ -142,6 +142,17 @@ export const GUIDES = {
     what: "Pengalaman mahasiswa yang lolos beasiswa, lomba, atau program riset, ditulis oleh orangnya sendiri.",
     steps: ["Baca bagaimana mereka mulai dan apa yang sulit.", "Pernah lolos juga? Tekan “Write your story”.", "Admin membaca ceritamu dulu sebelum tampil."],
   },
+  itb: {
+    title: "Jelajah ITB", href: "/itb",
+    what: "Jalan-jalan kampus Ganesha dari gerbang sampai arah Tangkuban Parahu, dengan cerita di tiap tempat.",
+    steps: ["Gulir di laptop atau geser di HP untuk berjalan ke utara.", "Lihat tandanya: “Fakta” punya sumber, “Kata orang” belum terbukti.", "Di bawahnya ada semua cerita dan lanjutannya di Blog."],
+    note: "Kartu “Tahukah kamu?” di pojok layar mengambil isinya dari sini. Tekan “Jangan muncul lagi” kalau terganggu, dan kartunya hilang selama 30 hari.",
+  },
+  himpunan: {
+    title: "Himpunan", href: "/himpunan",
+    what: "Daftar himpunan mahasiswa ITB: jurusan, warna jaket, dan letak sekretariatnya.",
+    steps: ["Ketik jurusan, warna jaket, atau nama gedung.", "Saring dengan kampus atau rumpun kalau hasilnya terlalu banyak.", "Yang himpunannya punya cabang di Cirebon diberi catatan komisariat atau BSO."],
+  },
   links: {
     title: "Links", href: "/links",
     what: "Kumpulan tautan luar yang sering dicari: SIX, Edunex, portal beasiswa, jurnal, dan template.",
