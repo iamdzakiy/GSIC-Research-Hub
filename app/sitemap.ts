@@ -7,7 +7,7 @@ import { absoluteUrl } from "@/lib/site";
 // Built on request, so a new article or listing shows up without a deploy.
 export const dynamic = "force-dynamic";
 
-const PAGES = ["/", "/opportunities", "/competitions", "/research", "/blog", "/cerita", "/pkm", "/events", "/partners", "/explore", "/about", "/gallery", "/links"];
+const PAGES = ["/", "/opportunities", "/competitions", "/research", "/blog", "/cerita", "/pkm", "/events", "/partners", "/explore", "/panduan", "/about", "/gallery", "/links"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await publishNewArticles();

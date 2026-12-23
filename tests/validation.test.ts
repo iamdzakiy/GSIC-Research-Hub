@@ -3,12 +3,18 @@ import { profileFromNim, registerSchema, resetPasswordSchema } from "@/lib/valid
 import { applySchema, createCallSchema } from "@/lib/validation/teams";
 
 describe("sign-up", () => {
-  const base = { name: "Ayu Lestari", email: "A@itb.ac.id", password: "Str0ngpass!", nim: "135 24 001", whatsapp: "0812-3456-7890" };
+  const base = { name: "Ayu Lestari", email: "A@itb.ac.id", password: "Str0ngpass!", confirm: "Str0ngpass!", nim: "135 24 001", whatsapp: "0812-3456-7890" };
   const now = new Date();
-  it("asks for five things and nothing else", () => {
+  it("accepts a complete sign-up", () => {
     const r = registerSchema.safeParse(base);
     expect(r.success).toBe(true);
     if (r.success) expect(r.data).toMatchObject({ email: "a@itb.ac.id", whatsapp: "6281234567890", institution: "ITB" });
+  });
+  it("asks for the password twice and points at the second one when they differ", () => {
+    for (const confirm of ["", "Str0ngpass?", undefined]) {
+      const r = registerSchema.safeParse({ ...base, confirm });
+      expect(!r.success && r.error.issues[0]?.path[0]).toBe("confirm");
+    }
   });
   it("points at the NIM when it is wrong", () => {
     const r = registerSchema.safeParse({ ...base, nim: "123" });

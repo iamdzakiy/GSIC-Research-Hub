@@ -5,6 +5,7 @@ import { HttpError, withErrorHandler, zodFieldErrors } from "@/lib/api-utils";
 import { createCallSchema } from "@/lib/validation/teams";
 import { scoreMatch } from "@/lib/matchmaking";
 import { hubCandidate } from "@/lib/matchmaking-data";
+import { roleIds } from "@/lib/profile-options";
 import { MAX_OPEN_CALLS, PERSON, closeExpired, personView } from "@/lib/team-calls";
 
 export const runtime = "nodejs";
@@ -42,7 +43,7 @@ export const GET = withErrorHandler(async (request: Request) => {
   const meCand = hubCandidate(me);
   const items = await Promise.all(calls.map(async (c) => {
     const fit = scoreMatch(meCand, hubCandidate(c.owner));
-    const needsMe = !!me.preferredRole && c.rolesNeeded.includes(me.preferredRole);
+    const needsMe = roleIds(me.preferredRole).some((r) => c.rolesNeeded.includes(r));
     const sharedSchemes = c.interests.filter((i) => me.interests.includes(i)).length;
     const catFit = !!c.category && me.competitionInterests.includes(c.category);
     const skillHits = c.skillsNeeded.filter((s) => me.skills.some((m) => m.toLowerCase() === s.toLowerCase())).length;

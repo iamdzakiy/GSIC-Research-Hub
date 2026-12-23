@@ -6,6 +6,7 @@ import PathStepper from "@/components/portal/PathStepper";
 import BootcampEpisodes from "@/components/portal/BootcampEpisodes";
 import CountUp from "@/components/portal/CountUp";
 import Reveal from "@/components/portal/Reveal";
+import PageGuide from "@/components/hub/PageGuide";
 
 export const metadata: Metadata = { alternates: { canonical: "/pkm" },
   title: "PKM guide · GSIC Hub",
@@ -42,6 +43,7 @@ export default function PkmPage() {
       </section>
 
       <div className="mx-auto max-w-5xl space-y-16 px-4 py-14 sm:px-6 lg:px-8">
+        <PageGuide id="pkm" />
         <section aria-labelledby="path">
           <H2 id="path" sub="Select a stage.">The path</H2>
           <PathStepper />

@@ -19,7 +19,7 @@ export type AuthMode = "signin" | "signup" | "magic" | "forgot" | "reset";
 
 const TITLES: Record<AuthMode, { h: string; p: string; cta: string }> = {
   signin: { h: "Sign in to GSIC Hub", p: "Use your email and password.", cta: "Sign in" },
-  signup: { h: "Create your account", p: "Five fields, about a minute. Save opportunities, get deadline reminders and join GSIC events.", cta: "Create account" },
+  signup: { h: "Create your account", p: "About a minute. Save opportunities, get deadline reminders and join GSIC events.", cta: "Create account" },
   magic: { h: "Sign in with an email link", p: "We email you a one-time link. No password needed.", cta: "Send sign-in link" },
   forgot: { h: "Reset your password", p: "Enter your account email and we will send a reset link.", cta: "Send reset link" },
   reset: { h: "Choose a new password", p: "Pick a new password for your account.", cta: "Save password" },
@@ -131,7 +131,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
   useEffect(() => {
     if (!touched.size) return;
     const schema = { signin: signInSchema, signup: registerSchema, magic: emailOnlySchema, forgot: emailOnlySchema, reset: resetPasswordSchema }[mode];
-    const values = mode === "signup" ? { name, email, password, institution, nim, whatsapp } : { name, email, password, confirm };
+    const values = mode === "signup" ? { name, email, password, confirm, institution, nim, whatsapp } : { name, email, password, confirm };
     const parsed = schema.safeParse(values);
     const fe = parsed.success ? {} : fieldErrors(parsed.error);
     const keys = new Set(touched);
@@ -172,7 +172,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
 
     // 1) client-side validation (same zod schemas as the server)
     const schema = { signin: signInSchema, signup: registerSchema, magic: emailOnlySchema, forgot: emailOnlySchema, reset: resetPasswordSchema }[mode];
-    const values = mode === "signup" ? { name, email, password, institution, nim, whatsapp } : { name, email, password, confirm };
+    const values = mode === "signup" ? { name, email, password, confirm, institution, nim, whatsapp } : { name, email, password, confirm };
     const parsed = schema.safeParse(values);
     if (!parsed.success) { setErrors(fieldErrors(parsed.error)); failed(); return; }
     if (mode === "signup" && nimAvail === "taken") { setErrors({ nim: NIM_TAKEN }); failed(); return; }
@@ -356,11 +356,12 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
           </div>
         )}
 
-        {mode === "reset" && (
+        {(mode === "reset" || mode === "signup") && (
           <div>
             <label htmlFor="confirm" className="mb-1.5 block text-sm font-medium text-slate-700">Repeat password</label>
             <input id="confirm" type={show ? "text" : "password"} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} onBlur={() => touch("confirm")} className={input("confirm", !!errors.confirm)} aria-invalid={!!errors.confirm} aria-describedby={errors.confirm ? "confirm-err" : undefined} />
             <Err k="confirm" />
+            {!errors.confirm && confirm && confirm === password && <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-emerald-700" role="status"><Check className="h-3.5 w-3.5" aria-hidden="true" />Passwords match</p>}
           </div>
         )}
 

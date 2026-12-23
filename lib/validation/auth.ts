@@ -26,12 +26,15 @@ export const nameSchema = z
 
 /** Everything sign-up asks for. Faculty, major and intake year come from the NIM; the rest is asked when a feature needs it. */
 const signupFields = z.object({
-  name: nameSchema, email: emailSchema, password: passwordSchema,
+  name: nameSchema, email: emailSchema, password: passwordSchema, confirm: z.string({ required_error: "Type your password again" }).min(1, "Type your password again"),
   institution: z.string().trim().min(2, "Enter your university").max(80).default("ITB"),
   nim: z.string({ required_error: "Enter your NIM" }).trim().max(30, "That is too long"),
   whatsapp: whatsappSchema,
 });
-export const registerSchema = signupFields.superRefine((d, ctx) => refineNim(d, ctx, true));
+export const registerSchema = signupFields.superRefine((d, ctx) => {
+  if (d.confirm !== d.password) ctx.addIssue({ code: "custom", path: ["confirm"], message: "Passwords do not match" });
+  refineNim(d, ctx, true);
+});
 
 /** What an ITB NIM already says about its owner. */
 export function profileFromNim(institution: string, nim: string): { faculty?: string; major?: string; year?: number } {

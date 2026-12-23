@@ -9,6 +9,7 @@ import { attempt } from "@/lib/attempt";
 import { prisma } from "@/lib/prisma";
 import { STORY_SERIES } from "@/lib/validation/story";
 import { T } from "@/lib/text";
+import PageGuide from "@/components/hub/PageGuide";
 
 export const metadata: Metadata = { alternates: { canonical: "/cerita" }, title: T.stories.metaTitle, description: T.stories.metaDesc };
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export default async function StoriesPage() {
     <div>
       <PageHero compact kicker={T.home.stories} title={<>From people who <span className="outline-cream">got in</span></>}>{T.stories.intro}</PageHero>
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <PageGuide id="cerita" className="mb-8" />
         <div className="mb-8 flex justify-end"><Link href="/cerita/tulis" className={btnPrimary}>{T.stories.write}</Link></div>
         {failed ? <LoadFailed what="Stories" /> : posts.length ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{posts.map((p) => <BlogCard key={p.id} post={p} />)}</div>

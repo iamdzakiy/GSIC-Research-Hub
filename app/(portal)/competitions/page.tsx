@@ -11,6 +11,7 @@ import LoadFailed from "@/components/hub/LoadFailed";
 import { attempt } from "@/lib/attempt";
 import Blank from "@/components/hub/Blank";
 import { btnSecondary } from "@/components/hub/buttons";
+import PageGuide from "@/components/hub/PageGuide";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { alternates: { canonical: "/competitions" },
@@ -30,6 +31,7 @@ export default async function CompetitionsPage({ searchParams }: Props) {
         actions={<Link href="/competitions/submit" className="inline-flex items-center gap-2 rounded-lg bg-mint px-4 py-2.5 text-sm font-semibold text-navy hover:bg-mint-100"><Plus className="h-4 w-4" aria-hidden="true" /> Submit a competition</Link>}>
         Sorted by when registration closes, in WIB. Every card has the guidebook and the people looking for partners.
       </PageHero>
+      <PageGuide id="lomba" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8" />
       <div className="border-b border-slate-200 bg-paper"><div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8"><Suspense><CompetitionFilters counts={counts} closedCount={closedCount} /></Suspense></div></div>
 
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8" aria-live="polite">

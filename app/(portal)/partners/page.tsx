@@ -11,6 +11,7 @@ import LoadFailed from "@/components/hub/LoadFailed";
 import { attempt } from "@/lib/attempt";
 import Blank from "@/components/hub/Blank";
 import { btnPrimary, btnSecondary, chip, input } from "@/components/hub/buttons";
+import PageGuide from "@/components/hub/PageGuide";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { alternates: { canonical: "/partners" },
@@ -41,6 +42,7 @@ export default async function PartnersPage({ searchParams }: Props) {
         actions={<><Link href={newHref} className="inline-flex items-center gap-2 rounded-lg bg-mint px-4 py-2.5 text-sm font-semibold text-navy hover:bg-mint-100"><Plus className="h-4 w-4" aria-hidden="true" /> Post what you need</Link><SwipeLink deck="team" onDark /><Link href="/partners/manage" className="inline-flex items-center rounded-lg border border-white/25 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10">My posts and responses</Link></>}>
         Each post names the competition, the roles and the skills. Respond with one role and a short note. Contacts open up for both sides after an accept.
       </PageHero>
+      <PageGuide id="tim" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8" />
       <div className="border-b border-slate-200 bg-paper"><div className="mx-auto max-w-7xl px-4 pb-5 pt-1 sm:px-6 lg:px-8">
           <form action="/partners" className="mt-8 flex max-w-xl gap-2" role="search">
             {f.kind && <input type="hidden" name="kind" value={f.kind} />}

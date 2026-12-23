@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { openWhere } from "@/lib/rails";
 import { isDeck, type SwipeCard } from "@/lib/swipe";
 import { T } from "@/lib/text";
+import PageGuide from "@/components/hub/PageGuide";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: true }, title: T.swipe.metaTitle, description: T.swipe.metaDesc };
@@ -49,6 +50,7 @@ export default async function SwipePage({ searchParams }: { searchParams: { deck
     <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
       <h1 className="font-display text-3xl font-bold tracking-tight text-ink">{T.swipe.kicker}</h1>
       <p className="mt-1 text-sm text-ink-3">{T.swipe.intro}</p>
+      <PageGuide id="swipe" quiet className="mt-4" />
       {failed === 3 ? <LoadFailed what="Cards" className="mt-6" still={[{ href: "/blog", label: "Blog" }, { href: "/pkm", label: "PKM guide" }]} /> : <>
         {failed > 0 && <p role="alert" className="mt-3 text-sm text-warning-800">{T.swipe.loadFailed}</p>}
         <SwipeDeck cards={cards} initial={isDeck(searchParams.deck) ? searchParams.deck : "all"} />

@@ -15,7 +15,7 @@ export function profileProgress(p: Partial<UserProfile> | null | undefined): { p
     { key: "whatsapp", label: "WhatsApp", done: has(p?.whatsapp), href: "/settings#whatsapp" },
     { key: "line", label: "LINE ID", done: has(p?.lineId), href: "/settings#lineId" },
     { key: "photo", label: "Profile photo", done: has(p?.avatarUrl), href: "/settings#photo" },
-    { key: "role", label: "Preferred role", done: has(p?.preferredRole), href: "/settings#hub" },
+    { key: "role", label: "Team roles", done: has(p?.preferredRole), href: "/settings#skills" },
     { key: "interests", label: "Interests", done: (p?.interests?.length ?? 0) > 0, href: "/settings#hub" },
   ];
   const done = items.filter((i) => i.done).length;

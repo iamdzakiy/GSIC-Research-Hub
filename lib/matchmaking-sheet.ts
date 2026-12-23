@@ -13,7 +13,7 @@ import "server-only";
 import { google } from "googleapis";
 import { prisma } from "@/lib/prisma";
 import { COMPETITION_CATEGORIES } from "@/lib/competitions";
-import { FIELDS, INTERESTS, PKM_ROLES, PKM_SCHEMES, PREFERRED_ROLES, labelOf } from "@/lib/profile-options";
+import { FIELDS, INTERESTS, PKM_ROLES, PKM_SCHEMES, joinRoles, labelOf, rolesLabel, splitRoles } from "@/lib/profile-options";
 import type { Candidate } from "@/lib/matchmaking";
 
 const DEFAULT_SHEET_ID = "13pRyUeItGva-t-2cmJmQsydK5j1jo0NZQa6eoYoQG_s";
@@ -65,7 +65,11 @@ export function cellToInterests(text: string): string[] {
   }
   return out;
 }
+/** One id, or two joined the way profiles store them when the cell holds "Hacker + Methodology / Data Analyst". */
 function cellToRole(text: string): string | null {
+  return joinRoles(splitRoles(text.split("+").map(partToRole).filter(Boolean).join(","))) || null;
+}
+function partToRole(text: string): string | null {
   const t = norm(text);
   if (!t) return null;
   if (/hacker/.test(t)) return "hacker";
@@ -100,7 +104,7 @@ const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
 export function userCells(u: SheetUser): Record<string, string> {
   return {
     "Name": u.name ?? "",
-    "Preferred Role": u.preferredRole ? labelOf(PREFERRED_ROLES, u.preferredRole) : "",
+    "Preferred Role": rolesLabel(u.preferredRole),
     "Role in PKM": u.pkmRole ? labelOf(PKM_ROLES, u.pkmRole) : "",
     "Research Interests": interestsToCell(u.interests),
     "Field": u.fields.map((f) => labelOf(FIELDS, f)).join(", "),

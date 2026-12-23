@@ -5,7 +5,7 @@ import { ExternalLink } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { PARTNER_SELECT, liveWhere } from "@/lib/partners";
 import { categoryLabel } from "@/lib/competitions";
-import { PREFERRED_ROLES, labelOf } from "@/lib/profile-options";
+import { PREFERRED_ROLES, labelOf, roleIds } from "@/lib/profile-options";
 import Avatar from "@/components/hub/Avatar";
 import CampusSilhouette from "@/components/hub/CampusSilhouette";
 import PartnerCard from "@/components/hub/PartnerCard";
@@ -44,7 +44,7 @@ export default async function MemberPage({ params }: Props) {
           <p className="mt-1 text-slate-300">{u.headline || [u.major, u.faculty, u.year && `'${String(u.year).slice(-2)}`].filter(Boolean).join(" · ")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {u.openToTeam && <span className="label-mono rounded bg-mint px-1.5 py-0.5 text-navy">Open to a team</span>}
-            {u.preferredRole && <span className="label-mono rounded border border-white/25 px-1.5 py-0.5 text-white">{labelOf(PREFERRED_ROLES, u.preferredRole)}</span>}
+            {roleIds(u.preferredRole).map((r) => <span key={r} className="label-mono rounded border border-white/25 px-1.5 py-0.5 text-white">{labelOf(PREFERRED_ROLES, r)}</span>)}
           </div>
         </div>
       </div>

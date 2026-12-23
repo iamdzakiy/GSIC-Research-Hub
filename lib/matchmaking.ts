@@ -1,5 +1,5 @@
 // Pure matching logic, shared by the match-making API and the team-call ranking.
-import { INTERESTS, PKM_SCHEMES, PREFERRED_ROLES, labelOf } from "@/lib/profile-options";
+import { INTERESTS, PKM_SCHEMES, labelOf, roleIds, rolesLabel } from "@/lib/profile-options";
 
 export interface Candidate {
   /** Stable key: lowercase email when known, else LinkedIn URL, else sheet row. */
@@ -37,9 +37,11 @@ export function scoreMatch(me: Candidate, cand: Candidate): { score: number; rea
   let score = 0;
   const parts: string[] = [];
 
-  if (me.preferredRole && cand.preferredRole && me.preferredRole !== cand.preferredRole) {
+  const mine = roleIds(me.preferredRole);
+  const other = mine.length ? roleIds(cand.preferredRole).filter((r) => !mine.includes(r)) : [];
+  if (other.length) {
     score += 30;
-    parts.push(`Different role: ${labelOf(PREFERRED_ROLES, cand.preferredRole)}`);
+    parts.push(`Different role: ${rolesLabel(other.join(","))}`);
   }
   const shared = cand.interests.filter((i) => me.interests.includes(i));
   const sharedPkm = shared.filter((i) => PKM_IDS.includes(i));

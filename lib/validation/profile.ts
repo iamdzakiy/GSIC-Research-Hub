@@ -3,7 +3,7 @@ import { z } from "zod";
 import { FACULTY_MAJOR_MAP } from "@/lib/types";
 import { nimError, storedNim } from "@/lib/nim";
 import { CATEGORY_IDS } from "@/lib/competitions";
-import { FIELD_IDS, HARD_SKILLS, INTEREST_IDS, PKM_ROLE_IDS, PREFERRED_ROLE_IDS, SOFT_SKILLS, normalizeLinkedIn } from "@/lib/profile-options";
+import { FIELD_IDS, HARD_SKILLS, INTEREST_IDS, PKM_ROLE_IDS, SOFT_SKILLS, normalizeLinkedIn, validRoles } from "@/lib/profile-options";
 
 const pick = (allowed: readonly string[], max: number) =>
   z.array(z.string()).max(max, `Pick at most ${max}`).transform((a) => Array.from(new Set(a.filter((x) => allowed.includes(x)))));
@@ -90,7 +90,7 @@ export const profileFields = z.object({
   skills: pick(HARD_SKILLS, 12).optional(), // hard skills (column kept as `skills`)
   softSkills: pick(SOFT_SKILLS, 8).optional(),
   interests: pick(INTEREST_IDS, 8).optional(),
-  preferredRole: z.string().nullish().refine((v) => !v || PREFERRED_ROLE_IDS.includes(v), "Unknown role"),
+  preferredRole: z.string().nullish().refine((v) => !v || validRoles(v), "Unknown role"),
   pkmRole: z.string().nullish().refine((v) => !v || PKM_ROLE_IDS.includes(v), "Unknown PKM role"),
   fields: pick(FIELD_IDS, 7).optional(),
   institution: z.string().trim().min(1).max(80).optional(),

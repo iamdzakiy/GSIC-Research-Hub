@@ -21,6 +21,7 @@ export default function FeatureShowcase() {
     <section aria-labelledby="fitur" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
       <p className="label-mono text-brand-700">{T.features.kicker}</p>
       <h2 id="fitur" className="mt-1.5 max-w-2xl font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{T.features.title}</h2>
+      <Link href="/panduan" className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-700 underline">{T.features.guide}</Link>
       <ul tabIndex={0} aria-labelledby="fitur" className="rail -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 sm:grid-cols-2 mt-8 lg:grid-cols-4">
         {FEATURES.map(({ Icon, title, body, cta, href }, i) => (
           <li key={title} className="w-[72%] shrink-0 snap-start sm:w-auto">

@@ -22,6 +22,7 @@ const MAIN = [
   { href: "/blog", label: "Blog" },
 ];
 const MORE = [
+  { href: "/panduan", label: "How to use GSIC Hub" },
   { href: "/pkm", label: "PKM guide" },
   { href: "/opportunities", label: "All opportunities" },
   { href: "/cerita", label: T.home.stories },

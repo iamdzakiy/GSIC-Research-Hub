@@ -10,6 +10,7 @@ import Countdown from "@/components/hub/Countdown";
 import ShareWhatsApp from "@/components/hub/ShareWhatsApp";
 import { BackLink } from "@/components/motion/ViewTransitions";
 import PartnerActions from "@/components/partners/PartnerActions";
+import PageGuide from "@/components/hub/PageGuide";
 
 export const dynamic = "force-dynamic";
 type Props = { params: { id: string } };
@@ -41,6 +42,7 @@ export default async function PartnerPostPage({ params }: Props) {
     <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 md:pb-12">
       <BackLink href={p.opportunity ? `/partners?competition=${p.opportunity.slug}` : "/partners"} className="inline-flex min-h-11 items-center gap-1 text-sm text-ink-3 hover:text-ink md:min-h-0"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Seeking Partner</BackLink>
 
+      <PageGuide id="tim" quiet className="mt-3" />
       <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <article className="min-w-0">
           <div className="rise flex flex-wrap items-center gap-2">

@@ -9,6 +9,7 @@ import { SERIES, eventHref, eventWhen, seriesOf } from "@/lib/event-links";
 import PageHero from "@/components/hub/PageHero";
 import Blank from "@/components/hub/Blank";
 import { T } from "@/lib/text";
+import PageGuide from "@/components/hub/PageGuide";
 
 export const metadata: Metadata = { alternates: { canonical: "/events" },
   title: "GSIC Programs · GSIC Hub",
@@ -30,6 +31,7 @@ export default async function EventsIndexPage() {
       <PageHero kicker="GSIC Programs" title={<>Programs run <span className="outline-cream">by GSIC</span></>}>
         Open a program that is not out yet and press &ldquo;{T.event.notifyMe}&rdquo; to get an email when registration opens.
       </PageHero>
+      <PageGuide id="acara" className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" />
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:px-6 lg:px-8">
         {failed && <LoadFailed what="Programs" still={[{ href: "/research", label: "Research path" }, { href: "/pkm", label: "PKM guide" }]} />}

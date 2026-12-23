@@ -19,6 +19,7 @@ import LoadFailed from "@/components/hub/LoadFailed";
 import { attempt } from "@/lib/attempt";
 import TypeTabs from "@/components/portal/TypeTabs";
 import { TYPE_CONFIG, isOppType } from "@/lib/opportunity-config";
+import PageGuide from "@/components/hub/PageGuide";
 
 export function generateMetadata({ searchParams }: { searchParams: SP }): Metadata {
   const type = typeof searchParams.type === "string" && isOppType(searchParams.type) ? searchParams.type : "";
@@ -54,6 +55,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         {heading ? heading.blurb : "Scholarships, competitions, research grants and careers selected by GSIC."} Closed ones are hidden until you ask for them.
       </PageHero>
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <PageGuide id="peluang" className="mb-8" />
 
       <Suspense>
         <div className="mb-8"><TypeTabs active={activeType} query={tabQuery} counts={counts} /></div>
