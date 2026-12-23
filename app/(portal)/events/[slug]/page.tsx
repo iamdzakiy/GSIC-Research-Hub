@@ -9,7 +9,7 @@ import { eventHref, eventTime, eventWhen } from "@/lib/event-links";
 import { BackLink } from "@/components/motion/ViewTransitions";
 import EventRegister from "@/components/events/EventRegister";
 import Materi from "@/components/events/Materi";
-import { BOOTCAMP_EVENT_SLUG } from "@/lib/blog-series";
+import { BOOTCAMP_EVENT_SLUG, SANDBOX_EVENT_SLUG, SANDBOX_SERIES } from "@/lib/blog-series";
 import CampusSilhouette from "@/components/hub/CampusSilhouette";
 import { seriesOf } from "@/lib/event-links";
 import { T } from "@/lib/text";
@@ -112,6 +112,7 @@ export default async function EventPage({ params }: Props) {
           )}
 
           {e.slug === BOOTCAMP_EVENT_SLUG && <Materi />}
+          {e.slug === SANDBOX_EVENT_SLUG && <Materi series={SANDBOX_SERIES} title={T.sandboxReading.title} intro={T.sandboxReading.intro} />}
 
           {(e.hasPreTest || e.hasPostTest) && (
             <section aria-labelledby="tes">
