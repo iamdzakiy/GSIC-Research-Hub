@@ -2,7 +2,7 @@
 
 import { Check, Copy, ExternalLink, FileText } from "lucide-react";
 import { useState } from "react";
-import { PREFERRED_ROLES, labelOf } from "@/lib/profile-options";
+import { rolesLabel } from "@/lib/profile-options";
 import { apiFetch } from "@/lib/apiFetch";
 
 export interface Person {
@@ -10,7 +10,7 @@ export interface Person {
   preferredRole: string | null; hasCv: boolean; cvUrl: string | null; whatsapp: string | null; lineId?: string | null;
 }
 
-export const roleLabel = (id?: string | null) => labelOf(PREFERRED_ROLES, id);
+export const roleLabel = (value?: string | null) => rolesLabel(value);
 export const fmtDate = (d: string | Date) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 export const inputCls = (err?: string) =>

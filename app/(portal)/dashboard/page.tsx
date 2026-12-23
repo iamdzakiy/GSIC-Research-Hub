@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, FlaskConical, GraduationCap, Settings, Target } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
-import { INTERESTS, PREFERRED_ROLES, labelOf } from "@/lib/profile-options";
+import { INTERESTS, PREFERRED_ROLES, labelOf, roleIds } from "@/lib/profile-options";
 import dynamic from "next/dynamic";
 import DraftsBlock from "@/components/portal/dashboard/DraftsBlock";
 import { NimBanner } from "@/components/portal/NimGate";
@@ -26,6 +26,7 @@ import { useSaved } from "@/lib/useSaved";
 import { detailHref, forYou, nextStep } from "@/lib/dashboard";
 import { profileProgress } from "@/lib/journey";
 import { STAGES } from "@/lib/tracker";
+import PageGuide from "@/components/hub/PageGuide";
 
 const RaporView = dynamic(() => import("@/components/portal/rapor/RaporView"), { ssr: false, loading: () => <div className="h-40 animate-pulse rounded-xl bg-white" /> });
 
@@ -109,7 +110,7 @@ export default function DashboardPage() {
             <h1 className="truncate font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Hello, {name}</h1>
             <p className="truncate text-sm text-slate-300">{[userProfile?.major, userProfile?.faculty].filter(Boolean).join(" · ") || "Complete your profile to get better matches"}</p>
             <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Profile tags">
-              {userProfile?.preferredRole && <li className="rounded-full bg-mint px-2.5 py-0.5 text-xs font-semibold text-navy">{labelOf(PREFERRED_ROLES, userProfile.preferredRole)}</li>}
+              {roleIds(userProfile?.preferredRole).map((r) => <li key={r} className="rounded-full bg-mint px-2.5 py-0.5 text-xs font-semibold text-navy">{labelOf(PREFERRED_ROLES, r)}</li>)}
               {(userProfile?.interests ?? []).slice(0, 4).map((id) => <li key={id} className="rounded-full border border-white/20 px-2.5 py-0.5 text-xs text-slate-200">{INTERESTS.find((i) => i.id === id)?.label ?? id}</li>)}
             </ul>
           </div>
@@ -118,6 +119,7 @@ export default function DashboardPage() {
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
+        <PageGuide id="dashboard" quiet />
         {loadErr && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">Some data could not be loaded. Reload the page if this keeps happening.</p>}
 
         {!checked ? <div className="h-[8.5rem] animate-pulse rounded-2xl bg-brand-50 sm:h-28" aria-busy="true" /> : (

@@ -16,13 +16,14 @@ import { focusField } from "@/lib/focus-field";
 import { useAutosave } from "@/lib/hooks/useAutosave";
 import { isItb, parseNim } from "@/lib/nim";
 import { FACULTY_MAJOR_MAP, FACULTY_NAMES, type UserProfile } from "@/lib/types";
-import { FIELDS, HARD_SKILLS, INTERESTS, PKM_ROLES, PREFERRED_ROLES, SOFT_SKILLS, YEARS, labelOf } from "@/lib/profile-options";
+import { FIELDS, HARD_SKILLS, INTERESTS, PKM_ROLES, SOFT_SKILLS, YEARS, rolesLabel } from "@/lib/profile-options";
 import { profileUpdateSchema } from "@/lib/validation/profile";
 import { deleteAccount, removeCv, updateUserProfile, uploadAvatar, uploadCv } from "@/services/userService";
 import { COMPETITION_CATEGORIES } from "@/lib/competitions";
 import { NOTIFY_KINDS } from "@/lib/notify-kinds";
 import { supabase } from "@/lib/supabaseClient";
 import { cn } from "@/lib/cn";
+import RolePicker from "@/components/profile/RolePicker";
 
 type Ach = { title: string; year?: number; result?: string };
 type Values = {
@@ -154,7 +155,7 @@ export default function SettingsClient() {
   const itb = isItb(v.institution);
   const setNim = (nim: string) => { const n = itb ? parseNim(nim) : null; set({ nim, ...(n?.valid && n.faculty && n.major ? { faculty: n.faculty, major: n.major } : {}), ...(n?.valid && n.intakeYear ? { year: n.intakeYear } : {}) }); };
   const setAch = (achievements: Ach[]) => set({ achievements });
-  const pickOne = (k: "preferredRole" | "pkmRole", opts: readonly { id: string; label: string }[]) => <div className="mt-2 flex flex-wrap gap-2">{opts.map((r) => <button key={r.id} type="button" aria-pressed={v[k] === r.id} onClick={() => set({ [k]: v[k] === r.id ? "" : r.id } as Partial<Values>)} className={cn(chip(v[k] === r.id), "min-h-10")}>{r.label}</button>)}</div>;
+  const pickOne = (k: "pkmRole", opts: readonly { id: string; label: string }[]) => <div className="mt-2 flex flex-wrap gap-2">{opts.map((r) => <button key={r.id} type="button" aria-pressed={v[k] === r.id} onClick={() => set({ [k]: v[k] === r.id ? "" : r.id } as Partial<Values>)} className={cn(chip(v[k] === r.id), "min-h-10")}>{r.label}</button>)}</div>;
   const toFix = Object.keys(errs).filter((k) => AT[k]);
 
   return (
@@ -229,8 +230,8 @@ export default function SettingsClient() {
         </div>
       </Fold>
 
-      <Fold {...fold("skills", "Skills and interests", [labelOf(PREFERRED_ROLES, v.preferredRole), v.skills.length + v.softSkills.length > 0 && `${v.skills.length + v.softSkills.length} skills`, v.interests.length > 0 && `${v.interests.length} interests`].filter(Boolean).join(", "))}>
-        <div role="group" aria-label="Preferred team role"><p className="text-sm font-medium text-ink">Role you take in a team</p>{pickOne("preferredRole", PREFERRED_ROLES)}{v.preferredRole && <p className="mt-2 text-sm text-ink-3">{PREFERRED_ROLES.find((r) => r.id === v.preferredRole)?.hint}</p>}</div>
+      <Fold {...fold("skills", "Skills and interests", [rolesLabel(v.preferredRole), v.skills.length + v.softSkills.length > 0 && `${v.skills.length + v.softSkills.length} skills`, v.interests.length > 0 && `${v.interests.length} interests`].filter(Boolean).join(", "))}>
+        <RolePicker value={v.preferredRole} onChange={(preferredRole) => set({ preferredRole })} />
         <div role="group" aria-label="Role in PKM"><p className="text-sm font-medium text-ink">Role in PKM</p>{pickOne("pkmRole", PKM_ROLES)}</div>
         <SkillPicker title="Hard skills" items={items(HARD_SKILLS)} selected={v.skills} max={12} onChange={(skills) => set({ skills })} />
         <SkillPicker title="Soft skills" items={items(SOFT_SKILLS)} selected={v.softSkills} max={8} onChange={(softSkills) => set({ softSkills })} />

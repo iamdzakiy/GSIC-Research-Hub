@@ -5,9 +5,10 @@ import Link from "next/link";
 import { Check, X } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
 import { updateUserProfile } from "@/services/userService";
-import { INTERESTS, PREFERRED_ROLES } from "@/lib/profile-options";
+import { INTERESTS } from "@/lib/profile-options";
 import { confetti } from "@/lib/confetti";
 import { cn } from "@/lib/cn";
+import RolePicker from "@/components/profile/RolePicker";
 
 const SEEN = "gsic_onboarding_seen";
 /** Where each interest leads on the opportunities page. */
@@ -78,9 +79,9 @@ export default function OnboardingWizard({ welcome }: { welcome: boolean }) {
         {step === 2 && (
           <>
             <p className="text-sm font-medium text-brand-700">2 of 2</p>
-            <h2 className="mt-1 pr-10 font-display text-xl font-semibold text-slate-900">Which role do you usually take in a team?</h2>
-            <p className="mt-1 text-sm text-slate-600">Optional. It helps teams find you.</p>
-            <div className="mt-4 flex flex-wrap gap-2">{PREFERRED_ROLES.map((r) => <button key={r.id} type="button" aria-pressed={role === r.id} onClick={() => setRole(role === r.id ? "" : r.id)} className={chip(role === r.id)}>{r.label}</button>)}</div>
+            <h2 className="mt-1 pr-10 font-display text-xl font-semibold text-slate-900">What do you do in a team?</h2>
+            <p className="mt-1 text-sm text-slate-600">Two separate questions, one answer each. You can change or skip both.</p>
+            <div className="mt-4"><RolePicker value={role} onChange={setRole} /></div>
             {error && <p className="mt-3 text-sm text-rose-600" role="alert">{error}</p>}
             <div className="mt-5 flex items-center gap-4">
               <button type="button" disabled={busy} onClick={save} className="press h-11 rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50">{busy ? "Saving" : "Save"}</button>
