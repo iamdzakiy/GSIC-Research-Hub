@@ -10,6 +10,8 @@ import Prose from "@/components/portal/Prose";
 import SectionNav from "@/components/portal/detail/SectionNav";
 import ShareActions from "@/components/portal/detail/ShareActions";
 import SaveButton from "@/components/portal/detail/SaveButton";
+import OppPanel from "@/components/discovery/OppPanel";
+import TrackedLink from "@/components/discovery/TrackedLink";
 import { CriteriaList, DeadlineMeter, DocChecklist, FaqList, QuickOverview, Section, Steps, Timeline } from "@/components/portal/detail/Blocks";
 import { getOpportunityByKey, getRelatedOpportunities } from "@/lib/opportunities";
 import { SCOPE_LABEL, daysLeft, getDisplayStatus } from "@/lib/opportunity-status";
@@ -27,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const o = await getOpportunityByKey(decodeURIComponent(params.slug)).catch(() => null);
   if (!o) return { title: "Opportunity not found · GSIC Hub" };
   const desc = (o.summary || stripToText(o.description)).slice(0, 160);
-  return { title: `${o.title} · ${typeLabel(o.type)} · GSIC Hub`, description: desc, openGraph: { title: o.title, description: desc, images: o.posterUrl ? [o.posterUrl] : undefined } };
+  return { title: `${o.title} · ${typeLabel(o.type)} · GSIC Hub`, description: desc, openGraph: { title: o.title, description: desc } };
 }
 
 export default async function OpportunityDetailPage({ params }: Props) {
@@ -77,9 +79,9 @@ export default async function OpportunityDetailPage({ params }: Props) {
   const ctaLabel = closed ? "Applications closed" : status === "upcoming" ? "Opens soon" : cfg.applyCta;
   const Cta = ({ className = "" }: { className?: string }) =>
     o.link && !closed && status !== "upcoming" ? (
-      <a href={o.link} target="_blank" rel="noopener noreferrer" className={`inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 text-sm font-medium text-white hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ${className}`}>
+      <TrackedLink slug={o.slug} href={o.link} target="_blank" rel="noopener noreferrer" className={`inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 text-sm font-medium text-white hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ${className}`}>
         {ctaLabel} <ExternalLink className="h-4 w-4" aria-hidden="true" />
-      </a>
+      </TrackedLink>
     ) : (
       <span className={`inline-flex h-11 items-center justify-center rounded-lg bg-slate-100 px-5 text-sm font-medium text-slate-500 ${className}`}>{o.link ? ctaLabel : "Link not available yet"}</span>
     );
@@ -242,6 +244,8 @@ export default async function OpportunityDetailPage({ params }: Props) {
               <ShareActions title={o.title} icsHref={`/api/opportunities/${o.slug}/ics`} />
             </div>
           </div>
+          <OppPanel id={o.id} slug={o.slug} listing={{ levels: o.levels, fieldsOfStudy: o.fieldsOfStudy, minGpa: o.minGpa, nationality: o.nationality }}
+            requiredDocuments={o.requiredDocuments} verifiedAt={o.verifiedAt?.toISOString() ?? null} sourceUrl={o.sourceUrl} />
           <p className="px-1 text-xs leading-5 text-slate-500">GSIC compiles this information from official sources. It may change. Check the organizer's website for the latest details before you apply.</p>
         </aside>
       </div>

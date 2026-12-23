@@ -54,6 +54,12 @@ export interface CreateBlogInput {
   status?: "draft" | "published";
   tags?: string[];
   publishedAt?: string;
+  series?: string | null;
+  seriesOrder?: number | null;
+  lang?: "id" | "en";
+  byline?: string | null;
+  reviewer?: string | null;
+  checkedAt?: string | null;
 }
 
 export async function createBlogPost(data: CreateBlogInput): Promise<BlogPost> {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, Home, Trophy, User, Users } from "lucide-react";
+import { CalendarDays, Compass, Home, User, Users } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/components/AuthContext";
 import { profileProgress } from "@/lib/journey";
@@ -21,12 +21,14 @@ export default function BottomTabBar() {
   const nudge = !!user && !!userProfile && profileProgress(userProfile).pct < 100;
   const tabs = [
     { href: "/", label: "Home", Icon: Home },
-    { href: "/competitions", label: "Competitions", Icon: Trophy },
-    { href: "/partners", label: "Partners", Icon: Users },
+    { href: "/explore", label: "Explore", Icon: Compass },
+    { href: "/partners", label: "Teams", Icon: Users },
     { href: "/events", label: "Events", Icon: CalendarDays },
-    { href: user ? "/dashboard" : "/auth?mode=signin", label: "Profile", Icon: User, badge: unread, nudge },
+    { href: user ? "/dashboard" : "/auth?mode=signin", label: "Me", Icon: User, badge: unread, nudge },
   ];
-  const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href.split("?")[0]!));
+  const active = (href: string) => href === "/" ? pathname === "/"
+    : href === "/explore" ? ["/explore", "/opportunities", "/competitions", "/research"].some((p) => pathname.startsWith(p))
+    : pathname.startsWith(href.split("?")[0]!);
 
   return (
     <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">

@@ -9,7 +9,8 @@ import Pagination from "@/components/portal/Pagination";
 import EmptyState from "@/components/portal/EmptyState";
 import SeriesBand from "@/components/blog/SeriesBand";
 import { getTagCounts, listPosts, tagKey } from "@/lib/blog";
-import { BOOTCAMP_SERIES, getSeriesParts } from "@/lib/blog-series";
+import { getSeriesParts } from "@/lib/blog-series";
+import { BLOG_SERIES } from "@/lib/validation/blog";
 
 export const metadata: Metadata = {
   title: "Blog: Scholarship, Research and Competition Guides · GSIC Hub",
@@ -29,7 +30,10 @@ export default async function BlogIndexPage({ searchParams }: { searchParams: SP
   const activeKey = tagParam ? tagKey(tagParam) : "";
   const { posts, total, page: cur, pageCount } = await listPosts({ q, tag: tagParam, page, variants }).catch(() => ({ posts: [], total: 0, page: 1, pageCount: 1 }));
 
-  const featured = !q && !tagParam && cur === 1 ? await getSeriesParts(BOOTCAMP_SERIES).catch(() => []) : [];
+  // The front page: the newest story large, then one rail per section that has something in it.
+  const front = !q && !tagParam && cur === 1;
+  const story = front ? posts[0] : undefined;
+  const rails = front ? (await Promise.all(BLOG_SERIES.map(async (name) => ({ name, parts: await getSeriesParts(name).catch(() => []) })))).filter((r) => r.parts.length) : [];
   const qs = new URLSearchParams();
   if (q) qs.set("q", q);
   if (tagParam) qs.set("tag", tagParam);
@@ -39,7 +43,20 @@ export default async function BlogIndexPage({ searchParams }: { searchParams: SP
       <PageHero compact kicker="Blog" title={<>Notes from the <span className="outline-cream">community</span></>}>Research tips, scholarship guides and competition preparation from the GSIC community.</PageHero>
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
 
-      {featured.length > 0 && <div className="mb-10"><SeriesBand series={BOOTCAMP_SERIES} parts={featured} /></div>}
+      {story && (
+        <article className="mb-10 grid overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-[1.4fr_1fr]">
+          {story.coverImage && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={story.coverImage} alt="" width={1600} height={900} className="h-full w-full object-cover" />
+          )}
+          <div className="flex flex-col justify-center p-6 sm:p-8">
+            <p className="label-mono text-brand-700">{story.series ?? "Latest"}</p>
+            <h2 lang={story.lang} className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl"><Link href={`/blog/${story.slug}`} className="hover:text-brand-700">{story.title}</Link></h2>
+            {story.excerpt && <p lang={story.lang} className="mt-3 text-sm leading-6 text-ink-2">{story.excerpt}</p>}
+          </div>
+        </article>
+      )}
+      {rails.map((r) => <div key={r.name} className="mb-8"><SeriesBand series={r.name} parts={r.parts} heading={r.name} /></div>)}
 
       <Suspense>
         <SearchBox label="Search articles" placeholder="Search articles or topics…" value={q} />

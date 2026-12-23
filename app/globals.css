@@ -84,7 +84,8 @@
 .silhouette-draw path { stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: draw-line 2.4s cubic-bezier(.65,0,.35,1) var(--draw-delay, .2s) forwards; }
 .silhouette-still path { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
 
-.lift { transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base) ease; }
+.lift { transition: transform var(--dur-base) var(--ease-spring), box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base) ease; }
+.lift:active { transform: scale(0.98); }
 .lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 
 @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
@@ -121,7 +122,7 @@
     scroll-behavior: auto !important;
   }
   .silhouette-draw path { animation: none; stroke-dashoffset: 0; }
-  .lift:hover, .press:active:not(:disabled) { transform: none; }
+  .lift:hover, .lift:active, .press:active:not(:disabled) { transform: none; }
   .rise, .step-in, .pop, .sheet-in { animation: fade 150ms ease-out both !important; animation-duration: 150ms !important; }
   .skeleton::after, .marquee { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
@@ -199,3 +200,22 @@
 @keyframes orb-drift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(40px, -28px, 0) scale(1.12); } }
 .orb-a { animation: orb-drift 14s ease-in-out infinite; }
 .orb-b { animation: orb-drift 18s ease-in-out -6s infinite reverse; }
+
+/* v4: snap rails and card lift. Transform and opacity only. */
+@layer components {
+  .rail { scroll-padding-left: 1rem; scrollbar-width: thin; }
+}
+/* v4: the GSIC path, a logo-gradient line that draws as you scroll (where supported). */
+.path-line { position: absolute; top: 0; bottom: 0; width: 3px; border-radius: 3px; background: linear-gradient(180deg, rgb(var(--logo-indigo)), rgb(var(--logo-periwinkle)), rgb(var(--logo-teal)), rgb(var(--logo-emerald))); transform-origin: top; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .path-line { animation: path-draw linear both; animation-timeline: view(); animation-range: entry 10% cover 65%; }
+  }
+}
+@keyframes path-draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+/* v4: a saved bookmark settles into place once. */
+@keyframes settle { 0% { transform: translateY(-5px) scale(1.2); } 100% { transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .settle { animation: settle var(--dur-slow) var(--ease-spring); } }
+/* v4: footnote pop-up in articles. */
+.footnote-ref { color: rgb(var(--brand-700)); font-weight: 600; font-size: 0.8em; vertical-align: super; padding: 0 0.15em; }
+.footnote-pop { display: block; margin: 0.5rem 0; padding: 0.75rem 1rem; border: 1px solid rgb(var(--brand-200)); border-radius: var(--radius-lg); background: rgb(var(--brand-50)); font-size: 0.85rem; line-height: 1.5; overflow-wrap: anywhere; }

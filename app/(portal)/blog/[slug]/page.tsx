@@ -45,7 +45,8 @@ export default async function BlogPostPage({ params }: Props) {
   const quiz = episode ? await getEpisodeQuiz(episode).catch(() => null) : null;
   const { html, toc } = renderArticle(post.content, { lang: post.lang });
   const when = post.publishedAt ?? post.createdAt;
-  const author = post.author?.name || "GSIC Team";
+  const author = post.byline || post.author?.name || "GSIC Team";
+  const opinion = post.series === "Kolom Opini" || post.tags.some((t) => t.toLowerCase() === "opini");
   const tagHref = (t: string) => `/blog?tag=${encodeURIComponent(t.replace(/^#+/, ""))}`;
   const partIdx = parts.findIndex((p) => p.slug === post.slug);
   const seriesLabel = post.series && partIdx >= 0 ? `${post.series} · Part ${partIdx + 1} of ${parts.length}` : post.series;
@@ -69,7 +70,8 @@ export default async function BlogPostPage({ params }: Props) {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All articles
         </Link>
 
-        <header className="mt-6 max-w-3xl">
+        <header className={`mt-6 max-w-3xl ${opinion ? "border-l-4 border-warning pl-5" : ""}`}>
+          {opinion && <p lang="id" className="label-mono mb-3 inline-block rounded bg-warning-50 px-2 py-1 text-warning-800">Opini · pandangan penulis</p>}
           {seriesLabel && <p className="label-mono mb-3 text-brand-700">{seriesLabel}</p>}
           {post.tags.length > 0 && (
             <div className="print:hidden mb-4 flex flex-wrap gap-1.5">
@@ -84,6 +86,13 @@ export default async function BlogPostPage({ params }: Props) {
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" aria-hidden="true" />{readingTimeMinutes(post.content)} min read</span>
           </div>
+          {(post.checkedAt || post.reviewer) && (
+            <p lang="id" className="mt-2 text-sm text-slate-500">
+              {post.checkedAt && <>Terakhir diperiksa {post.checkedAt.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" })}</>}
+              {post.checkedAt && post.reviewer && " · "}
+              {post.reviewer && <>Ditinjau {post.reviewer}</>}
+            </p>
+          )}
           <div className="mt-5"><ShareBar title={post.title} /></div>
         </header>
 

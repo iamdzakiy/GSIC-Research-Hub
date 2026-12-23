@@ -3,6 +3,8 @@ import { CalendarDays, GraduationCap, MapPin, Users, Wallet } from "lucide-react
 import { cn } from "@/lib/cn";
 import StatusBadge from "@/components/portal/StatusBadge";
 import BenefitPill from "@/components/portal/BenefitPill";
+import SaveButton from "@/components/portal/detail/SaveButton";
+import EligibilityChip from "@/components/discovery/EligibilityChip";
 import { SCOPE_LABEL, daysLeft, formatPeriod } from "@/lib/opportunity-status";
 import { FUNDING_SHORT, MODE_SHORT, formatPlace, typeLabel } from "@/lib/opportunity-config";
 import type { ListingItem } from "@/lib/opportunity-sort";
@@ -31,14 +33,15 @@ export default function ListingCard({ item, compact = false }: { item: ListingIt
     <article
       className={cn(
         "grid gap-5 rounded-xl border border-slate-200 bg-white p-5 sm:p-6 md:grid-cols-[1fr_15rem]",
-        "transition-colors hover:border-slate-300",
-        closed && "bg-slate-50/70 opacity-75 grayscale-[40%]"
+        "lift hover:border-slate-300",
+        closed && "bg-slate-50/70 grayscale-[40%]"
       )}
     >
       <div className="min-w-0">
         <div className="mb-2 flex flex-wrap items-center gap-1.5 text-xs font-medium">
           <span className="rounded-md bg-brand-50 px-2 py-1 text-brand-700">{typeLabel(item.type)}</span>
           <span className="rounded-md bg-slate-100 px-2 py-1 text-slate-600">{SCOPE_LABEL[item.scope] ?? item.scope}</span>
+          <EligibilityChip listing={{ levels: item.levels, fieldsOfStudy: item.fieldsOfStudy ?? [], minGpa: item.minGpa }} />
           <StatusBadge status={item.status} className="ml-auto md:hidden" />
         </div>
         <h2 className="text-lg font-semibold leading-snug tracking-tight text-slate-900 font-heading">
@@ -73,7 +76,7 @@ export default function ListingCard({ item, compact = false }: { item: ListingIt
           <div className="mt-1 text-sm font-semibold text-slate-900">{formatPeriod(item.openDate, item.deadline)}</div>
           {!closed && item.status !== "upcoming" && (
             <div className={cn("mt-0.5 text-xs", item.status === "closing" ? "font-medium text-rose-600" : "text-slate-500")}>
-              {remaining <= 0 ? "Ends today" : `${remaining} ${remaining === 1 ? "day" : "days"} left`}
+              {remaining <= 0 ? "Closes today" : `Closes in ${remaining} ${remaining === 1 ? "day" : "days"}`}
             </div>
           )}
         </div>
@@ -83,16 +86,19 @@ export default function ListingCard({ item, compact = false }: { item: ListingIt
             <div className="mt-1 text-sm font-semibold text-slate-900">{item.quota.toLocaleString("en-GB")}</div>
           </div>
         )}
+        <div className="mt-auto flex items-center justify-end gap-2">
+        <SaveButton opportunityId={item.id} next={href} compact />
         <Link
           href={href}
           className={cn(
-            "mt-auto inline-flex h-10 items-center justify-center self-end rounded-lg px-5 text-sm font-medium w-full md:w-auto",
+            "inline-flex h-10 flex-1 items-center justify-center rounded-lg px-5 text-sm font-medium md:flex-none",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2",
             closed ? "border border-slate-300 bg-white text-slate-600 hover:bg-slate-100" : "bg-brand-600 text-white hover:bg-brand-700"
           )}
         >
           View details
         </Link>
+        </div>
       </div>
     </article>
   );

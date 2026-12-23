@@ -418,6 +418,12 @@ export interface BlogPost {
   };
   status: PostStatus;
   tags: string[];
+  series?: string | null;
+  seriesOrder?: number | null;
+  lang?: string;
+  byline?: string | null;
+  reviewer?: string | null;
+  checkedAt?: string | null;
   publishedAt?: string;
   createdAt: string;
   updatedAt: string;

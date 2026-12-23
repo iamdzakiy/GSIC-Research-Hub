@@ -162,7 +162,7 @@ Perintah lain:
 | `npm run doctor` | Diagnosis untuk error 500: env, DB, drift schema, Supabase, SMTP |
 | `npm run db:seed:portal` | Isi awal tautan dan artikel (butuh satu akun admin) |
 | `npx tsx scripts/seed-assessments.ts` | Isi bank soal tes dari `docs/hub-v3/assessments.json` |
-| `npx tsx scripts/seed-blog-bootcamp.ts` | Isi artikel seri bootcamp |
+| `npx tsx scripts/seed-blog-bootcamp.ts` | Isi artikel blog (docs/hub-v3/blog dan docs/v4/blog), aman diulang |
 
 ### Variabel lingkungan
 

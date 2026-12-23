@@ -11,16 +11,14 @@ import CampusSilhouette from "@/components/hub/CampusSilhouette";
 import EventCountdown from "@/components/hub/EventCountdown";
 import ForYouCard from "@/components/hub/ForYouCard";
 import { HeroMark, HeroWords } from "@/components/hub/HeroIntro";
-import VideoPopup from "@/components/hub/VideoPopup";
+import VideoInline from "@/components/hub/VideoInline";
+import OppRail from "@/components/discovery/OppRail";
+import { getClosingSoonByType } from "@/lib/rails";
 import CampusLinks from "@/components/hub/CampusLinks";
-import DeadlineTicker from "@/components/hub/DeadlineTicker";
-import DayPlate from "@/components/hub/DayPlate";
-import { categoryLabel } from "@/lib/competitions";
 import Blank from "@/components/hub/Blank";
-import CountUp from "@/components/portal/CountUp";
 import Reveal from "@/components/portal/Reveal";
-import { btnPrimary, btnSecondary } from "@/components/hub/buttons";
-import { ScrollHero, ScrollMarquee, ScrollSpine } from "@/components/motion/ScrollFx";
+import { btnSecondary } from "@/components/hub/buttons";
+import { ScrollHero, ScrollSpine } from "@/components/motion/ScrollFx";
 import { ScrollStory, StackCards } from "@/components/motion/ScrollStory";
 import SeriesBand from "@/components/blog/SeriesBand";
 import { BOOTCAMP_SERIES, bootcampRunning, getSeriesParts } from "@/lib/blog-series";
@@ -55,15 +53,13 @@ export default async function HomePage() {
     ]).catch(() => [0, 0, 0, 0]),
   ]);
   const [openScholarships, openComps, openPosts, members] = stats;
+  const rail = (t: "scholarship" | "competition" | "research" | null) => getClosingSoonByType(t, 8).catch(() => []);
+  const [soon, scholarRail, compRail, researchRail] = await Promise.all([rail(null), rail("scholarship"), rail("competition"), rail("research")]);
+  const openResearch = await prisma.opportunity.count({ where: { type: "research", isPublished: true, deadline: { gt: now } } }).catch(() => 0);
   // The Bootcamp article series is shown only while the Bootcamp is running.
   const seriesParts = (await bootcampRunning(now).catch(() => false)) ? await getSeriesParts(BOOTCAMP_SERIES).catch(() => []) : [];
 
   const daysTo = (d: Date) => Math.ceil((d.getTime() - now.getTime()) / 86_400_000);
-  // Scholarships lead the ticker, then competitions, soonest first within each.
-  const ticker = [
-    ...scholarships.map((o) => ({ slug: o.slug, href: `/opportunities/${o.slug}`, title: o.title, days: daysTo(o.deadline), cat: "Scholarship" })),
-    ...closing.map((c) => ({ slug: c.slug, href: `/competitions/${c.slug}`, title: c.title, days: daysTo(c.deadline), cat: c.category ? categoryLabel(c.category) : undefined })),
-  ];
   const forYou = [
     ...scholarships.map((o) => ({ href: `/opportunities/${o.slug}`, title: o.title, org: o.organizer, kind: "scholarship", category: null, days: daysTo(o.deadline) })),
     ...closing.map((c) => ({ href: `/competitions/${c.slug}`, title: c.title, org: c.organizer, kind: "competition", category: c.category, days: daysTo(c.deadline) })),
@@ -77,7 +73,6 @@ export default async function HomePage() {
 
   return (
     <>
-      <VideoPopup videoUrl="https://youtu.be/tMVDaB8SY6c" title="Rekaman Sandbox: Pulau Energi Terbarukan" />
       {/* HERO: navy, blueprint, one huge statement */}
       <ScrollHero className="hero relative overflow-hidden bg-navy text-white" bg={<>
         <div className="bp-grid-dark absolute inset-0" aria-hidden="true" />
@@ -88,65 +83,36 @@ export default async function HomePage() {
             <HeroMark size={64} />
             <p className="label-mono hero-late text-mint">GSIC Research Hub<br />Institut Teknologi Bandung</p>
           </div>
-          <h1 className="mt-7 max-w-5xl font-display text-[2.9rem] font-bold leading-[0.95] tracking-[-0.03em] sm:text-7xl lg:text-[5.6rem]">
-            <HeroWords text="Find the" /><HeroWords text="scholarship." startIndex={2} className="text-mint" /><br /><HeroWords text="Find the" startIndex={3} /><HeroWords text="competition." startIndex={5} className="text-mint" /><br /><HeroWords text="Find the" startIndex={6} /><HeroWords text="team." startIndex={8} className="outline-cream" />
+          <h1 className="mt-7 max-w-5xl font-display text-[2.6rem] font-bold leading-[0.98] tracking-[-0.03em] sm:text-7xl lg:text-[5.2rem]">
+            <HeroWords text="Find the opportunity" /><br /><HeroWords text="made for you." startIndex={3} className="text-mint" />
           </h1>
           <div className="logo-line hero-line mt-8 w-40" aria-hidden="true" />
-          <p className="hero-late mt-7 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">Scholarships first, then every competition, grant and PKM that ITB students can join, all sorted by the day they close. Then meet the teammate you have been missing. Hei, let's get you started.</p>
+          <p className="hero-late mt-7 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">Scholarships, competitions and student research programs for ITB students, sorted by the day they close. Then find the teammates to do it with.</p>
           <div className="hero-late mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/opportunities?type=scholarship" className="press inline-flex h-12 items-center gap-2 rounded-lg bg-mint px-6 text-sm font-semibold text-navy hover:bg-mint-300">Browse scholarships <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-            <Link href="/competitions" className="press inline-flex h-12 items-center gap-2 rounded-lg border border-white/25 px-6 text-sm font-semibold text-white hover:border-mint hover:text-mint">See competitions</Link>
-            <Link href="/partners" className="press inline-flex h-12 items-center gap-2 rounded-lg border border-white/25 px-6 text-sm font-semibold text-white hover:border-mint hover:text-mint">Find a partner</Link>
+            <Link href="/explore" className="press inline-flex h-12 items-center gap-2 rounded-lg bg-mint px-6 text-sm font-semibold text-navy hover:bg-mint-300">Find my opportunity <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+            <Link href="/research" className="press inline-flex h-12 items-center gap-2 rounded-lg border border-white/25 px-6 text-sm font-semibold text-white hover:border-mint hover:text-mint">Explore research</Link>
           </div>
+          <p className="hero-late label-mono mt-6 text-slate-300"><span className="tnum text-mint">{openScholarships}</span> scholarships · <span className="tnum text-mint">{openComps}</span> competitions · <span className="tnum text-mint">{openResearch}</span> research calls open now</p>
           {nextEvent?.startDate && <EventCountdown title={nextEvent.title} href={eventHref(nextEvent)} startIso={nextEvent.startDate.toISOString()} />}
         </div>
       </ScrollHero>
-      <DeadlineTicker items={ticker} />
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+        <OppRail kicker="Closing soon" title="Don't let these slip" href="/explore" cta="Explore all" items={soon} empty="Nothing is closing right now. New listings are added as they are checked." />
+        <OppRail kicker="Door 01" title="Scholarships" href="/opportunities?type=scholarship" cta="All scholarships" items={scholarRail} empty="No open scholarships right now. Browse the directory for the ones that return every year." />
+        <OppRail kicker="Door 02" title="Competitions" href="/competitions" cta="All competitions" items={compRail} empty="No open competitions right now. Know one that is missing? Submit it from the competitions page." />
+        <OppRail kicker="Door 03" title="Research" href="/research" cta="Start your research path" items={researchRail} empty="No research calls are open right now. The research path shows what to prepare first." />
+      </div>
       <ForYouCard items={forYou} />
 
-      {/* NUMBERS */}
-      <section className="border-b border-slate-200 bg-white">
-        <dl className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-y divide-slate-200 px-0 sm:grid-cols-4 sm:divide-y-0 sm:px-6 lg:px-8">
-          {[[openScholarships, "scholarships open"], [openComps, "competitions open"], [openPosts, "partner posts"], [members, "members"]].map(([n, l]) => (
-            <div key={l as string} className="px-4 py-5 sm:px-8 sm:py-9">
-              <dd className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl lg:text-6xl"><CountUp value={n as number} /></dd>
-              <dt className="label-mono mt-2 text-ink-3">{l}</dt>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      {/* SCHOLARSHIPS: first thing after the numbers */}
-      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
-        <Head kicker="Scholarships" title="Funding that is open right now" href="/opportunities?type=scholarship" cta="All scholarships" />
-        {scholarships.length ? (
-          <ol className="divide-y divide-slate-300 border-y border-slate-300">
-            {scholarships.map((o, i) => (
-              <li key={o.id}>
-                <Reveal index={i}><Link href={`/opportunities/${o.slug}`} className="group grid grid-cols-[2rem_1fr_auto] items-center gap-4 py-5 transition-colors hover:bg-white sm:grid-cols-[3rem_1fr_9rem_auto] sm:px-3">
-                  <span className="tnum label-mono text-ink-3">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="min-w-0">
-                    <span className="block truncate font-display text-lg font-semibold tracking-tight text-ink group-hover:text-brand-700 sm:text-xl">{o.title}</span>
-                    <span className="block truncate text-sm text-ink-3">{o.organizer}{o.country ? ` · ${o.country}` : ""}</span>
-                  </span>
-                  <span className="label-mono hidden text-ink-2 sm:block">{o.fundingType ? o.fundingType.replace(/_/g, " ") : "Scholarship"}</span>
-                  <DayPlate deadline={o.deadline} />
-                </Link></Reveal>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <Blank title="No open scholarships right now" hint="New ones land often. Peek at the full directory in the meantime."><Link href="/opportunities?type=scholarship" className={btnSecondary}>Browse the directory</Link></Blank>
-        )}
-      </section>
-
       <ScrollStory chapters={[
-        { kicker: "Fund", title: "Money should never be why you skip a good opportunity.", body: "Scholarships for tuition, living costs and study abroad, with the deadlines up front so nothing sneaks past you.", stat: { value: openScholarships, label: "scholarships open now" }, items: scholarships.slice(0, 3).map((o) => o.title), href: "/opportunities?type=scholarship", cta: "Explore scholarships" },
-        { kicker: "Compete", title: "Every competition, sorted by the day it closes.", body: "BCC, BPC, case competitions, hackathons and PKM in one list, so the deadline you almost missed is the first thing you see.", stat: { value: openComps, label: "competitions open now" }, items: closing.slice(0, 3).map((c) => c.title), href: "/competitions", cta: "Browse competitions" },
-        { kicker: "Team", title: "Your dream teammate is already on campus.", body: "Post the role you need or answer someone else's post. The analyst, designer or engineer you are looking for is probably one faculty away.", stat: { value: openPosts, label: "partner posts open" }, items: posts.slice(0, 3).map((p) => p.title), href: "/partners", cta: "Find a partner" },
-        { kicker: "Grow", title: "Learn it from people who have been there.", body: "The PKM Bootcamp takes an idea to a fundable proposal. The Sandbox puts people from different majors on one problem.", stat: { value: SERIES.length, label: "GSIC programs" }, items: [...SERIES], href: "/events", cta: "See programs" },
-        { kicker: "Belong", title: "A community that has your back.", body: "Members from every faculty share openings, wins and lessons learned. Hop into the group and you will hear it first.", stat: { value: members, label: "members on the Hub" }, items: ["Join the GSIC Hub group", "Share and save opportunities", "Track your progress in Rapor"], href: "/about", cta: "About GSIC" },
+        { kicker: "Discover", title: "Start with what closes next.", body: "Scholarships, competitions and research calls in one place, with the deadline up front so nothing sneaks past you.", stat: { value: openScholarships + openComps + openResearch, label: "open right now" }, items: soon.slice(0, 3).map((o) => o.title), href: "/explore", cta: "Discover" },
+        { kicker: "Prepare", title: "Turn a deadline into a short to-do list.", body: "Save an opportunity, tick off its documents and get a reminder 7 days and 1 day before it closes.", stat: { value: SERIES.length, label: "GSIC programs to learn with" }, items: [...SERIES, "Document checklist"], href: "/blog", cta: "Read the guides" },
+        { kicker: "Team up", title: "Your teammate is already on campus.", body: "Post the role you need or answer someone else's post. The analyst, designer or engineer you are looking for is probably one faculty away.", stat: { value: openPosts, label: "partner posts open" }, items: posts.slice(0, 3).map((p) => p.title), href: "/partners", cta: "Find a partner" },
+        { kicker: "Submit", title: "Send it before the last night.", body: "Track each application from Saved to Submitted, so you always know what is left.", stat: { value: closing.length, label: "competitions closing this week" }, items: closing.slice(0, 3).map((c) => c.title), href: "/dashboard", cta: "Open your tracker" },
+        { kicker: "Win", title: "Then help the next person.", body: "Share what you learned with the community. The Hub grows every time someone passes a tip or a listing on.", stat: { value: members, label: "members on the Hub" }, items: ["Join the GSIC Hub group", "Share and save opportunities", "Track your progress in Rapor"], href: "/about", cta: "About GSIC" },
       ]} />
+
+      <VideoInline videoId="tMVDaB8SY6c" title="Rekaman Sandbox: Pulau Energi Terbarukan" />
 
       {seriesParts.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
@@ -168,32 +134,6 @@ export default async function HomePage() {
             </li>
           ))}
         </ul>
-      </section>
-
-      {/* CLOSING: ledger rows, not cards */}
-      <section className="bg-paper">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <Head kicker="Closing soon" title="Heads up: these close soon" href="/competitions" cta="All competitions" />
-          {closing.length ? (
-            <ol className="divide-y divide-slate-300 border-y border-slate-300">
-              {closing.map((c, i) => (
-                <li key={c.id}>
-                  <Reveal index={i}><Link href={`/competitions/${c.slug}`} className="group grid grid-cols-[2rem_1fr_auto] items-center gap-4 py-5 transition-colors hover:bg-white sm:grid-cols-[3rem_1fr_9rem_auto] sm:px-3">
-                    <span className="tnum label-mono text-ink-3">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="min-w-0">
-                      <span className="block truncate font-display text-lg font-semibold tracking-tight text-ink group-hover:text-brand-700 sm:text-xl">{c.title}</span>
-                      <span className="block truncate text-sm text-ink-3">{c.organizer}{c.theme ? ` · ${c.theme}` : ""}</span>
-                    </span>
-                    <span className="label-mono hidden text-ink-2 sm:block">{c.category ? categoryLabel(c.category) : "Competition"}</span>
-                    <DayPlate deadline={c.deadline} />
-                  </Link></Reveal>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <Blank title="No open competitions right now" hint="New ones are added every week. Know one that is missing?"><Link href="/competitions/submit" className={btnSecondary}>Submit a competition</Link></Blank>
-          )}
-        </div>
       </section>
 
       {/* PARTNERS */}
@@ -220,8 +160,6 @@ export default async function HomePage() {
           ]} />
         </div>
       </section>
-
-      <div className="overflow-hidden bg-white"><ScrollMarquee words={["Find the scholarship", "Find the competition", "Find the team", "Build with ITB"]} /></div>
 
       {/* PROGRAMS: dark panels */}
       <section className="-mb-20 bg-navy pb-20 text-white">

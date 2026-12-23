@@ -2,6 +2,7 @@ import SiteHeader from "@/components/portal/SiteHeader";
 import SiteFooter from "@/components/portal/SiteFooter";
 import BottomTabBar from "@/components/portal/BottomTabBar";
 import { ToastProvider } from "@/components/ui/Toast";
+import FeatureTour from "@/components/tour/FeatureTour";
 import ScrollProgress from "@/components/portal/motion/ScrollProgress";
 
 /** Light portal shell used by every public page. */
@@ -17,6 +18,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
         <div id="main-content" className="flex-1">{children}</div>
         <SiteFooter />
         <BottomTabBar />
+        <FeatureTour />
       </div>
     </ToastProvider>
   );

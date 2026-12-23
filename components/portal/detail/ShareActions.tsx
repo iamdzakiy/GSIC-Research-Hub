@@ -19,6 +19,10 @@ export default function ShareActions({ title, icsHref }: { title: string; icsHre
     window.open(`https://wa.me/?text=${encodeURIComponent(`${title} ${url()}`)}`, "_blank", "noopener,noreferrer");
   };
 
+  const send = (to: "wa" | "line") => {
+    const text = `${title}\nCek detail dan deadline di GSIC Hub: ${url()}`;
+    window.open(to === "wa" ? `https://wa.me/?text=${encodeURIComponent(text)}` : `https://line.me/R/share?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  };
   const btn = "inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600";
   return (
     <div className="grid grid-cols-3 gap-2">
@@ -28,6 +32,8 @@ export default function ShareActions({ title, icsHref }: { title: string; icsHre
       </button>
       <button type="button" onClick={share} className={btn}><Share2 className="h-3.5 w-3.5" aria-hidden="true" />Share</button>
       <a href={icsHref} className={btn} download><CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />Calendar</a>
+      <button type="button" onClick={() => send("wa")} className={btn}>WhatsApp</button>
+      <button type="button" onClick={() => send("line")} className={btn}>LINE</button>
     </div>
   );
 }

@@ -103,7 +103,9 @@ export async function fetchPageText(raw: string): Promise<string> {
 
 export class ImportError extends Error {}
 
-export async function extractOpportunity(input: { text?: string; url?: string }, today = new Date()): Promise<OpportunityDraft> {
+export interface PosterImage { data: string; mediaType: "image/png" | "image/jpeg" | "image/webp" }
+
+export async function extractOpportunity(input: { text?: string; url?: string; image?: PosterImage }, today = new Date()): Promise<OpportunityDraft> {
   if (!process.env.ANTHROPIC_API_KEY) throw new ImportError("ANTHROPIC_API_KEY is not set on the server.");
   const parts: string[] = [];
   if (input.url) {
@@ -113,6 +115,7 @@ export async function extractOpportunity(input: { text?: string; url?: string },
   }
   if (input.text) parts.push(`Pasted text:\n${input.text.slice(0, MAX_SOURCE_CHARS)}`);
 
+  const prompt = `Today is ${today.toISOString().slice(0, 10)} (Asia/Jakarta).\n\n${parts.join("\n\n") || "The announcement is the attached poster."}`;
   const client = new Anthropic();
   const response = await client.beta.messages.create({
     model: process.env.ANTHROPIC_MODEL || "claude-opus-5-5",
@@ -121,7 +124,9 @@ export async function extractOpportunity(input: { text?: string; url?: string },
     fallbacks: "default",
     output_config: { effort: "medium", format: zodOutputFormat(Draft) },
     system: SYSTEM,
-    messages: [{ role: "user", content: `Today is ${today.toISOString().slice(0, 10)} (Asia/Jakarta).\n\n${parts.join("\n\n")}` }],
+    messages: [{ role: "user", content: input.image
+      ? [{ type: "image", source: { type: "base64", media_type: input.image.mediaType, data: input.image.data } }, { type: "text", text: prompt }]
+      : prompt }],
   });
   if (response.stop_reason === "refusal") throw new ImportError("The AI declined this text. Fill the form by hand.");
   if (response.stop_reason === "max_tokens") throw new ImportError("The source is too long. Paste only the announcement text.");

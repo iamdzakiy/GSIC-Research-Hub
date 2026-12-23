@@ -8,6 +8,7 @@ import { useAuth } from "@/components/AuthContext";
 import { updateUserProfile } from "@/services/userService";
 import { INTERESTS, PREFERRED_ROLES } from "@/lib/profile-options";
 import { confetti } from "@/lib/confetti";
+import { tourDue, TOUR_DONE_EVENT } from "@/lib/tour-client";
 import { cn } from "@/lib/cn";
 
 const SEEN = "gsic_onboarding_seen";
@@ -39,7 +40,12 @@ export default function OnboardingWizard({ welcome }: { welcome: boolean }) {
     try { seen = localStorage.getItem(SEEN) === "1"; } catch { /* ignore */ }
     if (seen) return;
     // New accounts (?welcome=1) always; older ones only while they have no interests yet.
-    if (welcome || (userProfile.interests?.length ?? 0) === 0) { setPicked(userProfile.interests ?? []); setRole(userProfile.preferredRole ?? ""); setOpen(true); }
+    if (!welcome && (userProfile.interests?.length ?? 0) > 0) return;
+    const show = () => { setPicked(userProfile.interests ?? []); setRole(userProfile.preferredRole ?? ""); setOpen(true); };
+    // One overlay at a time: the feature tour goes first.
+    if (!tourDue(window.location.pathname)) { show(); return; }
+    window.addEventListener(TOUR_DONE_EVENT, show, { once: true });
+    return () => window.removeEventListener(TOUR_DONE_EVENT, show);
   }, [user, userProfile, welcome]);
 
   const close = () => { try { localStorage.setItem(SEEN, "1"); } catch { /* ignore */ } setOpen(false); };

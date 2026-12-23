@@ -4,32 +4,37 @@ import { prisma } from "@/lib/prisma";
 import { notify, escHtml as esc } from "@/lib/notify";
 import { closesLabel, categoryShort } from "@/lib/competitions";
 import { closeExpired } from "@/lib/team-calls";
+import { queryOpportunities } from "@/lib/opportunities";
+import { parseFilters } from "@/lib/opportunity-query";
+import { uncheckedCount } from "@/lib/tracker";
 
 const DAY = 86_400_000;
 const isoDay = (d: Date) => new Date(d.getTime() + 7 * 3600_000).toISOString().slice(0, 10); // WIB date
 
-/** Saved competitions closing in 7 days and in 1 day. */
+/** Saved opportunities closing in 7 days and in 1 day. Says what is still left to do, and skips what was already submitted. */
 export async function deadlineReminders(now = new Date()) {
   let n = 0;
   for (const [days, from, to] of [[7, 6 * DAY, 7 * DAY], [1, 0, DAY]] as const) {
     const saved = await prisma.savedOpportunity.findMany({
-      where: { opportunity: { isPublished: true, status: { notIn: ["archived", "completed"] }, deadline: { gt: new Date(now.getTime() + from), lte: new Date(now.getTime() + to) } }, user: { deletedAt: null } },
-      include: { opportunity: { select: { id: true, slug: true, title: true, deadline: true, type: true } } },
+      where: { stage: { notIn: ["submitted", "result"] }, opportunity: { isPublished: true, status: { notIn: ["archived", "completed"] }, deadline: { gt: new Date(now.getTime() + from), lte: new Date(now.getTime() + to) } }, user: { deletedAt: null } },
+      include: { opportunity: { select: { id: true, slug: true, title: true, deadline: true, type: true, requiredDocuments: true } } },
     });
     for (const s of saved) {
       const o = s.opportunity;
+      const left = uncheckedCount(o.requiredDocuments, s.checkedDocs);
+      const todo = left ? ` ${left} document${left === 1 ? "" : "s"} still unchecked.` : "";
       const when = closesLabel(o.deadline, now).text;
       await notify(s.userId, {
         kind: "deadline",
         title: `${o.title} closes ${days === 1 ? "tomorrow" : "in 7 days"}`,
-        body: when,
+        body: `${when}.${todo}`,
         path: o.type === "competition" ? `/competitions/${o.slug}` : `/opportunities/${o.slug}`,
         dedupeKey: `deadline${days}:${s.userId}:${o.id}`,
         email: {
           subject: `${days === 1 ? "Tomorrow" : "7 days left"}: ${o.title}`,
           preheader: when,
           title: days === 1 ? "Registration closes tomorrow" : "One week until registration closes",
-          body: `You saved <strong>${esc(o.title)}</strong>. ${esc(when)}.`,
+          body: `You saved <strong>${esc(o.title)}</strong>. ${esc(when)}.${todo}`,
           cta: "Open the details",
         },
       });
@@ -37,6 +42,37 @@ export async function deadlineReminders(now = new Date()) {
     }
   }
   return n;
+}
+
+/** New listings matching each saved search since it last reported. */
+export async function savedSearchAlerts(now = new Date()) {
+  const searches = await prisma.savedSearch.findMany({ where: { user: { deletedAt: null } }, take: 500 });
+  let sent = 0;
+  for (const s of searches) {
+    const raw: Record<string, string[]> = {};
+    new URLSearchParams(s.query).forEach((v, k) => { (raw[k] ??= []).push(v); });
+    const { items } = await queryOpportunities(parseFilters({ ...raw, sort: "newest" }), now);
+    const fresh = items.filter((i) => i.status !== "closed" && new Date(i.createdAt) > s.lastNotifiedAt);
+    if (!fresh.length) continue;
+    await notify(s.userId, {
+      kind: "saved_search",
+      title: `${fresh.length} new for "${s.label}"`,
+      body: fresh.slice(0, 5).map((f) => f.title).join("\n"),
+      path: `/opportunities?${s.query}`,
+      dedupeKey: `search:${s.id}:${isoDay(now)}`,
+      email: {
+        subject: `New on GSIC Hub: ${s.label}`,
+        preheader: fresh[0]!.title,
+        title: "New listings match your saved search",
+        body: `Saved search: <strong>${esc(s.label)}</strong>.`,
+        steps: fresh.slice(0, 5).map((f) => `${f.title}: ${closesLabel(new Date(f.deadline), now).text}`),
+        cta: "See the matches",
+      },
+    });
+    await prisma.savedSearch.update({ where: { id: s.id }, data: { lastNotifiedAt: now } });
+    sent++;
+  }
+  return sent;
 }
 
 /** Owners of open posts that close within 48 h and still have free slots. */
@@ -132,5 +168,6 @@ export async function runDaily(now = new Date()) {
   const reminders = await deadlineReminders(now);
   const expiring = await expiringPosts(now);
   const digest = await weeklyDigest(now);
-  return { reminders, expiring, digest };
+  const searches = await savedSearchAlerts(now);
+  return { reminders, expiring, digest, searches };
 }

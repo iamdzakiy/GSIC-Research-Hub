@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-helper";
 import { withErrorHandler, parsePagination } from "@/lib/api-utils";
 import { slugify, uniqueSlug } from "@/lib/slugify";
+import { editorialInput } from "@/lib/validation/blog";
 
 const AUTH_SELECT = {
   id: true,
@@ -61,6 +62,9 @@ export const POST = withErrorHandler(async (request: Request) => {
     return NextResponse.json({ error: "Title and content are required" }, { status: 400 });
   }
 
+  const editorial = editorialInput.safeParse(body);
+  if (!editorial.success) return NextResponse.json({ error: editorial.error.issues[0]?.message ?? "Invalid data" }, { status: 400 });
+
   const status: "draft" | "published" = body.status === "published" ? "published" : "draft";
   const slug = await uniqueSlug(body.slug || body.title, async (candidate) => {
     const existing = await prisma.blogPost.findUnique({ where: { slug: candidate } });
@@ -76,6 +80,7 @@ export const POST = withErrorHandler(async (request: Request) => {
       coverImage: body.coverImage || null,
       tags: Array.isArray(body.tags) ? body.tags : [],
       status,
+      ...editorial.data,
       authorId: admin.id,
       publishedAt: status === "published" ? new Date() : null,
     },
