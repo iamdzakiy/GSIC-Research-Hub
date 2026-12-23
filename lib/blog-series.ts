@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 
 export const BOOTCAMP_SERIES = "PKM Bootcamp";
 export const BOOTCAMP_EVENT_SLUG = "pkm-bootcamp-2027";
-export const SANDBOX_SERIES = "Sandbox";
+export const SANDBOX_SERIES = "Sandbox Energi";
 export const SANDBOX_EVENT_SLUG = "sandbox-sesi-1";
 
 export interface SeriesPart { slug: string; title: string; seriesOrder: number; coverImage: string | null; excerpt: string | null }

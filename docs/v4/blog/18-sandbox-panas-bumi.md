@@ -3,7 +3,7 @@ slug: sandbox-panas-bumi
 title: "Panas dari Bawah Pulau: Menjanjikan, Mahal Dibuktikan, dan Sering Ditolak"
 excerpt: "Panas bumi tidak peduli siang atau mendung. Masalahnya ada di pengeboran yang bisa gagal dan warga yang belum tentu mau."
 tags: [Sandbox, Energi, Riset]
-series: Sandbox
+series: Sandbox Energi
 seriesOrder: 3
 cover: /blog/gsic/cover-sb-panas.svg
 byline: "GSIC Research, dari materi HIMA TG TERRA ITB"

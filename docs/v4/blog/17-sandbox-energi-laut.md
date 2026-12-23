@@ -3,7 +3,7 @@ slug: sandbox-energi-laut
 title: "Ombak yang Tidak Pernah Libur, Tapi Alatnya Bisa Rusak"
 excerpt: "Membaca gelombang, angin, matahari, dan arus di sekitar pulau: mana yang bisa diandalkan, kapan, dan satu soal hitungan yang datanya perlu kamu curigai."
 tags: [Sandbox, Energi, Riset]
-series: Sandbox
+series: Sandbox Energi
 seriesOrder: 2
 cover: /blog/gsic/cover-sb-ombak.svg
 byline: "GSIC Research, dari materi HMO TRITON ITB"

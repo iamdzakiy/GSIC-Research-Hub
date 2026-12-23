@@ -3,7 +3,7 @@ slug: sandbox-panduan-pulau-lentera
 title: "Panduan Sandbox: Merancang Listrik untuk Pulau Lentera"
 excerpt: "Satu pulau fiktif, empat bidang ilmu, dan lima langkah untuk membawa obrolan Sandbox jadi rancangan atau ide riset."
 tags: [Sandbox, Energi, Riset]
-series: Sandbox
+series: Sandbox Energi
 seriesOrder: 0
 cover: /blog/gsic/cover-sb-panduan.svg
 byline: "GSIC Research"

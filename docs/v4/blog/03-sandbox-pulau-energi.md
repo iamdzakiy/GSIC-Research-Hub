@@ -3,7 +3,7 @@ slug: sandbox-pulau-kecil-energi-terbarukan
 title: "Mataharinya Gratis, Kenapa Pulau Kecil Masih Pakai Diesel?"
 excerpt: "Empat pulau, lima studi, dan satu pertanyaan yang jawabannya lebih rumit daripada memasang panel surya. Bekal untuk Sandbox dan ide riset energi."
 tags: [Sandbox, Energi, Riset]
-series: Sandbox
+series: Sandbox Energi
 seriesOrder: 1
 cover: /blog/gsic/cover-pulau.svg
 ---
