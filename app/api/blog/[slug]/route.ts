@@ -1,3 +1,4 @@
+import { builtInSlugs } from "@/lib/blog-seed";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-helper";
@@ -80,6 +81,9 @@ export const DELETE = withErrorHandler(async (request: Request, ctx: Ctx) => {
   // Allow deletion by slug or by id (dashboard passes id).
   const byId = await prisma.blogPost.findUnique({ where: { id: slug } }).catch(() => null);
   const where = byId ? { id: byId.id } : { slug };
-  await prisma.blogPost.delete({ where });
+  // A built-in article would be published again on the next visit, so "delete" takes it off the site instead.
+  const post = await prisma.blogPost.findUnique({ where, select: { slug: true } });
+  if (post && builtInSlugs().includes(post.slug)) await prisma.blogPost.update({ where, data: { status: "draft" } });
+  else await prisma.blogPost.delete({ where });
   return NextResponse.json({ success: true });
 });

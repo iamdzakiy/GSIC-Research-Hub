@@ -19,9 +19,9 @@ export default function FeatureShowcase() {
     <section lang="id" aria-labelledby="fitur" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
       <p className="label-mono text-brand-700">Kenalan dulu</p>
       <h2 id="fitur" className="mt-1.5 max-w-2xl font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Bukan cuma daftar lomba. Ini semua yang bisa kamu lakukan.</h2>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul tabIndex={0} aria-labelledby="fitur" className="rail -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 sm:grid-cols-2 mt-8 lg:grid-cols-4">
         {FEATURES.map(({ Icon, title, body, cta, href }, i) => (
-          <li key={title}>
+          <li key={title} className="w-[72%] shrink-0 snap-start sm:w-auto">
             <Reveal index={i} className="h-full">
               <Link href={href} className="press group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-brand-400 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-navy text-mint transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"><Icon className="h-5 w-5" aria-hidden="true" /></span>

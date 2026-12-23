@@ -58,11 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Admin status is controlled solely by the user's `role` field set to "admin"
   // in the Supabase database (User table). No separate admin account system.
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  useEffect(() => {
-    setIsAdmin(userProfile?.role === "admin");
-  }, [userProfile]);
+  const isAdmin = userProfile?.role === "admin";
 
   return (
     <AuthContext.Provider value={{ user, userProfile, loading, isAdmin, refreshProfile }}>

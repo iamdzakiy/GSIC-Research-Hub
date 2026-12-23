@@ -24,6 +24,7 @@ const MAIN = [
 const MORE = [
   { href: "/pkm", label: "PKM guide" },
   { href: "/opportunities", label: "All opportunities" },
+  { href: "/cerita", label: "Cerita Lolos" },
   { href: "/links", label: "Links, SIX and Edunex" },
   { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About GSIC" },

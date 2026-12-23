@@ -98,7 +98,7 @@ export default async function BlogPostPage({ params }: Props) {
 
         {post.coverImage && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={post.coverImage} alt="" width={1600} height={900} className="mt-8 aspect-[16/9] w-full rounded-xl border border-slate-200 object-cover" />
+          <img data-vt-page="" style={{ viewTransitionName: "vt-cover" }} src={post.coverImage} alt="" width={1600} height={900} className="mt-8 aspect-[16/9] w-full rounded-xl border border-slate-200 object-cover" />
         )}
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-12">

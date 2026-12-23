@@ -69,3 +69,13 @@
 .legacy-bridge .shadow-2xl,.legacy-bridge .shadow-lg{box-shadow:0 1px 2px rgba(15,23,42,.06)}
 .legacy-bridge table th{color:#475569}
 .legacy-bridge .prose-invert{--tw-prose-body:#334155;--tw-prose-headings:#0F172A;--tw-prose-bold:#0F172A;--tw-prose-links:#2943AD}
+
+/* Solid brand buttons keep white labels; mint, red and amber text gets a shade that passes 4.5:1 on white. */
+.legacy-bridge .bg-brand-600.text-white,.legacy-bridge .bg-brand-700.text-white{color:#fff}
+.legacy-bridge .text-mint,.legacy-bridge .text-mint-400,.legacy-bridge .hover\:text-mint:hover{color:#0F7E5E}
+.legacy-bridge .text-red-400,.legacy-bridge .text-red-300{color:#B91C1C}
+.legacy-bridge .hover\:text-red-300:hover{color:#7F1D1D}
+.legacy-bridge .text-orange-400,.legacy-bridge .text-yellow-400{color:#9A3412}
+.legacy-bridge select{max-width:100%}
+.legacy-bridge table :is(th,td){padding-right:1rem;white-space:nowrap}
+.legacy-bridge table td:nth-child(-n+3){white-space:normal;min-width:7rem}

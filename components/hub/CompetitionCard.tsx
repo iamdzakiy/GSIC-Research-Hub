@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TransitionLink } from "@/components/motion/ViewTransitions";
 import { FileText, Users } from "lucide-react";
 import Countdown from "@/components/hub/Countdown";
 import DayPlate from "@/components/hub/DayPlate";
@@ -11,12 +12,12 @@ const team = (min: number | null, max: number | null) => (max === 1 ? "Individua
 export default function CompetitionCard({ c }: { c: CompetitionRow }) {
   const size = team(c.teamSizeMin, c.teamSizeMax);
   return (
-    <article className="lift group relative flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-navy">
+    <article data-vt-card className="lift group relative flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-navy">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           {c.category ? <span className="label-mono inline-block rounded bg-navy px-1.5 py-0.5 text-mint">{categoryShort(c.category)}</span> : null}
-          <h3 className="mt-3 font-display text-[18px] font-semibold leading-snug tracking-tight text-ink">
-            <Link href={`/competitions/${c.slug}`} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none">{c.title}</Link>
+          <h3 data-vt="title" className="mt-3 font-display text-[18px] font-semibold leading-snug tracking-tight text-ink">
+            <TransitionLink href={`/competitions/${c.slug}`} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none">{c.title}</TransitionLink>
           </h3>
         </div>
         <DayPlate deadline={c.deadline} />

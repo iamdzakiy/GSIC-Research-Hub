@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font
 import "./globals.css";
 import "./legacy-bridge.css";
 import { AuthProvider } from "@/components/AuthContext";
+import VisitorAnalytics from "@/components/VisitorAnalytics";
 import MotionProvider from "@/components/motion/MotionProvider";
 import ViewTransitions from "@/components/motion/ViewTransitions";
 import { HERO_SCRIPT } from "@/components/hub/HeroIntro";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <script dangerouslySetInnerHTML={{ __html: HERO_SCRIPT }} />
         <MotionProvider><ViewTransitions /><AuthProvider>{children}</AuthProvider></MotionProvider>
+        <VisitorAnalytics />
       </body>
     </html>
   );

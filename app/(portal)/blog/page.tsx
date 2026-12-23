@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PageHero from "@/components/hub/PageHero";
 import Link from "next/link";
+import { TransitionLink } from "@/components/motion/ViewTransitions";
 import { Suspense } from "react";
 import BlogCard from "@/components/portal/BlogCard";
 import TagBadge from "@/components/portal/TagBadge";
@@ -9,6 +10,7 @@ import Pagination from "@/components/portal/Pagination";
 import EmptyState from "@/components/portal/EmptyState";
 import SeriesBand from "@/components/blog/SeriesBand";
 import { getTagCounts, listPosts, tagKey } from "@/lib/blog";
+import { publishNewArticles } from "@/lib/blog-publish";
 import { getSeriesParts } from "@/lib/blog-series";
 import { BLOG_SERIES } from "@/lib/validation/blog";
 
@@ -26,6 +28,7 @@ export default async function BlogIndexPage({ searchParams }: { searchParams: SP
   const tagParam = first(searchParams.tag).trim().slice(0, 60);
   const page = Math.max(1, parseInt(first(searchParams.page), 10) || 1);
 
+  await publishNewArticles();
   const { tags, variants } = await getTagCounts().catch(() => ({ tags: [], variants: new Map<string, string[]>() }));
   const activeKey = tagParam ? tagKey(tagParam) : "";
   const { posts, total, page: cur, pageCount } = await listPosts({ q, tag: tagParam, page, variants }).catch(() => ({ posts: [], total: 0, page: 1, pageCount: 1 }));
@@ -44,14 +47,14 @@ export default async function BlogIndexPage({ searchParams }: { searchParams: SP
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
 
       {story && (
-        <article className="mb-10 grid overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-[1.4fr_1fr]">
+        <article data-vt-card className="mb-10 grid overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-[1.4fr_1fr]">
           {story.coverImage && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={story.coverImage} alt="" width={1600} height={900} className="h-full w-full object-cover" />
+            <img data-vt="cover" src={story.coverImage} alt="" width={1600} height={900} className="h-full w-full object-cover" />
           )}
           <div className="flex flex-col justify-center p-6 sm:p-8">
             <p className="label-mono text-brand-700">{story.series ?? "Latest"}</p>
-            <h2 lang={story.lang} className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl"><Link href={`/blog/${story.slug}`} className="hover:text-brand-700">{story.title}</Link></h2>
+            <h2 lang={story.lang} className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl"><TransitionLink href={`/blog/${story.slug}`} className="hover:text-brand-700">{story.title}</TransitionLink></h2>
             {story.excerpt && <p lang={story.lang} className="mt-3 text-sm leading-6 text-ink-2">{story.excerpt}</p>}
           </div>
         </article>

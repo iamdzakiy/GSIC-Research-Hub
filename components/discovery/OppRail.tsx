@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TransitionLink } from "@/components/motion/ViewTransitions";
 import { ArrowRight } from "lucide-react";
 import { daysLeft } from "@/lib/opportunity-status";
 import { cn } from "@/lib/cn";
@@ -29,13 +30,13 @@ export default function OppRail({ title, kicker, href, cta, items, empty }: {
           {items.map((i) => {
             const urgent = daysLeft(i.deadline) <= 7;
             return (
-              <li key={i.href} className="w-[78%] shrink-0 snap-start sm:w-72">
-                <Link href={i.href} className="lift flex h-full min-h-[10.5rem] flex-col rounded-xl border border-slate-200 bg-white p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
+              <li key={i.href} data-vt-card className="w-[78%] shrink-0 snap-start sm:w-72">
+                <TransitionLink href={i.href} className="lift flex h-full min-h-[10.5rem] flex-col rounded-xl border border-slate-200 bg-white p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
                   <span className="label-mono text-ink-3">{i.tag}</span>
-                  <span className="mt-2 line-clamp-2 font-display text-lg font-semibold leading-snug text-ink">{i.title}</span>
+                  <span data-vt="title" className="mt-2 line-clamp-2 font-display text-lg font-semibold leading-snug text-ink">{i.title}</span>
                   <span className="mt-1 truncate text-sm text-ink-3">{i.org}</span>
                   <span className={cn("mt-auto pt-3 text-sm font-semibold", urgent ? "text-danger-700" : "text-ink-2")}>{closesIn(i.deadline)}</span>
-                </Link>
+                </TransitionLink>
               </li>
             );
           })}
