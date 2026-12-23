@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getPartnerPost(params.id).catch(() => null);
   if (!p) return { title: "Post not found · GSIC Hub" };
   const desc = `${KIND_LABEL[p.kind]} for ${p.opportunity?.title ?? p.competition}: ${p.rolesNeeded.map(roleText).join(", ")}.`;
-  return { title: `${p.title} · Seeking Partner · GSIC Hub`, description: desc, openGraph: { title: p.title, description: desc } };
+  return { title: `${p.title} · Seeking Partner · GSIC Hub`, description: desc, alternates: { canonical: `/partners/${p.id}` } };
 }
 
 export default async function PartnerPostPage({ params }: Props) {

@@ -7,7 +7,7 @@ import BootcampEpisodes from "@/components/portal/BootcampEpisodes";
 import CountUp from "@/components/portal/CountUp";
 import Reveal from "@/components/portal/Reveal";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { alternates: { canonical: "/pkm" },
   title: "PKM guide · GSIC Hub",
   description: "PKM schemes, the four-episode GSIC bootcamp, proposal coaching and a reference timeline for ITB students.",
 };

@@ -20,10 +20,14 @@ import { attempt } from "@/lib/attempt";
 import TypeTabs from "@/components/portal/TypeTabs";
 import { TYPE_CONFIG, isOppType } from "@/lib/opportunity-config";
 
-export const metadata: Metadata = {
-  title: "Opportunities: Scholarships, Competitions and Research Grants · GSIC Hub",
-  description: "A directory of scholarships, competitions and research grants for ITB students. Filter by level, type and benefit.",
-};
+export function generateMetadata({ searchParams }: { searchParams: SP }): Metadata {
+  const type = typeof searchParams.type === "string" && isOppType(searchParams.type) ? searchParams.type : "";
+  return {
+    title: "Opportunities: Scholarships, Competitions and Research Grants · GSIC Hub",
+    description: "A directory of scholarships, competitions and research grants for ITB students. Filter by level, type and benefit.",
+    alternates: { canonical: type ? `/opportunities?type=${type}` : "/opportunities" },
+  };
+}
 
 // Status is derived from `now`, so never serve a build-time snapshot.
 export const dynamic = "force-dynamic";

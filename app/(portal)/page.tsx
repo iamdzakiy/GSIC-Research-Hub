@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import JsonLd from "@/components/seo/JsonLd";
+import { absoluteUrl } from "@/lib/site";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { closingThisWeek } from "@/lib/competition-data";
@@ -32,6 +35,10 @@ import { BOOTCAMP_SERIES, bootcampRunning, getSeriesParts } from "@/lib/blog-ser
 import { T } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "GSIC Hub ITB: Scholarships, Competitions and Student Research",
+  alternates: { canonical: "/" },
+};
 
 const MORE = [
   { title: "Write a PKM proposal that gets funded", body: "Schemes, the four-episode bootcamp, proposal coaching and a reference timeline.", href: "/pkm", cta: "Read the PKM guide", tone: "bg-brand-700 text-white" },
@@ -101,6 +108,13 @@ export default async function HomePage() {
 
   return (
     <main>
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "Organization", "@id": absoluteUrl("/#org"), name: "GSIC Hub", alternateName: ["GSIC Research Hub", "Ganesha Students Innovation Center"], url: absoluteUrl("/"), logo: absoluteUrl("/icons/icon-512.png") },
+          { "@type": "WebSite", name: "GSIC Hub", url: absoluteUrl("/"), publisher: { "@id": absoluteUrl("/#org") } },
+        ],
+      }} />
       {/* HERO: what this is, how much is open, one thing to press. All three fit a 390 x 844 screen. */}
       <ScrollHero className="hero relative overflow-hidden bg-navy text-white" bg={<>
         <div className="bp-grid-dark absolute inset-0" aria-hidden="true" />

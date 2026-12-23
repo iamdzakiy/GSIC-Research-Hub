@@ -12,7 +12,7 @@ import LoadFailed from "@/components/hub/LoadFailed";
 import { attempt } from "@/lib/attempt";
 import CampusLinks from "@/components/hub/CampusLinks";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { alternates: { canonical: "/links" },
   title: "Links: Scholarships, Research, Careers and Tools · GSIC Hub",
   description: "Selected links for students: scholarship portals, journals, internships, templates and communities.",
 };

@@ -3,7 +3,7 @@ import PageHero from "@/components/hub/PageHero";
 import StoryForm from "@/components/hub/StoryForm";
 import { T } from "@/lib/text";
 
-export const metadata: Metadata = { title: T.stories.writeMeta };
+export const metadata: Metadata = { robots: { index: false }, title: T.stories.writeMeta };
 
 export default function WriteStoryPage() {
   return (

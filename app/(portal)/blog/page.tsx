@@ -16,14 +16,25 @@ import { publishNewArticles } from "@/lib/blog-publish";
 import { getSeriesParts } from "@/lib/blog-series";
 import { BLOG_SERIES } from "@/lib/validation/blog";
 
-export const metadata: Metadata = {
-  title: "Blog: Scholarship, Research and Competition Guides · GSIC Hub",
-  description: "Research tips, scholarship guides and competition preparation from the GSIC community.",
-};
 export const dynamic = "force-dynamic";
 
 type SP = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+
+/** Search results are not indexed. Topic and later pages are their own addresses. */
+export function generateMetadata({ searchParams }: { searchParams: SP }): Metadata {
+  const qs = new URLSearchParams();
+  const tag = first(searchParams.tag).trim().slice(0, 60);
+  const page = parseInt(first(searchParams.page), 10) || 1;
+  if (tag) qs.set("tag", tag);
+  if (page > 1) qs.set("page", String(page));
+  return {
+    title: "Blog: Scholarship, Research and Competition Guides · GSIC Hub",
+    description: "Research tips, scholarship guides and competition preparation from the GSIC community.",
+    alternates: { canonical: qs.size ? `/blog?${qs}` : "/blog" },
+    ...(first(searchParams.q) ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 export default async function BlogIndexPage({ searchParams }: { searchParams: SP }) {
   const q = first(searchParams.q).trim().slice(0, 100);

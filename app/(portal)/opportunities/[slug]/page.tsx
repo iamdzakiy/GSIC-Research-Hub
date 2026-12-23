@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const o = await getOpportunityByKey(decodeURIComponent(params.slug)).catch(() => null);
   if (!o) return { title: "Opportunity not found · GSIC Hub" };
   const desc = (o.summary || stripToText(o.description)).slice(0, 160);
-  return { title: `${o.title} · ${typeLabel(o.type)} · GSIC Hub`, description: desc, openGraph: { title: o.title, description: desc } };
+  return { title: `${o.title} · ${typeLabel(o.type)} · GSIC Hub`, description: desc, alternates: { canonical: `/opportunities/${o.slug}` }, openGraph: { title: o.title, description: desc } };
 }
 
 export default async function OpportunityDetailPage({ params }: Props) {

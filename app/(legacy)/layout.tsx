@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import SiteFooter from "@/components/portal/SiteFooter";
 import { ToastProvider } from "@/components/ui/Toast";
+
+export const metadata: Metadata = { robots: { index: false } };
 
 /** Shell for the two pages that bring their own header: admin and documents. */
 export default function LegacyLayout({ children }: { children: React.ReactNode }) {

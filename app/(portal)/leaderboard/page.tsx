@@ -6,7 +6,7 @@ import { T } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-export const metadata: Metadata = { title: T.board.title, description: T.board.desc };
+export const metadata: Metadata = { robots: { index: false, follow: true }, title: T.board.title, description: T.board.desc };
 
 /** A major appears only once at least this many people take part, so nobody can be singled out. */
 const MIN_PEOPLE = 3;

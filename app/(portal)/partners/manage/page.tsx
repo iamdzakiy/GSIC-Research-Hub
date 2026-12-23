@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import TeamsClient from "@/components/teams/TeamsClient";
 
-export const metadata: Metadata = { title: "My posts and responses · GSIC Hub" };
+export const metadata: Metadata = { robots: { index: false }, title: "My posts and responses · GSIC Hub" };
 
 export default function ManagePartnersPage() {
   return (

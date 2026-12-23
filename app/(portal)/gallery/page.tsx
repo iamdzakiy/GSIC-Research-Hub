@@ -5,7 +5,7 @@ import LoadFailed from "@/components/hub/LoadFailed";
 import { attempt } from "@/lib/attempt";
 import GalleryGrid from "@/components/portal/GalleryGrid";
 
-export const metadata: Metadata = { title: "Gallery · GSIC Hub", description: "Photos from GSIC bootcamps, sandboxes and community events." };
+export const metadata: Metadata = { alternates: { canonical: "/gallery" }, title: "Gallery · GSIC Hub", description: "Photos from GSIC bootcamps, sandboxes and community events." };
 export const dynamic = "force-dynamic";
 
 export default async function GalleryPage() {

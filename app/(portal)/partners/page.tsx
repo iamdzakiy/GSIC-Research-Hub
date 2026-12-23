@@ -13,7 +13,7 @@ import Blank from "@/components/hub/Blank";
 import { btnPrimary, btnSecondary, chip, input } from "@/components/hub/buttons";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const metadata: Metadata = { alternates: { canonical: "/partners" },
   title: "Seeking Partner · GSIC Hub",
   description: "Teams that need a member and people looking for a team, per competition. Pick a role, respond, and get each other's contact after an accept.",
 };
