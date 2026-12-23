@@ -1,7 +1,7 @@
 import { UserProfile } from "@/lib/types";
-import { supabase } from "@/lib/supabaseClient";
 
 async function getAuthHeaders(): Promise<Record<string, string>> {
+  const { supabase } = await import("@/lib/supabaseClient");
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   return {
@@ -95,6 +95,7 @@ export async function ensureProfile(user: { email?: string; user_metadata?: Reco
 
 /** Uploads the signed-in user's CV (PDF, 5 MB max). Returns the refreshed profile. */
 export async function uploadCv(file: File): Promise<UserProfile> {
+  const { supabase } = await import("@/lib/supabaseClient");
   const { data } = await supabase.auth.getSession();
   const form = new FormData();
   form.set("file", file);
@@ -106,6 +107,7 @@ export async function uploadCv(file: File): Promise<UserProfile> {
 
 /** Uploads a square avatar (webp, made by the client cropper). Returns the refreshed profile. */
 export async function uploadAvatar(blob: Blob): Promise<UserProfile> {
+  const { supabase } = await import("@/lib/supabaseClient");
   const { data } = await supabase.auth.getSession();
   const form = new FormData();
   form.set("file", blob, "avatar.webp");

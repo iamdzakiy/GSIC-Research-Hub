@@ -52,7 +52,7 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
   };
 
   return (
-    <>
+    <main>
       <PageHero compact kicker="Members" title={<>Find your <span className="outline-cream">teammates</span></>}>
         Search by skill, role or the competition someone wants to join. Contacts stay private until you team up through a Seeking Partner post.
       </PageHero>
@@ -114,6 +114,6 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
         )}
         </>}
       </section>
-    </>
+    </main>
   );
 }

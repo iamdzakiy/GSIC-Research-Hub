@@ -100,7 +100,7 @@ export default async function HomePage() {
   ];
 
   return (
-    <>
+    <main>
       {/* HERO: what this is, how much is open, one thing to press. All three fit a 390 x 844 screen. */}
       <ScrollHero className="hero relative overflow-hidden bg-navy text-white" bg={<>
         <div className="bp-grid-dark absolute inset-0" aria-hidden="true" />
@@ -237,6 +237,6 @@ export default async function HomePage() {
           <div className="mt-8"><CampusLinks /></div>
         </div>
       </section>
-    </>
+    </main>
   );
 }

@@ -50,9 +50,9 @@ Untuk panitia lomba dan pengurus unit, data ini juga menitipkan sesuatu. Mengiri
 
 ## Sumber
 
-1. [Steel (2007). The nature of procrastination. Psychological Bulletin](https://consensus.app/papers/details/w:4a5d15f7-f150-401a-9f2b-f2faced5b6a1/?utm_source=claude_desktop)
-2. [Kim dan Seo (2015). The relationship between procrastination and academic performance. Personality and Individual Differences](https://consensus.app/papers/details/w:794b9436-85fc-468a-a3d8-8c6a2b3343ec/?utm_source=claude_desktop)
-3. [Hyndman dan Bisin (2026). Replication of "Procrastination, Deadlines, and Performance". Psychological Science](https://consensus.app/papers/details/w:dfb22a9c-bd80-4907-964c-7f34f1d8523d/?utm_source=claude_desktop)
-4. [Bisin dan Hyndman (2014). Present-Bias, Procrastination and Deadlines in a Field Experiment. NBER](https://consensus.app/papers/details/w:2cf52287-361a-4480-879a-577900178943/?utm_source=claude_desktop)
-5. [Häfner dkk. (2014). Avoiding procrastination through time management. Educational Studies](https://consensus.app/papers/details/w:9c19d5fa-e7bb-4174-aae2-9db68e5503b5/?utm_source=claude_desktop)
-6. [Felkey dkk. (2023). Microcommitments: Mitigating procrastination with more than a nudge. Southern Economic Journal](https://consensus.app/papers/details/w:7f09da79-bbe9-4fb5-bb83-b4faa73f7471/?utm_source=claude_desktop)
+1. [Steel (2007). The nature of procrastination. Psychological Bulletin](https://consensus.app/papers/details/w:4a5d15f7-f150-401a-9f2b-f2faced5b6a1/)
+2. [Kim dan Seo (2015). The relationship between procrastination and academic performance. Personality and Individual Differences](https://consensus.app/papers/details/w:794b9436-85fc-468a-a3d8-8c6a2b3343ec/)
+3. [Hyndman dan Bisin (2026). Replication of "Procrastination, Deadlines, and Performance". Psychological Science](https://consensus.app/papers/details/w:dfb22a9c-bd80-4907-964c-7f34f1d8523d/)
+4. [Bisin dan Hyndman (2014). Present-Bias, Procrastination and Deadlines in a Field Experiment. NBER](https://consensus.app/papers/details/w:2cf52287-361a-4480-879a-577900178943/)
+5. [Häfner dkk. (2014). Avoiding procrastination through time management. Educational Studies](https://consensus.app/papers/details/w:9c19d5fa-e7bb-4174-aae2-9db68e5503b5/)
+6. [Felkey dkk. (2023). Microcommitments: Mitigating procrastination with more than a nudge. Southern Economic Journal](https://consensus.app/papers/details/w:7f09da79-bbe9-4fb5-bb83-b4faa73f7471/)

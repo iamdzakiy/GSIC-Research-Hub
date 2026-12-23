@@ -42,5 +42,5 @@ Godaan berikutnya adalah membuat dua belas rencana sekaligus. Tahan dulu. Pilih 
 
 ## Sumber
 
-1. [Gollwitzer dan Sheeran (2006). Implementation Intentions and Goal Achievement. Advances in Experimental Social Psychology](https://consensus.app/papers/details/w:8bfd08ef-585f-47ef-9cb7-4a8cb8ed8666/?utm_source=claude_desktop)
-2. [Sheeran dkk. (2024). The when and how of planning. European Review of Social Psychology](https://consensus.app/papers/details/w:57e9dd59-a540-44e6-b1e8-0b8284c6ad06/?utm_source=claude_desktop)
+1. [Gollwitzer dan Sheeran (2006). Implementation Intentions and Goal Achievement. Advances in Experimental Social Psychology](https://consensus.app/papers/details/w:8bfd08ef-585f-47ef-9cb7-4a8cb8ed8666/)
+2. [Sheeran dkk. (2024). The when and how of planning. European Review of Social Psychology](https://consensus.app/papers/details/w:57e9dd59-a540-44e6-b1e8-0b8284c6ad06/)

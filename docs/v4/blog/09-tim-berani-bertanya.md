@@ -40,5 +40,5 @@ Kalau kamu belum punya tim, [Seeking Partner](/partners) bisa jadi tempat mulai,
 
 ## Sumber
 
-1. [Edmondson (1999). Psychological Safety and Learning Behavior in Work Teams. Administrative Science Quarterly](https://consensus.app/papers/details/w:d70222f8-78d0-463d-8794-a1fc6a407e49/?utm_source=claude_desktop)
-2. [Nembhard dan Edmondson (2006). Making it safe. Journal of Organizational Behavior](https://consensus.app/papers/details/w:3538b8dc-8592-47fa-9dd0-4ead8e67c4a4/?utm_source=claude_desktop)
+1. [Edmondson (1999). Psychological Safety and Learning Behavior in Work Teams. Administrative Science Quarterly](https://consensus.app/papers/details/w:d70222f8-78d0-463d-8794-a1fc6a407e49/)
+2. [Nembhard dan Edmondson (2006). Making it safe. Journal of Organizational Behavior](https://consensus.app/papers/details/w:3538b8dc-8592-47fa-9dd0-4ead8e67c4a4/)

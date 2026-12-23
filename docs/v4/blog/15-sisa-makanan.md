@@ -42,9 +42,9 @@ Tentukan juga dari awal apa yang dihitung sebagai sisa. Tulang dan kulit pisang 
 
 ## Sumber
 
-1. [Visschers dkk. (2020). Smaller servings vs. information provision. Waste Management](https://consensus.app/papers/details/w:e8993599-6b3d-4350-a96a-399db23200b9/?utm_source=claude_desktop)
+1. [Visschers dkk. (2020). Smaller servings vs. information provision. Waste Management](https://consensus.app/papers/details/w:e8993599-6b3d-4350-a96a-399db23200b9/)
 2. [Antara (2021). Indonesia generating 48 mln tons food waste per year: Bappenas](https://en.antaranews.com/news/176214/indonesia-generating-48-mln-tons-food-waste-per-year-bappenas)
 3. [Katadata (2024). Indonesia Rugi Rp 551 Triliun karena Food Loss and Waste](https://katadata.co.id/ekonomi-hijau/ekonomi-sirkular/6687978ec2df2/indonesia-rugi-rp-551-triliun-karena-food-loss-and-waste)
-4. [Dyrbye-Wright dkk. (2025). Strategies to Curb Food Waste on University Campuses. Journal of Sustainability Research](https://consensus.app/papers/details/w:5b0a8e83-7edb-4ebc-87e1-a4a4f1c6a09d/?utm_source=claude_desktop)
-5. [Zhang dkk. (2022). The Impact of Trayless Dining Implementation. Sustainability](https://consensus.app/papers/details/w:0658964f-adf3-4fd3-9570-118bb14c6766/?utm_source=claude_desktop)
-6. [Fatemi dkk. (2024). Food waste reduction and its environmental consequences. Agriculture & Food Security](https://consensus.app/papers/details/w:c41a0ebb-52cf-4de2-afce-65d091bf56bc/?utm_source=claude_desktop)
+4. [Dyrbye-Wright dkk. (2025). Strategies to Curb Food Waste on University Campuses. Journal of Sustainability Research](https://consensus.app/papers/details/w:5b0a8e83-7edb-4ebc-87e1-a4a4f1c6a09d/)
+5. [Zhang dkk. (2022). The Impact of Trayless Dining Implementation. Sustainability](https://consensus.app/papers/details/w:0658964f-adf3-4fd3-9570-118bb14c6766/)
+6. [Fatemi dkk. (2024). Food waste reduction and its environmental consequences. Agriculture & Food Security](https://consensus.app/papers/details/w:c41a0ebb-52cf-4de2-afce-65d091bf56bc/)

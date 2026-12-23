@@ -1,10 +1,9 @@
-import { supabase } from "@/lib/supabaseClient";
-
 /**
  * Returns headers carrying the current Supabase access token so server
  * `requireUser` / `requireAdmin` guards succeed on mutation endpoints.
  */
 export async function getAuthHeaders(): Promise<Record<string, string>> {
+  const { supabase } = await import("@/lib/supabaseClient");
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   return {

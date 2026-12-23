@@ -50,9 +50,9 @@ Jadwal lengkapnya, termasuk kalau ujianmu tinggal tiga hari lagi, ada di [bagian
 
 ## Sumber
 
-1. [Dunlosky dkk. (2013). Improving Students' Learning With Effective Learning Techniques. Psychological Science in the Public Interest](https://consensus.app/papers/details/w:963ffed7-eead-4f23-951d-0a4b16798b03/?utm_source=claude_desktop)
-2. [Donoghue dkk. (2021). A Meta-Analysis of Ten Learning Techniques. Frontiers in Education](https://consensus.app/papers/details/w:e8825eed-31f1-4688-8090-61fad5c16a3b/?utm_source=claude_desktop)
-3. [Yang dkk. (2021). Testing (quizzing) boosts classroom learning. Psychological Bulletin](https://consensus.app/papers/details/w:0707b1d3-6e30-475c-82b4-35e4981bebb2/?utm_source=claude_desktop)
-4. [Mawson dkk. (2025). The Distributed Practice Effect on Classroom Learning. Behavioral Sciences](https://consensus.app/papers/details/w:d642f7a6-59ec-493a-9809-39b10cf828d6/?utm_source=claude_desktop)
-5. [Ruitenburg dkk. (2026). Retrieval, Distributed, and Interleaved Practice in Classrooms. Educational Psychology Review](https://consensus.app/papers/details/w:08a94097-7a5b-468e-b319-4fa0764eadcb/?utm_source=claude_desktop)
-6. [Carpenter dkk. (2022). The science of effective learning with spacing and retrieval practice. Nature Reviews Psychology](https://consensus.app/papers/details/w:8b7abddc-f3bf-4487-8185-c46694487418/?utm_source=claude_desktop)
+1. [Dunlosky dkk. (2013). Improving Students' Learning With Effective Learning Techniques. Psychological Science in the Public Interest](https://consensus.app/papers/details/w:963ffed7-eead-4f23-951d-0a4b16798b03/)
+2. [Donoghue dkk. (2021). A Meta-Analysis of Ten Learning Techniques. Frontiers in Education](https://consensus.app/papers/details/w:e8825eed-31f1-4688-8090-61fad5c16a3b/)
+3. [Yang dkk. (2021). Testing (quizzing) boosts classroom learning. Psychological Bulletin](https://consensus.app/papers/details/w:0707b1d3-6e30-475c-82b4-35e4981bebb2/)
+4. [Mawson dkk. (2025). The Distributed Practice Effect on Classroom Learning. Behavioral Sciences](https://consensus.app/papers/details/w:d642f7a6-59ec-493a-9809-39b10cf828d6/)
+5. [Ruitenburg dkk. (2026). Retrieval, Distributed, and Interleaved Practice in Classrooms. Educational Psychology Review](https://consensus.app/papers/details/w:08a94097-7a5b-468e-b319-4fa0764eadcb/)
+6. [Carpenter dkk. (2022). The science of effective learning with spacing and retrieval practice. Nature Reviews Psychology](https://consensus.app/papers/details/w:8b7abddc-f3bf-4487-8185-c46694487418/)

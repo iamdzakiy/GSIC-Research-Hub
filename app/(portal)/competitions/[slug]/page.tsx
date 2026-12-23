@@ -67,7 +67,7 @@ export default async function CompetitionPage({ params }: Props) {
           <p className="mt-6 text-lg"><Countdown deadline={c.deadline} className="!text-white" /></p>
           <div className="mt-6 flex flex-wrap gap-2">
             {c.link && !closed ? (
-              <TrackedLink slug={c.slug} href={c.link} target="_blank" rel="noopener noreferrer" className={`${btnPrimary} bg-mint text-navy hover:bg-mint-300`}>Register <ExternalLink className="h-4 w-4" aria-hidden="true" /></TrackedLink>
+              <TrackedLink slug={c.slug} href={c.link} target="_blank" rel="noopener noreferrer" className={btnPrimary.replace("bg-brand-600", "bg-mint").replace("text-white", "text-navy").replace("hover:bg-brand-700", "hover:bg-mint-300")}>Register <ExternalLink className="h-4 w-4" aria-hidden="true" /></TrackedLink>
             ) : (
               <span className="inline-flex h-11 items-center rounded-lg bg-white/10 px-5 text-sm font-medium text-slate-300">{closed ? "Registration closed" : "Link coming soon"}</span>
             )}

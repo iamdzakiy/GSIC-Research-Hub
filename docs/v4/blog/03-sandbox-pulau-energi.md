@@ -56,10 +56,10 @@ Pilih satu pulau dan satu pertanyaan, lalu telusuri akarnya dengan [fishbone dan
 
 ## Sumber
 
-1. [Mosa dkk. (2026). PV-BESS-Diesel untuk Ndoriwoy, Ende. E3S Web of Conferences](https://consensus.app/papers/details/w:c0b247c0-b27f-4f55-a812-764dc780e2ae/?utm_source=claude_desktop)
-2. [Azman dkk. (2024). Legundi Island. MethodsX](https://consensus.app/papers/details/w:67b67227-75e5-4398-95eb-7b3df48331fe/?utm_source=claude_desktop)
-3. [Prabowo dkk. (2026). Hybrid Diesel-Solar di Lombok](https://consensus.app/papers/details/w:7850ad1d-a6e5-42f8-ba98-c13bd5623aa2/?utm_source=claude_desktop)
-4. [Adi dkk. (2026). Optimasi sistem hibrida Pulau Sebira](https://consensus.app/papers/details/w:15b890d5-2d2d-4998-a4ea-933f6333ca7e/?utm_source=claude_desktop)
-5. [Rufinaldo dkk. (2025). Wave dan floating PV, Enggano](https://consensus.app/papers/details/w:fd130358-8012-4898-a9fe-5ef4289754ad/?utm_source=claude_desktop)
+1. [Mosa dkk. (2026). PV-BESS-Diesel untuk Ndoriwoy, Ende. E3S Web of Conferences](https://consensus.app/papers/details/w:c0b247c0-b27f-4f55-a812-764dc780e2ae/)
+2. [Azman dkk. (2024). Legundi Island. MethodsX](https://consensus.app/papers/details/w:67b67227-75e5-4398-95eb-7b3df48331fe/)
+3. [Prabowo dkk. (2026). Hybrid Diesel-Solar di Lombok](https://consensus.app/papers/details/w:7850ad1d-a6e5-42f8-ba98-c13bd5623aa2/)
+4. [Adi dkk. (2026). Optimasi sistem hibrida Pulau Sebira](https://consensus.app/papers/details/w:15b890d5-2d2d-4998-a4ea-933f6333ca7e/)
+5. [Rufinaldo dkk. (2025). Wave dan floating PV, Enggano](https://consensus.app/papers/details/w:fd130358-8012-4898-a9fe-5ef4289754ad/)
 6. [KESDM. FAQ RUPTL PLN 2025-2034](https://gatrik.esdm.go.id/gatrik/gatrik-api//storage/migrasi/download_index/files/daa0b-faq-ruptl-pln-2025-2034.pdf)
 7. [IESR (27 Mei 2025). Strategi capai target energi terbarukan di RUPTL 2025-2034](https://iesr.or.id/pemerintah-perlu-pastikan-strategi-capai-target-energi-terbarukan-di-ruptl-2025-2034/)

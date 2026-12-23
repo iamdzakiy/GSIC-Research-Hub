@@ -48,6 +48,6 @@ Ini usul kami sendiri. Penelitian yang dikutip di sini kebanyakan tentang mengin
 
 ## Sumber
 
-1. [Carpenter dkk. (2022). The science of effective learning with spacing and retrieval practice. Nature Reviews Psychology](https://consensus.app/papers/details/w:8b7abddc-f3bf-4487-8185-c46694487418/?utm_source=claude_desktop)
-2. [Dunlosky dkk. (2013). Improving Students' Learning With Effective Learning Techniques. Psychological Science in the Public Interest](https://consensus.app/papers/details/w:963ffed7-eead-4f23-951d-0a4b16798b03/?utm_source=claude_desktop)
-3. [Ruitenburg dkk. (2026). Retrieval, Distributed, and Interleaved Practice in Classrooms. Educational Psychology Review](https://consensus.app/papers/details/w:08a94097-7a5b-468e-b319-4fa0764eadcb/?utm_source=claude_desktop)
+1. [Carpenter dkk. (2022). The science of effective learning with spacing and retrieval practice. Nature Reviews Psychology](https://consensus.app/papers/details/w:8b7abddc-f3bf-4487-8185-c46694487418/)
+2. [Dunlosky dkk. (2013). Improving Students' Learning With Effective Learning Techniques. Psychological Science in the Public Interest](https://consensus.app/papers/details/w:963ffed7-eead-4f23-951d-0a4b16798b03/)
+3. [Ruitenburg dkk. (2026). Retrieval, Distributed, and Interleaved Practice in Classrooms. Educational Psychology Review](https://consensus.app/papers/details/w:08a94097-7a5b-468e-b319-4fa0764eadcb/)
