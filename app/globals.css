@@ -224,3 +224,16 @@
 .field-flash { animation: field-flash 1.4s ease-out 1; scroll-margin-block: 6rem; }
 @keyframes field-flash { 0%, 40% { box-shadow: 0 0 0 4px rgb(244 63 94 / 0.55); } 100% { box-shadow: 0 0 0 4px rgb(244 63 94 / 0); } }
 @media (prefers-reduced-motion: reduce) { .field-flash { animation: none; outline: 3px solid rgb(244 63 94); } }
+
+/* Loading screen (components/hub/LogoLoader.tsx). */
+.loader-in { animation: fade .3s ease-out .15s both; }
+.loader-ring {
+  background: conic-gradient(from 0deg, transparent 25%, #3352CD, #0CC485);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  animation: loader-turn 1.1s linear infinite;
+}
+.loader-mark { animation: loader-breathe 2.2s ease-in-out infinite; }
+@keyframes loader-turn { to { transform: rotate(1turn); } }
+@keyframes loader-breathe { 50% { transform: scale(.92); } }
+@media (prefers-reduced-motion: reduce) { .loader-ring, .loader-mark { animation: none; } }

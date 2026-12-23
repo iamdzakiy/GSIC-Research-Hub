@@ -103,7 +103,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
           <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">{SCOPE_LABEL[o.scope] ?? o.scope}</span>
           {o.isAnnual && <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">Annual program</span>}
         </div>
-        <h1 className="mt-3 max-w-4xl text-2xl font-bold leading-tight tracking-tight text-slate-900 font-heading sm:text-3xl">{o.title}</h1>
+        <h1 data-vt-page="" style={{ viewTransitionName: "vt-title" }} className="mt-3 max-w-4xl text-2xl font-bold leading-tight tracking-tight text-slate-900 font-heading sm:text-3xl">{o.title}</h1>
         <p className="mt-2 text-base font-medium text-brand-700">{o.organizer}</p>
         {o.summary && <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">{o.summary}</p>}
 

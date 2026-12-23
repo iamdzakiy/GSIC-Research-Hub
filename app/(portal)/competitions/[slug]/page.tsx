@@ -60,7 +60,7 @@ export default async function CompetitionPage({ params }: Props) {
             {c.category && <span className="label-mono rounded bg-mint px-1.5 py-0.5 text-navy">{categoryLabel(c.category)}</span>}
             <span className="text-sm text-slate-300">{c.organizer}</span>
           </div>
-          <h1 className="rise mt-3 max-w-3xl font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{c.title}</h1>
+          <h1 data-vt-page="" style={{ viewTransitionName: "vt-title" }} className="mt-3 max-w-3xl font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{c.title}</h1>
           {c.theme && <p className="rise mt-4 max-w-2xl border-l-2 border-mint pl-4 text-lg leading-8 text-cream">{c.theme}</p>}
           <p className="mt-6 text-lg"><Countdown deadline={c.deadline} className="!text-white" /></p>
           <div className="mt-6 flex flex-wrap gap-2">

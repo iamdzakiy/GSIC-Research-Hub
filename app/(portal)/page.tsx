@@ -22,6 +22,7 @@ import { ScrollHero, ScrollSpine } from "@/components/motion/ScrollFx";
 import { ScrollStory, StackCards } from "@/components/motion/ScrollStory";
 import FeatureShowcase from "@/components/hub/FeatureShowcase";
 import BlogCard from "@/components/portal/BlogCard";
+import { publishNewArticles } from "@/lib/blog-publish";
 import { listPosts } from "@/lib/blog";
 import SeriesBand from "@/components/blog/SeriesBand";
 import { BOOTCAMP_SERIES, bootcampRunning, getSeriesParts } from "@/lib/blog-series";
@@ -62,6 +63,7 @@ export default async function HomePage() {
   // The Bootcamp article series is shown only while the Bootcamp is running.
   const seriesParts = (await bootcampRunning(now).catch(() => false)) ? await getSeriesParts(BOOTCAMP_SERIES).catch(() => []) : [];
 
+  await publishNewArticles();
   const latest = await listPosts({ variants: new Map() }).then((r) => r.posts.slice(0, 3)).catch(() => []);
 
   const daysTo = (d: Date) => Math.ceil((d.getTime() - now.getTime()) / 86_400_000);
@@ -117,11 +119,12 @@ export default async function HomePage() {
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="label-mono text-brand-700">Blog GSIC</p>
-                <h2 id="baca" className="mt-1.5 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Lima menit baca, satu cara baru buat belajar.</h2>
+                <h2 id="baca" className="mt-1.5 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Baca singkat, satu cara baru buat belajar.</h2>
               </div>
               <Link href="/blog" className="press inline-flex h-11 items-center gap-2 rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700">Baca semua artikel <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              <Link href="/cerita" className="press inline-flex h-11 items-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-ink-2 hover:border-brand-400">Cerita Lolos</Link>
             </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{latest.map((p, i) => <Reveal key={p.id} index={i} className="h-full"><BlogCard post={p} /></Reveal>)}</div>
+            <div tabIndex={0} role="group" aria-labelledby="baca" className="rail -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 sm:grid-cols-2 lg:grid-cols-3">{latest.map((p, i) => <Reveal key={p.id} index={i} className="w-[82%] shrink-0 snap-start sm:h-full sm:w-auto"><BlogCard post={p} /></Reveal>)}</div>
           </div>
         </section>
       )}

@@ -15,6 +15,7 @@ for (const path of readdirSync(root, { recursive: true }).map(String).filter((x)
   const f = basename(path);
   const errs = [];
   for (const h of new Set(s.match(/#[0-9A-Fa-f]{6}\b/g) ?? [])) if (!allowed.has(h.toUpperCase())) errs.push(`stray colour ${h}`);
+  if (/&(?!#?\w+;)/.test(s)) errs.push("unescaped &, the file will not render");
   if (!/<title>/.test(s) || !/<desc>/.test(s)) errs.push("missing title or desc");
   const vb = s.match(/viewBox="0 0 (\d+) (\d+)"/);
   if (!vb) errs.push("missing viewBox");

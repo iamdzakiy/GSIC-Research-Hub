@@ -32,6 +32,10 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
 import Navbar from "@/components/Navbar";
+import AdminNav, { hashToTab, tabToHash } from "@/components/admin/AdminNav";
+import AdminToday, { type QueueItem } from "@/components/admin/AdminToday";
+import LogoLoader from "@/components/hub/LogoLoader";
+import { apiFetch } from "@/lib/apiFetch";
 import EventEditor from "@/components/admin/EventEditor";
 import dynamic from "next/dynamic";
 import {
@@ -70,6 +74,7 @@ const OpportunityEditor = dynamic(() => import("@/components/admin/OpportunityEd
 const LinksManager = dynamic(() => import("@/components/admin/LinksManager"), { ssr: false });
 const GalleryManager = dynamic(() => import("@/components/admin/GalleryManager"), { ssr: false });
 const DataSyncPanel = dynamic(() => import("@/components/admin/DataSyncPanel"), { ssr: false });
+const GrowthPanel = dynamic(() => import("@/components/admin/GrowthPanel"), { ssr: false });
 const HubOpsPanel = dynamic(() => import("@/components/admin/HubOpsPanel"), { ssr: false });
 const OpportunityInbox = dynamic(() => import("@/components/admin/OpportunityInbox"), { ssr: false });
 const TestBuilder = dynamic(() => import("@/components/tests/TestBuilder"), { ssr: false });
@@ -95,7 +100,10 @@ export default function AdminDashboard() {
   });
   const [userFilter, setUserFilter] = useState({ faculty: "", majorCode: "", verified: "" });
 
-  const [activeTab, setActiveTab] = useState("tabEvents");
+  const [activeTab, setActiveTab] = useState("tabToday");
+  const [queue, setQueue] = useState<QueueItem[] | null>(null);
+  const [queueError, setQueueError] = useState("");
+  const [loadError, setLoadError] = useState(false);
   const [inboxKey, setInboxKey] = useState(0);
   const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
 
@@ -150,31 +158,54 @@ export default function AdminDashboard() {
     isAnnual: false,
   });
 
+  const loadQueue = async () => {
+    setQueueError("");
+    try {
+      const r = await apiFetch("/api/admin/today");
+      if (!r.ok) throw new Error();
+      setQueue(((await r.json()) as { queue: QueueItem[] }).queue);
+    } catch {
+      setQueueError("Could not check what is waiting.");
+    }
+  };
+
+  // The open screen lives in the URL hash, so reload, bookmarks and the back button all work.
+  const openTab = (id: string) => {
+    if (id !== activeTab) window.history.pushState(window.history.state, "", tabToHash(id));
+    setActiveTab(id);
+    window.scrollTo({ top: 0 });
+  };
   useEffect(() => {
-    loadData();
+    const sync = () => setActiveTab(hashToTab(window.location.hash) ?? "tabToday");
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
   }, []);
 
+  useEffect(() => {
+    if (!isAdmin) return;
+    void loadData();
+  }, [isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (isAdmin) void loadQueue();
+  }, [isAdmin, activeTab, inboxKey]);
+
+  const badges: Record<string, number> = {};
+  for (const q of queue ?? []) if (q.count) badges[q.tab] = (badges[q.tab] ?? 0) + q.count;
+
   const loadData = async () => {
-    try {
-      const [opps, curatedList, eventsList, testsList, docsList, speakersList, usersList] = await Promise.all([
-        getOpportunities(),
-        getCurated(),
-        getEvents(),
-        getTests(),
-        getDocuments(),
-        getSpeakers(),
-        getAllUsers(),
-      ]);
-      setOpportunities(opps as Opportunity[]);
-      setCurated(curatedList as CuratedOpportunity[]);
-      setEvents(eventsList as GSICEvent[]);
-      setTests(testsList as Test[]);
-      setDocuments(docsList as Document[]);
-      setSpeakers(speakersList as Speaker[]);
-      setUsers(usersList as UserProfile[]);
-    } catch (e) {
-      console.error("Firestore load error:", e);
-    }
+    // One failing list must not blank the others.
+    const results = await Promise.allSettled([
+      getOpportunities().then((l) => setOpportunities(l as Opportunity[])),
+      getCurated().then((l) => setCurated(l as CuratedOpportunity[])),
+      getEvents().then((l) => setEvents(l as GSICEvent[])),
+      getTests().then((l) => setTests(l as Test[])),
+      getDocuments().then((l) => setDocuments(l as Document[])),
+      getSpeakers().then((l) => setSpeakers(l as Speaker[])),
+      getAllUsers().then((l) => setUsers(l as UserProfile[])),
+    ]);
+    setLoadError(results.some((r) => r.status === "rejected"));
   };
 
   const showToast = (msg: string, type: "success" | "error" = "success") => {
@@ -231,6 +262,18 @@ export default function AdminDashboard() {
       showToast("Event deleted.");
     } catch (e) {
       showToast("Failed to delete event", "error");
+    }
+  };
+
+  /** Every delete asks first and says how it went. */
+  const confirmDelete = async (name: string, remove: () => Promise<unknown>) => {
+    if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+    try {
+      await remove();
+      await loadData();
+      showToast(`"${name}" deleted.`);
+    } catch {
+      showToast(`Could not delete "${name}". Try again.`, "error");
     }
   };
 
@@ -328,18 +371,7 @@ export default function AdminDashboard() {
     return opportunityDir === "asc" ? cmp : -cmp;
   });
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-16 h-16 rounded-2xl bg-brand-600 text-white hover:bg-brand-700 flex items-center justify-center text-white font-bold text-2xl mx-auto mb-4 animate-pulse">
-            G
-          </div>
-          <div className="text-white/60 font-body">Loading GSIC Hub...</div>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <LogoLoader label="Loading admin" />;
 
   if (!isAdmin) {
     return (
@@ -367,7 +399,7 @@ export default function AdminDashboard() {
               <span className="text-brand-700">Admin Dashboard</span>
             </h1>
             <p className="text-sm text-white/40 mt-1 font-body">
-              Manage events, opportunities, registrations, and admin accounts
+              Review what is waiting, then keep the hub current
             </p>
           </div>
           <button
@@ -378,35 +410,16 @@ export default function AdminDashboard() {
           </button>
         </div>
 
-        <div className="flex flex-wrap gap-1 mb-6 border-b border-white/5 pb-4 text-sm">
-          {[
-            { id: "tabEvents", label: "Events" },
-            { id: "tabOpps", label: "Opportunities" },
-            { id: "tabInbox", label: "Inbox" },
-            { id: "tabSpeakers", label: "Speakers" },
-            { id: "tabUsers", label: "Users" },
-            { id: "tabTests", label: "Tests" },
-            { id: "tabResults", label: "Results" },
-            { id: "tabDocs", label: "Documents" },
-            { id: "tabLinks", label: "Links" },
-            { id: "tabGallery", label: "Gallery" },
-            { id: "tabBlog", label: "Blog" },
-            { id: "tabSync", label: "Data Sync" },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3 py-1.5 rounded-lg transition ${
-                activeTab === tab.id
-                  ? "bg-brand-600/30 border border-brand-600/40 font-medium"
-                  : "hover:bg-white/5"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
+        <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
+        <AdminNav active={activeTab} onSelect={openTab} badges={badges} />
+        <div className="min-w-0">
+        {loadError && (
+          <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+            <span>Some admin data did not load, so the lists below may be empty or old.</span>
+            <button type="button" onClick={() => void loadData()} className="font-semibold underline">Try again</button>
+          </div>
+        )}
+        {activeTab === "tabToday" && <AdminToday queue={queue} error={queueError} onOpen={openTab} onRetry={() => void loadQueue()} />}
         {activeTab === "tabEvents" && (
           <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
             <div className="glass rounded-2xl p-6 md:p-8">
@@ -599,7 +612,7 @@ export default function AdminDashboard() {
                           <td className="py-2 font-medium">{opp.title}</td>
                           <td className="py-2">{getTypeLabel(opp.type)}</td>
                           <td className="py-2">{opp.organizer}</td>
-                          <td className={`py-2 ${deadlineColor}`}>{opp.deadline} <span className="text-xs">({daysLeft} days)</span></td>
+                          <td className={`py-2 ${deadlineColor}`}>{new Date(opp.deadline).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" })} <span className="text-xs">({daysLeft > 0 ? `${daysLeft} days left` : "closed"})</span></td>
                           <td className="py-2">{opp.status}</td>
                           <td className="py-2">
                             <div className="flex flex-wrap gap-1">
@@ -611,8 +624,8 @@ export default function AdminDashboard() {
                           <td className="py-2 text-xs text-white/60">{opp.cpName} · {opp.cpContact}</td>
                           <td className="py-2 flex gap-2">
                             <button onClick={() => openOppEditor(opp)} className="text-xs bg-brand-600/30 px-2 py-1 rounded hover:bg-brand-600/50">Edit</button>
-                            <button onClick={async () => { opp.status = opp.status === "active" ? "archived" : "active"; await updateOpportunity(opp.id, { status: opp.status }); loadData(); }} className="text-xs bg-white/10 px-2 py-1 rounded hover:bg-white/20">Toggle</button>
-                            <button onClick={async () => { await deleteOpportunity(opp.id); loadData(); }} className="text-xs text-red-400 hover:text-red-300">Delete</button>
+                            <button onClick={async () => { const next = opp.status === "active" ? "archived" : "active"; try { await updateOpportunity(opp.id, { status: next }); showToast(next === "active" ? `"${opp.title}" is active again.` : `"${opp.title}" archived.`); } catch { showToast("Could not change the status. Try again.", "error"); } await loadData(); }} className="text-xs bg-white/10 px-2 py-1 rounded hover:bg-white/20">{opp.status === "active" ? "Archive" : "Reactivate"}</button>
+                            <button onClick={() => void confirmDelete(opp.title, () => deleteOpportunity(opp.id))} className="text-xs text-red-400 hover:text-red-300">Delete</button>
                           </td>
                         </tr>
                       );
@@ -733,7 +746,7 @@ export default function AdminDashboard() {
                         <span className="text-sm font-medium block truncate">{c.title}</span>
                         <span className="text-[10px] text-white/30">Opens {c.monthOpen}</span>
                       </div>
-                      <button onClick={async () => { await deleteCurated(c.id); loadData(); }} className="text-xs text-red-400 hover:text-red-300">
+                      <button onClick={() => void confirmDelete(c.title, () => deleteCurated(c.id))} className="text-xs text-red-400 hover:text-red-300">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -747,6 +760,8 @@ export default function AdminDashboard() {
         {activeTab === "tabInbox" && (
           <OpportunityInbox refreshKey={inboxKey} onEdit={(draft) => { setEditingOpp(draft as never); setOppEditorKey((k) => k + 1); setOppEditorOpen(true); }} />
         )}
+
+        {activeTab === "tabGrowth" && <GrowthPanel onReviewStories={() => openTab("tabBlog")} />}
 
         {activeTab === "tabSpeakers" && (
           <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
@@ -812,7 +827,7 @@ export default function AdminDashboard() {
 
                 <div className="space-y-3">
                   {speakers.length === 0 ? (
-                    <div className="text-center py-8 text-white/30">No speakers yet. Add one above!</div>
+                    <div className="text-center py-8 text-white/30">No speakers yet. Add the first one with the form.</div>
                   ) : (
                     speakers.map((s) => (
                       <div key={s.id} className="flex items-center justify-between bg-white/5 p-3 rounded-xl">
@@ -829,7 +844,7 @@ export default function AdminDashboard() {
                           <button onClick={async () => { await updateSpeaker(s.id, { isActive: !s.isActive }); loadData(); }} className={`text-xs px-2 py-1 rounded ${s.isActive ? "bg-mint-600/20 text-mint-400" : "bg-white/10 text-white/40"}`}>
                             {s.isActive ? "Active" : "Inactive"}
                           </button>
-                          <button onClick={async () => { await deleteSpeaker(s.id); loadData(); }} className="text-xs text-red-400 hover:text-red-300">
+                          <button onClick={() => void confirmDelete(s.name, () => deleteSpeaker(s.id))} className="text-xs text-red-400 hover:text-red-300">
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
@@ -963,7 +978,7 @@ export default function AdminDashboard() {
                         <span className="text-sm font-medium block truncate">{doc.title}</span>
                         <span className="text-[10px] text-white/30">{doc.type} · {doc.url}</span>
                       </div>
-                      <button onClick={async () => { await deleteDocument(doc.id); loadData(); }} className="text-xs text-red-400 hover:text-red-300">
+                      <button onClick={() => void confirmDelete(doc.title, () => deleteDocument(doc.id))} className="text-xs text-red-400 hover:text-red-300">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -998,7 +1013,8 @@ export default function AdminDashboard() {
             <DataSyncPanel />
           </m.div>
         )}
-
+        </div>
+        </div>
       </main>
 
       {/* Opportunity Editor */}
@@ -1023,8 +1039,7 @@ export default function AdminDashboard() {
         />
       )}
       {toast && (
-        <div className={`fixed bottom-6 right-6 px-6 py-3.5 rounded-2xl glass border ${toast.type === "success" ? "border-mint" : "border-red-400"} text-white font-medium z-50 shadow-2xl backdrop-blur-xl flex items-center gap-2`}>
-          <span>{toast.type === "success" ? "" : ""}</span>
+        <div role="status" className={`fixed bottom-6 right-6 px-6 py-3.5 rounded-2xl glass border ${toast.type === "success" ? "border-mint" : "border-red-400"} text-white font-medium z-50 shadow-2xl backdrop-blur-xl flex items-center gap-2`}>
           {toast.msg}
         </div>
       )}

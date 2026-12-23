@@ -33,7 +33,7 @@ export function ScrollStory({ chapters }: { chapters: Chapter[] }) {
   const c = chapters[i]!;
   const y = reduce ? 0 : 22;
   return (
-    <section ref={track} style={{ height: `${chapters.length * 90 + 40}svh` }} className="relative bg-navy text-white" aria-label="How GSIC Hub works">
+    <section ref={track} style={{ height: `${chapters.length * 50 + 60}svh` }} className="relative bg-navy text-white" aria-label="How GSIC Hub works">
       <div className="sticky top-16 flex h-[calc(100svh-4rem)] items-center overflow-hidden">
         <div className="bp-grid-dark absolute inset-0 opacity-70" aria-hidden="true" />
         <m.div aria-hidden="true" style={{ left: glow }} className="pointer-events-none absolute -top-40 h-80 w-80 -translate-x-1/2 rounded-full bg-mint/15 blur-3xl" />
@@ -98,19 +98,19 @@ function StackCard({ item, index, total }: { item: StackItem; index: number; tot
   const scale = useTransform(scrollYProgress, [0, 1], [1, reduce || index === total - 1 ? 1 : 0.92]);
   const dim = useTransform(scrollYProgress, [0, 1], [0, reduce || index === total - 1 ? 0 : 0.35]);
   return (
-    <div ref={ref} className="sticky" style={{ top: `${4.5 + index * 0.75}rem` }}>
-      <m.article style={{ scale }} className={cn("relative origin-top overflow-hidden rounded-3xl border p-6 shadow-pop sm:p-10", TONE[item.tone])}>
-        <m.div aria-hidden="true" style={{ opacity: dim }} className="pointer-events-none absolute inset-0 bg-black" />
-        <div className="relative grid min-h-[22rem] gap-8 sm:min-h-[26rem] lg:grid-cols-[1.2fr_1fr] lg:items-end">
+    <div ref={ref} className="w-[82%] shrink-0 snap-start sm:sticky sm:w-auto" style={{ top: `${4.5 + index * 0.75}rem` }}>
+      <m.article style={{ scale }} className={cn("relative h-full origin-top overflow-hidden rounded-3xl border p-6 shadow-pop sm:p-10", TONE[item.tone])}>
+        <m.div aria-hidden="true" style={{ opacity: dim }} className="pointer-events-none absolute inset-0 hidden bg-black sm:block" />
+        <div className="relative grid h-full gap-8 sm:min-h-[20rem] lg:grid-cols-[1.2fr_1fr] lg:items-end">
           <div className="flex h-full flex-col justify-between">
             <p className="label-mono opacity-70">{String(index + 1).padStart(2, "0")} · {item.kicker}</p>
             <div>
-              <h3 className="mt-10 font-display text-4xl font-bold leading-[1.02] tracking-tight sm:text-6xl">{item.title}</h3>
+              <h3 className="mt-8 font-display text-2xl font-bold leading-[1.05] tracking-tight sm:mt-10 sm:text-5xl">{item.title}</h3>
               <p className="mt-4 max-w-md text-base leading-7 opacity-80">{item.body}</p>
               <Link href={item.href} className="press mt-6 inline-flex h-11 items-center gap-2 px-0 text-sm font-semibold underline decoration-2 underline-offset-8">{item.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
             </div>
           </div>
-          <ul className="flex flex-wrap content-end gap-2 lg:justify-end" aria-hidden="true">
+          <ul className="hidden flex-wrap content-end sm:flex gap-2 lg:justify-end" aria-hidden="true">
             {item.chips.map((t, k) => (
               <m.li key={t} initial={{ opacity: 0, y: reduce ? 0 : 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-20%" }} transition={{ delay: k * 0.07, duration: 0.4 }}
                 className={cn("rounded-full border px-4 py-2 text-sm font-medium backdrop-blur-sm", CHIP[item.tone])}>{t}</m.li>
@@ -122,10 +122,10 @@ function StackCard({ item, index, total }: { item: StackItem; index: number; tot
   );
 }
 
-/** Cards pin in turn. Give the wrapper normal page flow: each card's height plus the stagger is what you scroll through. */
+/** A swipe rail on phones. From 640 px up, cards pin in turn. Give the wrapper normal page flow: each card's height plus the stagger is what you scroll through. */
 export function StackCards({ items }: { items: StackItem[] }) {
   return (
-    <div className="space-y-[18vh] pb-[8vh]">
+    <div className="rail -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-6 sm:mx-0 sm:block sm:space-y-[8vh] sm:overflow-visible sm:px-0 sm:pb-[6vh]">
       {items.map((it, i) => <StackCard key={it.href} item={it} index={i} total={items.length} />)}
     </div>
   );

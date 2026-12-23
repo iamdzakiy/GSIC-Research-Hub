@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/ViewTransitions";
 import { Clock } from "lucide-react";
 import TagBadge from "@/components/portal/TagBadge";
 import { excerptOf, formatDateLong, readingTimeMinutes } from "@/lib/content";
@@ -8,19 +8,19 @@ export default function BlogCard({ post }: { post: BlogListItem }) {
   const rt = readingTimeMinutes(post.content);
   const author = post.author?.name || "GSIC Team";
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300">
+    <article data-vt-card className="group h-full relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300">
       {post.coverImage ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={post.coverImage} alt="" loading="lazy" className="aspect-[16/9] w-full border-b border-slate-200 object-cover" />
+        <img data-vt="cover" src={post.coverImage} alt="" loading="lazy" className="aspect-[16/9] w-full border-b border-slate-200 object-cover" />
       ) : (
         <div className="aspect-[16/9] w-full border-b border-slate-200 bg-brand-50" aria-hidden="true" />
       )}
       <div className="flex flex-1 flex-col p-5">
         <h2 className="text-base font-semibold leading-snug tracking-tight text-slate-900 font-heading">
           {/* stretched link: whole card clickable while tag links stay independent */}
-          <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0 group-hover:text-brand-700 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-brand-600 focus-visible:after:rounded-xl">
+          <TransitionLink href={`/blog/${post.slug}`} className="after:absolute after:inset-0 group-hover:text-brand-700 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-brand-600 focus-visible:after:rounded-xl">
             {post.title}
-          </Link>
+          </TransitionLink>
         </h2>
         <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">{excerptOf(post)}</p>
 

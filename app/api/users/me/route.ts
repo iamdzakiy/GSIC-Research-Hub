@@ -25,6 +25,8 @@ export const DELETE = withErrorHandler(async (request: Request) => {
     await tx.teamCall.updateMany({ where: { ownerId: me.id, status: "open" }, data: { status: "closed" } });
     await tx.teamApplication.updateMany({ where: { applicantId: me.id, status: "pending" }, data: { status: "withdrawn" } });
     await tx.notification.deleteMany({ where: { userId: me.id } });
+    // Stories carry the person's name and words: they go with the account.
+    await tx.blogPost.deleteMany({ where: { authorId: me.id, series: "Cerita Lolos" } });
     await tx.savedOpportunity.deleteMany({ where: { userId: me.id } });
     await tx.eventInterest.deleteMany({ where: { userId: me.id } });
     await tx.user.update({

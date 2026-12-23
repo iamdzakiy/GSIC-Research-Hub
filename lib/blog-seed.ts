@@ -30,7 +30,10 @@ function load(dir: string, file: string): { slug: string; data: Seeded; extra: {
   };
 }
 
-export async function seedBlog(prisma: PrismaClient, { dry = false, force = false }: { dry?: boolean; force?: boolean } = {}) {
+/** Slugs of every article that ships with the code. */
+export const builtInSlugs = (): string[] => DIRS.flatMap((dir) => readdirSync(dir).filter((f) => f.endsWith(".md")).map((file) => load(dir, file).slug));
+
+export async function seedBlog(prisma: PrismaClient, { dry = false, force = false, createOnly = false }: { dry?: boolean; force?: boolean; createOnly?: boolean } = {}) {
   const author = await prisma.user.findFirst({ where: { role: "admin" }, orderBy: { createdAt: "asc" }, select: { id: true } });
   if (!author) throw new Error("No admin user found. Create one first, then run this again.");
   const files = DIRS.flatMap((dir) => readdirSync(dir).filter((f) => f.endsWith(".md")).sort().map((file) => ({ dir, file })));
@@ -44,6 +47,7 @@ export async function seedBlog(prisma: PrismaClient, { dry = false, force = fals
       if (!dry) await prisma.blogPost.create({ data: { ...data, ...extra, slug, lang: "id", status: "published", publishedAt: new Date(), authorId: author.id, seedHash: hash } });
       out.created.push(slug); continue;
     }
+    if (createOnly) { out.unchanged.push(slug); continue; }
     const currentHash = hashOf({ title: cur.title, excerpt: cur.excerpt, content: cur.content, tags: cur.tags, coverImage: cur.coverImage, series: cur.series, seriesOrder: cur.seriesOrder });
     if (cur.seedHash === hash && currentHash === hash && cur.lang === "id") { out.unchanged.push(slug); continue; }
     const editedByAdmin = !cur.seedHash || currentHash !== cur.seedHash;

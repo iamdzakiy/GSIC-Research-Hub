@@ -148,7 +148,7 @@ export default function SettingsClient() {
   const toggleCat = (id: string) => setHub((h) => ({ ...h, competitionInterests: h.competitionInterests.includes(id) ? h.competitionInterests.filter((x) => x !== id) : h.competitionInterests.length >= 8 ? h.competitionInterests : [...h.competitionInterests, id] }));
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[11rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[11rem_minmax(0,1fr)]">
       <nav aria-label="Settings sections" className="lg:sticky lg:top-24 lg:self-start">
         <ul className="flex gap-1 overflow-x-auto lg:flex-col">
           {NAV.map(([id, l]) => <li key={id}><a href={`#${id}`} className="block whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-ink-2 hover:bg-white hover:text-ink">{l}</a></li>)}
