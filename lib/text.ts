@@ -86,6 +86,10 @@ export const T = {
     title: "Reading",
     intro: "Read these while you prepare your proposal: one article per episode, a guide and two companions. Articles are in Bahasa Indonesia.",
   },
+  sandboxReading: {
+    title: "Post-session reading",
+    intro: "Keep the discussion going: a guide to the Pulau Lentera case and one article per discipline. Articles are in Bahasa Indonesia.",
+  },
   calendar: {
     ics: "Download .ics",
   },

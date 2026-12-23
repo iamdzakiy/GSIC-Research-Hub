@@ -2,17 +2,17 @@ import Link from "next/link";
 import { getSeriesParts, BOOTCAMP_SERIES, episodeFromSlug } from "@/lib/blog-series";
 import { T } from "@/lib/text";
 
-/** T.materials.title on the Bootcamp page: one link per article in the series, episodes marked. */
-export default async function Materi({ tone = "light" }: { tone?: "light" | "ink" }) {
-  const parts = await getSeriesParts(BOOTCAMP_SERIES).catch(() => []);
+/** Reading list on a program page: one link per article in the series, Bootcamp episodes marked. */
+export default async function Materi({ tone = "light", series = BOOTCAMP_SERIES, title = T.materials.title, intro = T.materials.intro }: { tone?: "light" | "ink"; series?: string; title?: string; intro?: string }) {
+  const parts = await getSeriesParts(series).catch(() => []);
   if (parts.length === 0) return null;
   return (
     <section aria-labelledby="materi">
-      <h2 id="materi" className={`font-display text-xl font-bold ${tone === "ink" ? "text-ink" : "text-slate-900"}`}>{T.materials.title}</h2>
-      <p className="mt-2 text-sm text-slate-600">{T.materials.intro}</p>
+      <h2 id="materi" className={`font-display text-xl font-bold ${tone === "ink" ? "text-ink" : "text-slate-900"}`}>{title}</h2>
+      <p className="mt-2 text-sm text-slate-600">{intro}</p>
       <ol className="mt-4 divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
         {parts.map((p, i) => {
-          const ep = episodeFromSlug(p.slug);
+          const ep = series === BOOTCAMP_SERIES ? episodeFromSlug(p.slug) : null;
           return (
             <li key={p.slug}>
               <Link href={`/blog/${p.slug}`} className="flex min-h-14 items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600">
