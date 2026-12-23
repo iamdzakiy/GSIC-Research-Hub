@@ -9,6 +9,8 @@ import { formatPlace } from "@/lib/opportunity-config";
 import { stripToText } from "@/lib/content";
 import Prose from "@/components/portal/Prose";
 import SaveButton from "@/components/portal/detail/SaveButton";
+import ActionBar from "@/components/portal/detail/ActionBar";
+import { BackLink } from "@/components/motion/ViewTransitions";
 import OppPanel from "@/components/discovery/OppPanel";
 import TrackedLink from "@/components/discovery/TrackedLink";
 import Countdown from "@/components/hub/Countdown";
@@ -31,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const team = (min: number | null, max: number | null) => (max === 1 ? "Individual" : min && max ? (min === max ? `${max} people` : `${min} to ${max} people`) : max ? `Up to ${max}` : null);
 
 export default async function CompetitionPage({ params }: Props) {
-  const c = await getCompetition(decodeURIComponent(params.slug)).catch(() => null);
+  const c = await getCompetition(decodeURIComponent(params.slug)); // a database error goes to error.tsx, not to "not found"
   if (!c) notFound();
   const posts = await postsForCompetition(c.id).catch(() => []);
   const closed = closesLabel(c.deadline).closed;
@@ -55,7 +57,7 @@ export default async function CompetitionPage({ params }: Props) {
         <div className="bp-grid-dark absolute inset-0" aria-hidden="true" />
         <CampusSilhouette draw className="pointer-events-none absolute -bottom-1 right-0 hidden w-[560px] text-brand-400/40 md:block" strokeWidth={1.2} />
         <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6">
-          <Link href="/competitions" className="inline-flex items-center gap-1 text-sm text-slate-300 hover:text-white"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Competitions</Link>
+          <BackLink href="/competitions" className="inline-flex min-h-11 items-center gap-1 text-sm text-slate-300 hover:text-white md:min-h-0"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Competitions</BackLink>
           <div className="rise mt-6 flex flex-wrap items-center gap-2">
             {c.category && <span className="label-mono rounded bg-mint px-1.5 py-0.5 text-navy">{categoryLabel(c.category)}</span>}
             <span className="text-sm text-slate-300">{c.organizer}</span>
@@ -65,7 +67,7 @@ export default async function CompetitionPage({ params }: Props) {
           <p className="mt-6 text-lg"><Countdown deadline={c.deadline} className="!text-white" /></p>
           <div className="mt-6 flex flex-wrap gap-2">
             {c.link && !closed ? (
-              <TrackedLink slug={c.slug} href={c.link} target="_blank" rel="noopener noreferrer" className={`${btnPrimary} bg-mint text-navy hover:bg-mint-300`}>Register <ExternalLink className="h-4 w-4" aria-hidden="true" /></TrackedLink>
+              <TrackedLink slug={c.slug} href={c.link} target="_blank" rel="noopener noreferrer" className={btnPrimary.replace("bg-brand-600", "bg-mint").replace("text-white", "text-navy").replace("hover:bg-brand-700", "hover:bg-mint-300")}>Register <ExternalLink className="h-4 w-4" aria-hidden="true" /></TrackedLink>
             ) : (
               <span className="inline-flex h-11 items-center rounded-lg bg-white/10 px-5 text-sm font-medium text-slate-300">{closed ? "Registration closed" : "Link coming soon"}</span>
             )}
@@ -123,6 +125,7 @@ export default async function CompetitionPage({ params }: Props) {
           )}
         </aside>
       </div>
+      <ActionBar id={c.id} slug={c.slug} next={`/competitions/${c.slug}`} link={c.link} applyLabel="Register" unavailable={closed ? "Registration closed" : null} />
     </main>
   );
 }

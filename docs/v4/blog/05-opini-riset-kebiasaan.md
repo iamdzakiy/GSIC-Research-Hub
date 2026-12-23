@@ -1,7 +1,7 @@
 ---
 slug: opini-riset-itu-kebiasaan
-title: "Opini: Riset Itu Kebiasaan, Bukan Acara Tahunan"
-excerpt: "Kalau riset hanya hidup di musim proposal, wajar kalau terasa berat. Sebuah usul untuk memulai lebih kecil dan lebih sering."
+title: "Opini: Riset Kita Terlalu Musiman"
+excerpt: "Setiap tahun polanya sama: pengumuman hibah keluar, grup ramai, begadang, lalu sunyi. Redaksi mengusulkan satuan kerja yang jauh lebih kecil."
 tags: [Opini, Riset, PKM]
 series: Kolom Opini
 seriesOrder: 1
@@ -9,22 +9,30 @@ cover: /blog/gsic/cover-opini.svg
 byline: Redaksi GSIC Research
 ---
 
-*Kolom opini. Isinya pandangan redaksi, bukan sikap resmi ITB.*
+*Kolom opini. Isinya pandangan redaksi dan tidak mewakili sikap ITB.*
 
-Ada pola yang akrab. Pengumuman hibah keluar, grup ramai, tim terbentuk dalam seminggu, lalu semua begadang menjelang tenggat. Setelah itu sunyi sampai tahun depan.
+Di Student Research Program GSIC 2025, 43 dari 69 entri masuk pada tiga jam terakhir sebelum tenggat. Kami yang mengelola formulirnya, jadi angka itu terasa cukup pribadi. Kami yakin sebagian dari tim itu punya ide yang lebih baik daripada yang sempat mereka tulis.
 
-Menurut kami, masalahnya bukan mahasiswa kurang pintar atau kurang niat. Riset yang cuma dikerjakan saat ada tenggat tidak sempat matang. Masalah belum diamati, pembimbing baru dihubungi belakangan, dan tim belum pernah berdebat sehat.
+Gampang menyebutnya malas. Kami tidak percaya itu. Orang yang mengejar unggahan jam sebelas malam jelas mau. Yang tidak mereka punya adalah minggu-minggu sebelumnya.
 
-## Usul kami: kecilkan unitnya
+Riset di kampus kita berjalan mengikuti musim. Pengumuman hibah keluar, grup ramai, tim terbentuk dalam seminggu dari siapa yang sedang online. Masalahnya dicari belakangan, supaya cocok dengan skema. Dosen pembimbing dihubungi saat formulir sudah meminta namanya. Begitu tenggat lewat, grup itu sunyi, dan tahun depan orang baru memulai semuanya dari nol.
 
-- **Satu jam seminggu** untuk membaca satu artikel dan menulis tiga kalimat: apa temuannya, apa batasnya, apa pertanyaanku.
-- **Satu kunjungan sebulan** ke orang yang mengalami masalah.
-- **Satu cerita gagal** yang dibagikan, supaya gagal tidak terasa memalukan.
+Dalam ritme seperti ini, tahap yang paling menentukan justru yang tidak kebagian waktu. Mengamati masalah sampai bosan. Bertanya ke orang yang mengalaminya. Berdebat dengan anggota tim sampai ada yang mengalah dengan alasan yang benar.
 
-## Keberatan yang masuk akal
+## Satu jam, setiap minggu
 
-"Kami sudah sibuk." Benar. Karena itu satuannya satu jam, bukan satu proyek. "Tanpa dana, percuma." Sebagian riset memang butuh dana, tetapi merumuskan masalah hampir tidak butuh apa-apa selain waktu dan rasa ingin tahu. Usul ini juga belum kami uji. Ia hipotesis, dan sebaiknya diperlakukan begitu.
+Usul kami sederhana sampai agak memalukan untuk ditulis di kolom opini: satu jam seminggu, di luar musim proposal. Baca satu artikel penelitian, lalu tulis tiga kalimat tentang apa yang ditemukan, di mana batasnya, dan apa yang membuatmu penasaran. Simpan di satu dokumen yang sama. Setelah satu semester ada sekitar lima belas catatan, dan memilih topik jadi urusan membuka dokumen itu, sesuatu yang bisa selesai dalam satu sore.
 
-Aturan terbaru sudah membuka ruang bagi bentuk tugas akhir selain skripsi ([baca di sini](/blog/kebijakan-tugas-akhir-permen-39-2025)). Ruang itu baru berguna kalau kita sudah terbiasa bertanya jauh sebelum semester terakhir.
+Sebulan sekali, ganti jam membaca itu dengan menemui seseorang. Petugas kantin, laboran, pengurus bank sampah di RW sebelah. Pertanyaan riset yang kuat sering datang dari orang yang kesal pada sesuatu setiap hari.
 
-Punya pandangan berbeda? Kirim tulisanmu. Kolom ini lebih berguna kalau ada yang membantah.
+## Keberatannya pasti ada
+
+"Mana sempat." Kami juga kuliah dan rapat, jadi kami tahu rasanya. Karena itu satuannya satu jam. Kalau satu jam pun terlalu berat di minggu UTS, lewatkan saja dan lanjut minggu depan.
+
+"Tanpa dana percuma." Sebagian riset memang butuh alat dan uang. Merumuskan masalah hampir tidak butuh keduanya, dan di situlah kebanyakan proposal lemah.
+
+Keberatan yang belum bisa kami jawab: kami tidak punya bukti bahwa usul ini berhasil. Belum ada yang mengujinya di sini, termasuk kami. Kalau himpunanmu mau mencobanya satu semester dan mencatat hasilnya, kami ingin tahu, termasuk kalau ternyata tidak ada bedanya.
+
+Sekarang ada alasan tambahan untuk memulai lebih awal. Aturan pendidikan tinggi yang baru membuka ruang untuk tugas akhir berbentuk prototipe dan proyek, [termasuk yang dikerjakan berkelompok](/blog/kebijakan-tugas-akhir-permen-39-2025). Ruang itu akan dipakai oleh mahasiswa yang di semester lima sudah tahu apa yang mau ia kerjakan.
+
+Tidak setuju? Tulis bantahanmu dan kirim ke tim GSIC Research. Kolom ini terbuka untuk itu.

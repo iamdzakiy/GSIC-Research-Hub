@@ -1,8 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { supabase } from "@/lib/supabaseClient";
-import { User } from "@supabase/supabase-js";
+import type { User } from "@supabase/supabase-js";
 import { UserProfile } from "@/lib/types";
 import { ensureProfile, getUserProfile } from "@/services/userService";
 
@@ -47,12 +46,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      // Defer: supabase-js must not be called inside this callback.
-      setTimeout(() => void loadProfile(session?.user ?? null), 0);
-    });
-    supabase.auth.getSession().then(({ data: { session } }) => loadProfile(session?.user ?? null));
-    return () => listener?.subscription.unsubscribe();
+    let active = true;
+    let stop = () => {};
+    // Loaded after the page is on screen: supabase-js is the largest script here and most visitors only read.
+    import("@/lib/supabaseClient").then(({ supabase }) => {
+      if (!active) return;
+      const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+        // Defer: supabase-js must not be called inside this callback.
+        setTimeout(() => void loadProfile(session?.user ?? null), 0);
+      });
+      stop = () => listener?.subscription.unsubscribe();
+      return supabase.auth.getSession().then(({ data: { session } }) => loadProfile(session?.user ?? null));
+    }).catch((e) => { console.error("Auth load error:", e); if (active) setLoading(false); });
+    return () => { active = false; stop(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

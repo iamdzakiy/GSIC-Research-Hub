@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/ViewTransitions";
 import { CalendarDays, GraduationCap, MapPin, Users, Wallet } from "lucide-react";
 import { cn } from "@/lib/cn";
 import StatusBadge from "@/components/portal/StatusBadge";
@@ -8,6 +8,7 @@ import EligibilityChip from "@/components/discovery/EligibilityChip";
 import { SCOPE_LABEL, daysLeft, formatPeriod } from "@/lib/opportunity-status";
 import { FUNDING_SHORT, MODE_SHORT, formatPlace, typeLabel } from "@/lib/opportunity-config";
 import type { ListingItem } from "@/lib/opportunity-sort";
+import { detailHref } from "@/lib/dashboard";
 
 function initials(name: string): string {
   return name.replace(/\(.*?\)/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
@@ -26,11 +27,12 @@ export default function ListingCard({ item, compact = false }: { item: ListingIt
   const closed = item.status === "closed";
   const remaining = daysLeft(item.deadline);
   const benefits = (item.benefitCategories.length ? item.benefitCategories : item.benefits).slice(0, 4);
-  const href = `/opportunities/${item.slug || item.id}`;
+  const href = detailHref(item.type, item.slug || item.id);
   const place = formatPlace(item.city, item.country) ?? (item.attendanceMode ? MODE_SHORT[item.attendanceMode] : null);
 
   return (
     <article
+      data-vt-card
       className={cn(
         "grid gap-5 rounded-xl border border-slate-200 bg-white p-5 sm:p-6 md:grid-cols-[1fr_15rem]",
         "lift hover:border-slate-300",
@@ -44,8 +46,8 @@ export default function ListingCard({ item, compact = false }: { item: ListingIt
           <EligibilityChip listing={{ levels: item.levels, fieldsOfStudy: item.fieldsOfStudy ?? [], minGpa: item.minGpa }} />
           <StatusBadge status={item.status} className="ml-auto md:hidden" />
         </div>
-        <h2 className="text-lg font-semibold leading-snug tracking-tight text-slate-900 font-heading">
-          <Link href={href} className="hover:text-brand-700 focus-visible:underline focus-visible:outline-none">{item.title}</Link>
+        <h2 data-vt="title" className="text-lg font-semibold leading-snug tracking-tight text-slate-900 font-heading">
+          <TransitionLink href={href} className="hover:text-brand-700 focus-visible:underline focus-visible:outline-none">{item.title}</TransitionLink>
         </h2>
 
         <div className="mt-2.5 flex items-center gap-2 text-sm">
@@ -88,16 +90,16 @@ export default function ListingCard({ item, compact = false }: { item: ListingIt
         )}
         <div className="mt-auto flex items-center justify-end gap-2">
         <SaveButton opportunityId={item.id} next={href} compact />
-        <Link
+        <TransitionLink
           href={href}
           className={cn(
-            "inline-flex h-10 flex-1 items-center justify-center rounded-lg px-5 text-sm font-medium md:flex-none",
+            "inline-flex h-11 flex-1 items-center justify-center rounded-lg px-5 text-sm font-medium md:flex-none",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2",
             closed ? "border border-slate-300 bg-white text-slate-600 hover:bg-slate-100" : "bg-brand-600 text-white hover:bg-brand-700"
           )}
         >
           View details
-        </Link>
+        </TransitionLink>
         </div>
       </div>
     </article>

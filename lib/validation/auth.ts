@@ -1,6 +1,7 @@
 // Shared by the client forms AND the API routes (single source of truth).
 import { z } from "zod";
-import { lineIdSchema, linkedinSchema, profileFields, whatsappSchema, refineFacultyMajor, refineNim } from "@/lib/validation/profile";
+import { isItb, parseNim } from "@/lib/nim";
+import { refineNim, whatsappSchema } from "@/lib/validation/profile";
 
 export const emailSchema = z
   .string({ required_error: "Email is required" })
@@ -23,31 +24,21 @@ export const nameSchema = z
   .min(2, "Name must be at least 2 characters")
   .max(80, "Name must be at most 80 characters");
 
-const accountFields = z.object({ name: nameSchema, email: emailSchema, password: passwordSchema, confirm: z.string({ required_error: "Repeat your password" }) });
-const refineConfirm = (d: { password: string; confirm: string }, ctx: z.RefinementCtx) => {
-  if (d.password !== d.confirm) ctx.addIssue({ code: "custom", path: ["confirm"], message: "Passwords do not match" });
-};
+/** Everything sign-up asks for. Faculty, major and intake year come from the NIM; the rest is asked when a feature needs it. */
+const signupFields = z.object({
+  name: nameSchema, email: emailSchema, password: passwordSchema,
+  institution: z.string().trim().min(2, "Enter your university").max(80).default("ITB"),
+  nim: z.string({ required_error: "Enter your NIM" }).trim().max(30, "That is too long"),
+  whatsapp: whatsappSchema,
+});
+export const registerSchema = signupFields.superRefine((d, ctx) => refineNim(d, ctx, true));
 
-/** Step 1 of sign-up (account). `confirm` is checked here and on the server, never stored. */
-export const accountSchema = accountFields.superRefine(refineConfirm);
-
-/** Step 2 of sign-up (profile). Faculty, major, NIM, LinkedIn, WhatsApp and ID Line are required here; everything else is optional. */
-export const signupProfileSchema = profileFields
-  .pick({ faculty: true, major: true, year: true, nim: true, whatsapp: true, skills: true, softSkills: true, interests: true, preferredRole: true, pkmRole: true, fields: true, institution: true, githubUrl: true, lineId: true })
-  .extend({
-    faculty: z.string({ required_error: "Choose your faculty or school" }).trim().min(1, "Choose your faculty or school"),
-    major: z.string({ required_error: "Choose your major" }).trim().min(1, "Choose your major"),
-    institution: z.string({ required_error: "Enter your university" }).trim().min(2, "Enter your university").max(80),
-    nim: z.string({ required_error: "Enter your NIM" }).trim().min(1, "Enter your NIM").max(30),
-    linkedinUrl: linkedinSchema,
-    whatsapp: whatsappSchema,
-    lineId: lineIdSchema,
-  });
-
-/** Step 2 on its own (profile). Used while the account step may hold no password, for example after a draft is restored. */
-export const profileStepSchema = signupProfileSchema.superRefine((d, ctx) => { refineFacultyMajor(d, ctx); refineNim(d, ctx, true); });
-
-export const registerSchema = accountFields.merge(signupProfileSchema).superRefine((d, ctx) => { refineConfirm(d, ctx); refineFacultyMajor(d, ctx); refineNim(d, ctx, true); });
+/** What an ITB NIM already says about its owner. */
+export function profileFromNim(institution: string, nim: string): { faculty?: string; major?: string; year?: number } {
+  if (!isItb(institution)) return {};
+  const n = parseNim(nim);
+  return n.valid ? { faculty: n.faculty, major: n.major, year: n.intakeYear ?? undefined } : {};
+}
 export const signInSchema = z.object({ email: emailSchema, password: z.string().min(1, "Password is required") });
 export const emailOnlySchema = z.object({ email: emailSchema });
 export const resetPasswordSchema = z

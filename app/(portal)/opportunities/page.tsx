@@ -1,3 +1,4 @@
+import SwipeLink from "@/components/hub/SwipeLink";
 import { redirect } from "next/navigation";
 import PageHero from "@/components/hub/PageHero";
 import type { Metadata } from "next";
@@ -13,6 +14,9 @@ import QuickFit from "@/components/portal/QuickFit";
 import SaveSearchButton from "@/components/discovery/SaveSearchButton";
 import { parseFilters, toQueryString } from "@/lib/opportunity-query";
 import { getTypeCounts, queryOpportunities } from "@/lib/opportunities";
+import ClosedSwitch from "@/components/portal/ClosedSwitch";
+import LoadFailed from "@/components/hub/LoadFailed";
+import { attempt } from "@/lib/attempt";
 import TypeTabs from "@/components/portal/TypeTabs";
 import { TYPE_CONFIG, isOppType } from "@/lib/opportunity-config";
 
@@ -29,9 +33,8 @@ type SP = Record<string, string | string[] | undefined>;
 export default async function OpportunitiesPage({ searchParams }: { searchParams: SP }) {
   if (searchParams.type === "competition") redirect("/competitions");
   const filters = parseFilters(searchParams);
-  // Graceful fallback: a DB hiccup must show an empty directory, never the error screen.
-  const [result, counts] = await Promise.all([
-    queryOpportunities(filters).catch(() => ({ items: [], total: 0, page: 1, pageCount: 1, facets: { type: {}, scope: {}, level: {}, benefit: {}, funding: {}, mode: {}, status: {} } })),
+  const [{ data: result, failed }, counts] = await Promise.all([
+    attempt(queryOpportunities(filters), { items: [], total: 0, closedCount: 0, page: 1, pageCount: 1, facets: { type: {}, scope: {}, level: {}, benefit: {}, funding: {}, mode: {}, status: {} } }),
     getTypeCounts().catch(() => ({ all: 0, byType: {} as Record<string, number> })),
   ]);
   const { page: _page, ...rest } = filters;
@@ -44,7 +47,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   return (
     <>
       <PageHero compact kicker="Opportunities" title={<>{heading ? heading.plural : <>Open <span className="outline-cream">doors</span></>}</>}>
-        {heading ? heading.blurb : "Scholarships, competitions, research grants and careers selected by GSIC."} Closed opportunities move to the bottom of the list automatically.
+        {heading ? heading.blurb : "Scholarships, competitions, research grants and careers selected by GSIC."} Closed ones are hidden until you ask for them.
       </PageHero>
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
 
@@ -59,20 +62,24 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
               <SortSelect value={filters.sort} />
             </div>
             <QuickFit />
+            <div className="mt-3"><SwipeLink deck={activeType && isOppType(activeType) ? activeType : "all"} /></div>
             <SaveSearchButton />
-            <p className="mt-3 text-sm text-slate-500" aria-live="polite">
-              Showing <span className="font-medium text-slate-700">{result.total}</span> {result.total === 1 ? "opportunity" : "opportunities"}
-            </p>
+            {failed ? <LoadFailed what="Opportunities" className="mt-6" still={[{ href: "/blog", label: "Blog" }, { href: "/research", label: "Research path" }]} /> : <>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4">
+              <p className="text-sm text-slate-500" aria-live="polite"><span className="tnum font-semibold text-slate-900">{result.total}</span> {result.total === 1 ? "opportunity" : "opportunities"}</p>
+              <ClosedSwitch on={filters.closed || filters.status.includes("closed")} count={result.closedCount} />
+            </div>
 
             <div className="mt-4 space-y-4">
               {result.items.length === 0 ? (
-                <OpportunitiesEmpty filters={filters} />
+                <OpportunitiesEmpty filters={filters} closed={result.closedCount} />
               ) : (
                 result.items.map((item) => <ListingCard key={item.id} item={item} />)
               )}
             </div>
 
             <Pagination page={result.page} pageCount={result.pageCount} basePath="/opportunities" query={baseQuery} />
+            </>}
           </section>
         </div>
       </Suspense>

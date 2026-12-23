@@ -4,6 +4,7 @@ import { Plus, X } from "lucide-react";
 import { apiFetch } from "@/lib/apiFetch";
 import { cn } from "@/lib/cn";
 import { nimError, normalizeNim } from "@/lib/nim";
+import { T } from "@/lib/text";
 
 export interface MemberRow { nim: string; name: string; email: string }
 type Lookup = { state: "idle" | "checking" } | { state: "found"; firstName: string; major: string } | { state: "missing" };
@@ -32,23 +33,23 @@ function Row({ index, row, own, onChange, onRemove }: { index: number; row: Memb
     return () => { live = false; clearTimeout(t); };
   }, [digits, isOwn]);
 
-  const err = isOwn ? "Itu NIM kamu sendiri." : problem;
+  const err = isOwn ? T.team.own : problem;
   return (
     <div className="rounded-lg border border-slate-200 p-3">
       <div className="flex items-end gap-2">
         <div className="flex-1">
-          <label htmlFor={`tm-${index}`} className="mb-1 block text-xs font-medium text-slate-700">NIM anggota {index + 1}</label>
+          <label htmlFor={`tm-${index}`} className="mb-1 block text-xs font-medium text-slate-700">Member {index + 1} NIM</label>
           <input id={`tm-${index}`} inputMode="numeric" autoComplete="off" value={row.nim} onChange={(e) => onChange({ ...row, nim: e.target.value.replace(/[^\d\s.\-_]/g, "") })} aria-invalid={!!err} aria-describedby={`tm-${index}-s`} className={input(err ?? undefined)} />
         </div>
-        <button type="button" onClick={onRemove} aria-label={`Hapus anggota ${index + 1}`} className="mb-0.5 rounded-lg p-2.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"><X className="h-4 w-4" aria-hidden="true" /></button>
+        <button type="button" onClick={onRemove} aria-label={`Remove member ${index + 1}`} className="mb-0.5 rounded-lg p-2.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"><X className="h-4 w-4" aria-hidden="true" /></button>
       </div>
       <p id={`tm-${index}-s`} role="status" className={cn("mt-1.5 min-h-[1.25rem] text-xs", err ? "text-rose-600" : look.state === "found" ? "text-mint-800" : "text-slate-500")}>
-        {err ?? (look.state === "checking" ? "Mencari…" : look.state === "found" ? `Ditemukan: ${look.firstName}${look.major ? `, ${look.major}` : ""}` : look.state === "missing" ? "Belum ada di Hub. Isi nama dan email ITB-nya." : "")}
+        {err ?? (look.state === "checking" ? T.team.looking : look.state === "found" ? `Found: ${look.firstName}${look.major ? `, ${look.major}` : ""}` : look.state === "missing" ? T.team.missing : "")}
       </p>
       {look.state === "missing" && !err && (
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          <div><label htmlFor={`tm-${index}-n`} className="mb-1 block text-xs font-medium text-slate-700">Nama</label><input id={`tm-${index}-n`} value={row.name} onChange={(e) => onChange({ ...row, name: e.target.value })} className={input()} /></div>
-          <div><label htmlFor={`tm-${index}-e`} className="mb-1 block text-xs font-medium text-slate-700">Email ITB</label><input id={`tm-${index}-e`} type="email" inputMode="email" value={row.email} onChange={(e) => onChange({ ...row, email: e.target.value })} className={input()} /></div>
+          <div><label htmlFor={`tm-${index}-n`} className="mb-1 block text-xs font-medium text-slate-700">{T.team.name}</label><input id={`tm-${index}-n`} value={row.name} onChange={(e) => onChange({ ...row, name: e.target.value })} className={input()} /></div>
+          <div><label htmlFor={`tm-${index}-e`} className="mb-1 block text-xs font-medium text-slate-700">{T.team.email}</label><input id={`tm-${index}-e`} type="email" inputMode="email" value={row.email} onChange={(e) => onChange({ ...row, email: e.target.value })} className={input()} /></div>
         </div>
       )}
     </div>
@@ -62,7 +63,7 @@ export default function TeamMembers({ rows, onChange, ownNim, error }: { rows: M
       {rows.map((r, i) => <Row key={i} index={i} row={r} own={ownNim ? normalizeNim(ownNim) : null} onChange={(n) => onChange(rows.map((x, j) => (j === i ? n : x)))} onRemove={() => onChange(rows.filter((_, j) => j !== i))} />)}
       {rows.length < 4 && (
         <button type="button" onClick={() => onChange([...rows, { nim: "", name: "", email: "" }])} className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-dashed border-slate-300 px-3 text-sm font-medium text-brand-700 hover:border-brand-500">
-          <Plus className="h-4 w-4" aria-hidden="true" /> Tambah anggota
+          <Plus className="h-4 w-4" aria-hidden="true" /> {T.team.add}
         </button>
       )}
       {error && <p role="alert" className="text-xs text-rose-600">{error}</p>}

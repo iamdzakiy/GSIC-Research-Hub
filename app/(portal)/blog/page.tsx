@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import PageHero from "@/components/hub/PageHero";
 import Link from "next/link";
+import LoadFailed from "@/components/hub/LoadFailed";
+import { attempt } from "@/lib/attempt";
 import { TransitionLink } from "@/components/motion/ViewTransitions";
 import { Suspense } from "react";
 import BlogCard from "@/components/portal/BlogCard";
@@ -31,7 +33,7 @@ export default async function BlogIndexPage({ searchParams }: { searchParams: SP
   await publishNewArticles();
   const { tags, variants } = await getTagCounts().catch(() => ({ tags: [], variants: new Map<string, string[]>() }));
   const activeKey = tagParam ? tagKey(tagParam) : "";
-  const { posts, total, page: cur, pageCount } = await listPosts({ q, tag: tagParam, page, variants }).catch(() => ({ posts: [], total: 0, page: 1, pageCount: 1 }));
+  const { failed, data: { posts, total, page: cur, pageCount } } = await attempt(listPosts({ q, tag: tagParam, page, variants }), { posts: [], total: 0, page: 1, pageCount: 1 });
 
   // The front page: the newest story large, then one rail per section that has something in it.
   const front = !q && !tagParam && cur === 1;
@@ -78,7 +80,7 @@ export default async function BlogIndexPage({ searchParams }: { searchParams: SP
       </p>
 
       <div className="mt-4">
-        {posts.length === 0 ? (
+        {failed ? <LoadFailed what="Articles" still={[{ href: "/pkm", label: "PKM guide" }]} /> : posts.length === 0 ? (
           <EmptyState title="No matching articles" hint="Try other keywords or choose a different topic.">
             <Link href="/blog" className="text-sm font-medium text-brand-700 hover:underline">View all articles</Link>
           </EmptyState>

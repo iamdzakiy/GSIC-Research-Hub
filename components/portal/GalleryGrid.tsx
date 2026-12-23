@@ -4,6 +4,7 @@ import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { GalleryEntry } from "@/components/portal/GalleryMarquee";
+import { DUR } from "@/lib/motion";
 
 /** Filterable photo grid with a keyboard-friendly lightbox (arrows, Escape). */
 export default function GalleryGrid({ items }: { items: GalleryEntry[] }) {
@@ -38,10 +39,10 @@ export default function GalleryGrid({ items }: { items: GalleryEntry[] }) {
       <m.ul layout={!reduce} className="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>li]:mb-4">
         <AnimatePresence>
           {shown.map((g, i) => (
-            <m.li key={g.id} layout={!reduce} initial={reduce ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={reduce ? undefined : { opacity: 0 }} transition={{ duration: 0.25, delay: Math.min(i, 8) * 0.03 }} className="break-inside-avoid">
+            <m.li key={g.id} layout={!reduce} initial={reduce ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={reduce ? undefined : { opacity: 0 }} transition={{ duration: DUR.base, delay: Math.min(i, 8) * 0.03 }} className="break-inside-avoid">
               <button type="button" onClick={() => setIdx(i)} className="group relative block w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={g.imageUrl} alt={g.title} loading="lazy" className="w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <img src={g.imageUrl} alt={g.title} loading="lazy" className="w-full object-cover transition-transform duration-[var(--dur-slow)] group-hover:scale-105" />
                 <span className="absolute inset-x-0 bottom-0 translate-y-1 bg-navy/85 p-3 text-left opacity-0 transition-all group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
                   <span className="block truncate text-sm font-semibold text-white">{g.title}</span>
                   {g.eventLabel && <span className="block truncate text-xs text-mint">{g.eventLabel}</span>}

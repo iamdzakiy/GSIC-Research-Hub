@@ -3,6 +3,7 @@
 // ------------------------------------------------------------
 //   ?q=ITB&level=S1&level=S2&type=scholarship&scope=internal
 //    &benefit=Biaya%20Hidup&status=open&sort=deadline&page=2
+//    &closed=1 also lists closed ones; status=closed does too
 // The URL is the single source of truth: shareable, SSR-friendly and
 // back/forward-safe. Parsing is zod-validated so junk params are dropped.
 // ============================================================
@@ -31,6 +32,7 @@ const schema = z.object({
   funding: many(z.enum(FUNDINGS)),
   mode: many(z.enum(MODES)),
   status: many(z.enum(STATUS_FILTERS)),
+  closed: z.preprocess((v) => (Array.isArray(v) ? v[0] : v) === "1", z.boolean()).default(false),
   sort: z.preprocess((v) => (Array.isArray(v) ? v[0] : v), z.enum(SORTS).catch("deadline")).default("deadline"),
   page: z.preprocess((v) => Number(Array.isArray(v) ? v[0] : v), z.number().int().min(1).max(500).catch(1)).default(1),
 });
@@ -48,6 +50,7 @@ export function toQueryString(f: Partial<OpportunityFilters>): string {
   for (const k of ["level", "type", "scope", "benefit", "funding", "mode", "status"] as const) {
     (f[k] ?? []).forEach((v) => p.append(k, v));
   }
+  if (f.closed) p.set("closed", "1");
   if (f.sort && f.sort !== "deadline") p.set("sort", f.sort);
   if (f.page && f.page > 1) p.set("page", String(f.page));
   return p.toString();

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { SearchX } from "lucide-react";
 import { toQueryString, type OpportunityFilters } from "@/lib/opportunity-query";
+import { T } from "@/lib/text";
 
 type ListKey = "level" | "type" | "scope" | "benefit" | "funding" | "mode" | "status";
 const LISTS: ListKey[] = ["level", "type", "scope", "benefit", "funding", "mode", "status"];
 
 /** Empty list: say what is filtering things out and offer one-tap ways to widen it. */
-export default function OpportunitiesEmpty({ filters }: { filters: OpportunityFilters }) {
+export default function OpportunitiesEmpty({ filters, closed = 0 }: { filters: OpportunityFilters; closed?: number }) {
   const hrefWithout = (patch: Partial<OpportunityFilters>) => {
     const qs = toQueryString({ ...filters, page: 1, ...patch });
     return qs ? `/opportunities?${qs}` : "/opportunities";
@@ -19,11 +20,11 @@ export default function OpportunitiesEmpty({ filters }: { filters: OpportunityFi
     return (
       <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
         <SearchX className="mx-auto h-10 w-10 text-slate-300" aria-hidden="true" />
-        <h2 className="mt-4 text-base font-semibold text-slate-900">Belum ada peluang yang dibuka</h2>
-        <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">Daftar ini diisi tim GSIC secara berkala. Sambil menunggu, cari tim atau ikut event.</p>
+        <h2 className="mt-4 text-base font-semibold text-slate-900">{T.empty.none}</h2>
+        <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">{T.empty.noneHint}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3 text-sm font-medium">
-          <Link href="/partners" className="text-brand-700 hover:underline">Cari tim</Link>
-          <Link href="/events" className="text-brand-700 hover:underline">Lihat event</Link>
+          <Link href="/partners" className="text-brand-700 hover:underline">{T.empty.team}</Link>
+          <Link href="/events" className="text-brand-700 hover:underline">{T.empty.events}</Link>
         </div>
       </div>
     );
@@ -31,18 +32,19 @@ export default function OpportunitiesEmpty({ filters }: { filters: OpportunityFi
   return (
     <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
       <SearchX className="mx-auto h-10 w-10 text-slate-300" aria-hidden="true" />
-      <h2 className="mt-4 text-base font-semibold text-slate-900">Belum ada yang cocok dengan filter ini</h2>
-      <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">Coba lepas salah satu filter di bawah. Satu ketukan, daftarnya melebar lagi.</p>
+      <h2 className="mt-4 text-base font-semibold text-slate-900">{T.empty.noMatch}</h2>
+      <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">{T.empty.noMatchHint}</p>
       <ul className="mt-5 flex flex-wrap justify-center gap-2">
         {active.map((a) => (
           <li key={a.label}>
             <Link href={a.href} className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-brand-600 hover:text-brand-700">
-              {a.label} <span aria-hidden="true">×</span><span className="sr-only">lepas filter</span>
+              {a.label} <span aria-hidden="true">×</span><span className="sr-only">{T.empty.remove}</span>
             </Link>
           </li>
         ))}
       </ul>
-      <Link href="/opportunities" className="mt-5 inline-block text-sm font-medium text-brand-700 hover:underline">Hapus semua filter</Link>
+      {closed > 0 && !filters.closed && <Link href={hrefWithout({ closed: true })} className="mt-5 block text-sm font-medium text-brand-700 hover:underline">{closed === 1 ? "1 closed one matches. Show it" : `${closed} closed ones match. Show them`}</Link>}
+      <Link href="/opportunities" className="mt-5 inline-block text-sm font-medium text-brand-700 hover:underline">{T.empty.clear}</Link>
     </div>
   );
 }

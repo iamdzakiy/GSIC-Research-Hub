@@ -7,10 +7,10 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Menu, Search, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/components/AuthContext";
-import { supabase } from "@/lib/supabaseClient";
 import Avatar from "@/components/hub/Avatar";
 import NotificationBell from "@/components/hub/NotificationBell";
 import SearchPalette, { openSearch } from "@/components/hub/SearchPalette";
+import { T } from "@/lib/text";
 
 const MAIN = [
   { href: "/opportunities?type=scholarship", label: "Scholarships" },
@@ -24,11 +24,13 @@ const MAIN = [
 const MORE = [
   { href: "/pkm", label: "PKM guide" },
   { href: "/opportunities", label: "All opportunities" },
-  { href: "/cerita", label: "Cerita Lolos" },
+  { href: "/cerita", label: T.home.stories },
   { href: "/links", label: "Links, SIX and Edunex" },
   { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About GSIC" },
 ];
+
+const signOut = () => void import("@/lib/supabaseClient").then(({ supabase }) => supabase.auth.signOut());
 
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -86,7 +88,7 @@ export default function SiteHeader() {
                     <li className="truncate px-3 pb-2 pt-1.5 text-xs text-ink-3">{userProfile?.email ?? user.email}</li>
                     {[["/dashboard", "Dashboard"], ["/partners/manage", "My partner posts"], ["/settings", "Settings"]].map(([h, l]) => <li key={h}><Link href={h!} className="block rounded-md px-3 py-2 text-sm text-ink-2 hover:bg-paper hover:text-ink">{l}</Link></li>)}
                     {userProfile?.role === "admin" && <li><Link href="/admin" className="block rounded-md px-3 py-2 text-sm text-ink-2 hover:bg-paper">Admin</Link></li>}
-                    <li className="mt-1 border-t border-slate-100 pt-1"><button type="button" onClick={() => supabase.auth.signOut()} className="block w-full rounded-md px-3 py-2 text-left text-sm text-ink-2 hover:bg-paper">Sign out</button></li>
+                    <li className="mt-1 border-t border-slate-100 pt-1"><button type="button" onClick={signOut} className="block w-full rounded-md px-3 py-2 text-left text-sm text-ink-2 hover:bg-paper">Sign out</button></li>
                   </ul>
                 )}
               </div>
@@ -110,7 +112,7 @@ export default function SiteHeader() {
             {user && <Link href="/settings" className="rounded-md px-3 py-2.5 text-sm font-medium text-ink-2">Settings</Link>}
             <div className="mt-2 flex gap-2 border-t border-slate-200 pt-3">
               {user ? (
-                <button type="button" onClick={() => supabase.auth.signOut()} className="h-10 flex-1 rounded-lg border border-slate-300 text-sm font-medium text-ink-2">Sign out</button>
+                <button type="button" onClick={signOut} className="h-10 flex-1 rounded-lg border border-slate-300 text-sm font-medium text-ink-2">Sign out</button>
               ) : (
                 <>
                   <Link href="/auth?mode=signin" className="flex h-10 flex-1 items-center justify-center rounded-lg border border-slate-300 text-sm font-medium text-ink-2">Sign in</Link>

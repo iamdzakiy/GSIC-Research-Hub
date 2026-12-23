@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useDialog } from "@/lib/hooks/useDialog";
+import { canLeave, useUnsavedGuard } from "@/lib/hooks/useUnsavedGuard";
 import { Check, Copy, Loader2, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { apiFetch } from "@/lib/apiFetch";
@@ -138,6 +140,13 @@ export default function OpportunityEditor({ open, initial: init, onClose, onSave
   const cfg = useMemo(() => TYPE_CONFIG[f.type], [f.type]);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
 
+  const start = useRef(JSON.stringify(f));
+  const dirty = open && (JSON.stringify(f) !== start.current || !!aiText.trim());
+  useUnsavedGuard(dirty);
+  const box = useRef<HTMLDivElement>(null);
+  const close = async () => { if (!dirty || (await canLeave())) onClose(); };
+  useDialog(box, open, () => void close());
+
   if (!open) return null;
 
   const applyPresets = () => {
@@ -188,10 +197,10 @@ export default function OpportunityEditor({ open, initial: init, onClose, onSave
 
   return (
     <div className="fixed inset-0 z-[1000] flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Opportunity editor">
-      <div className="w-full max-w-4xl rounded-xl bg-white text-slate-900 shadow-xl">
+      <div ref={box} className="w-full max-w-4xl rounded-xl bg-white text-slate-900 shadow-lift">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <h3 className="text-lg font-semibold font-heading">{init ? "Edit Opportunity" : "New Opportunity"}</h3>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-2 text-slate-500 hover:bg-slate-100"><X className="h-5 w-5" /></button>
+          <h3 className="text-lg font-semibold font-display">{init ? "Edit Opportunity" : "New Opportunity"}</h3>
+          <button type="button" onClick={() => void close()} aria-label="Close" className="rounded-md p-2 text-slate-500 hover:bg-slate-100"><X className="h-5 w-5" /></button>
         </div>
         <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-slate-200 px-3">
           {TABS.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium", tab === k ? "border-brand-600 text-brand-700" : "border-transparent text-slate-500 hover:text-slate-800")}>{l}</button>)}
@@ -365,7 +374,7 @@ export default function OpportunityEditor({ open, initial: init, onClose, onSave
         </div>
 
         <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-4">
-          <button type="button" onClick={onClose} className="h-10 rounded-lg border border-slate-300 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="button" onClick={() => void close()} className="h-10 rounded-lg border border-slate-300 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
           <button type="button" onClick={save} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-600 px-5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin" />}{init ? "Save changes" : "Publish"}</button>
         </div>
       </div>

@@ -1,11 +1,12 @@
-// Registration confirmation e-mail (Indonesian, the community's language) with an .ics when the date is exact.
+// Registration confirmation e-mail with an .ics when the date is exact.
 import "server-only";
 import { renderEmail } from "@/lib/email-templates";
 import { sendViaOutbox } from "@/lib/notify";
 import { buildEventIcs } from "@/lib/ics";
 import { eventHref, eventTime, eventWhen } from "@/lib/event-links";
+import { T } from "@/lib/text";
 
-const MODE: Record<string, string> = { online: "Daring", onsite: "Tatap muka", hybrid: "Hibrida" };
+const MODE: Record<string, string> = { online: T.mail.online, onsite: T.mail.onsite, hybrid: T.mail.hybrid };
 
 interface EventLike { id: string; slug: string | null; type: string; title: string; description: string; startDate: Date; endDate: Date; dateLabel: string | null; location: string; mode: string }
 
@@ -14,23 +15,23 @@ export async function sendRegistrationEmail(user: { email: string; name: string 
   const url = `${site}${eventHref(e)}`;
   const first = user.name?.trim().split(/\s+/)[0] || "";
   const mail = renderEmail({
-    subject: `Pendaftaran terkonfirmasi: ${e.title}`,
-    preheader: "Anda sudah terdaftar. Berikut detail acaranya.",
-    title: "Pendaftaran Anda terkonfirmasi",
-    body: `Halo${first ? ` ${first}` : ""}, Anda sudah terdaftar di ${e.title}. ${exact ? "Undangan kalender terlampir." : "Tanggal pasti masih menyusul. Kami akan mengabari Anda, dan acara ini akan muncul di dasbor Anda."}`,
+    subject: `Registration confirmed: ${e.title}`,
+    preheader: T.mail.regPre,
+    title: T.mail.regTitle,
+    body: `Hi${first ? ` ${first}` : ""}, you are registered for ${e.title}. ${exact ? "A calendar invitation is attached." : "The exact date is still to come. We will tell you, and the event will appear on your dashboard."}`,
     facts: [
-      ["Waktu", exact ? `${eventWhen(e)}, ${eventTime(e.startDate)}–${eventTime(e.endDate)} WIB` : e.dateLabel!],
-      ["Tempat", e.location],
+      [T.mail.when, exact ? `${eventWhen(e)}, ${eventTime(e.startDate)} to ${eventTime(e.endDate)} WIB` : e.dateLabel!],
+      [T.mail.where, e.location],
       ["Format", MODE[e.mode] ?? e.mode],
     ],
-    cta: "Buka halaman acara",
+    cta: T.mail.openEvent,
     url,
-    note: e.mode === "online" ? "Tautan Zoom hanya terlihat di halaman acara setelah Anda masuk." : undefined,
+    note: e.mode === "online" ? T.mail.zoomNote : undefined,
   }, site);
   await sendViaOutbox(user.email, {
     ...mail,
     attachments: exact
-      ? [{ filename: "acara-gsic.ics", contentType: "text/calendar; charset=utf-8; method=PUBLISH", content: buildEventIcs({ id: e.id, title: e.title, start: e.startDate, end: e.endDate, location: e.location, description: e.title, url }) }]
+      ? [{ filename: "gsic-event.ics", contentType: "text/calendar; charset=utf-8; method=PUBLISH", content: buildEventIcs({ id: e.id, title: e.title, start: e.startDate, end: e.endDate, location: e.location, description: e.title, url }) }]
       : undefined,
   }, `event-confirm:${user.email}:${e.id}`);
 }

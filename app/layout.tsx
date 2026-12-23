@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import "./legacy-bridge.css";
 import { AuthProvider } from "@/components/AuthContext";
 import VisitorAnalytics from "@/components/VisitorAnalytics";
 import MotionProvider from "@/components/motion/MotionProvider";
 import ViewTransitions from "@/components/motion/ViewTransitions";
-import { HERO_SCRIPT } from "@/components/hub/HeroIntro";
+import { HERO_SCRIPT } from "@/lib/hero";
+import { TOUR_SCRIPT } from "@/lib/tour";
 import { siteBase } from "@/lib/site";
 
 // Display: Bricolage Grotesque (headings, numbers). Text: Plus Jakarta Sans (designed in Jakarta). Labels: IBM Plex Mono.
@@ -34,20 +34,20 @@ export const metadata: Metadata = {
   // PNG only. A leftover favicon.svg in the list wins in Chrome and keeps showing the old icon.
   // "?v=" busts the browser's very sticky favicon cache; bump it when the file changes.
   icons: {
-    icon: [{ url: "/favicon.png?v=2", type: "image/png" }],
-    shortcut: [{ url: "/favicon.png?v=2" }],
+    icon: [{ url: "/favicon-192.png", type: "image/png" }],
+    shortcut: [{ url: "/favicon-192.png" }],
     apple: [{ url: "/icons/apple-touch-icon.png" }],
   },
 };
 
 // Route groups own their shell:
 //   (portal) -> light directory/blog/auth experience
-//   (legacy) -> existing dark pages (home, events, dashboard, admin, documents)
+//   (legacy) -> admin and documents, which bring their own header
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${jakarta.variable} ${mono.variable}`}>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: HERO_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: HERO_SCRIPT + TOUR_SCRIPT }} />
         <MotionProvider><ViewTransitions /><AuthProvider>{children}</AuthProvider></MotionProvider>
         <VisitorAnalytics />
       </body>

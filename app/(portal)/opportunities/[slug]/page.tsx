@@ -10,6 +10,8 @@ import Prose from "@/components/portal/Prose";
 import SectionNav from "@/components/portal/detail/SectionNav";
 import ShareActions from "@/components/portal/detail/ShareActions";
 import SaveButton from "@/components/portal/detail/SaveButton";
+import ActionBar from "@/components/portal/detail/ActionBar";
+import { BackLink } from "@/components/motion/ViewTransitions";
 import OppPanel from "@/components/discovery/OppPanel";
 import TrackedLink from "@/components/discovery/TrackedLink";
 import { CriteriaList, DeadlineMeter, DocChecklist, FaqList, QuickOverview, Section, Steps, Timeline } from "@/components/portal/detail/Blocks";
@@ -34,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function OpportunityDetailPage({ params }: Props) {
   const key = decodeURIComponent(params.slug);
-  const o = await getOpportunityByKey(key).catch(() => null);
+  const o = await getOpportunityByKey(key); // a database error goes to error.tsx, not to "not found"
   if (!o) notFound();
   if (o.type === "competition" && o.isPublished) redirect(`/competitions/${o.slug}`);
 
@@ -90,7 +92,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
     <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 md:pb-12 lg:px-8">
       {/* breadcrumb */}
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
-        <Link href="/opportunities" className="inline-flex items-center gap-1 hover:text-slate-900"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Opportunities</Link>
+        <BackLink href="/opportunities" className="inline-flex min-h-11 items-center gap-1 hover:text-slate-900 md:min-h-0"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Opportunities</BackLink>
         <span aria-hidden="true">/</span>
         <Link href={`/opportunities?type=${o.type}`} className="hover:text-slate-900">{cfg.plural}</Link>
       </nav>
@@ -151,7 +153,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
               {(o.fundingType || o.fundingAmount) && (
                 <div className="mb-4 rounded-lg border border-mint-200 bg-mint-50 px-4 py-3 text-sm text-mint-900">
                   {o.fundingType && <span className="font-semibold">{FUNDING_LABEL[o.fundingType]}</span>}
-                  {o.fundingType && o.fundingAmount && " — "}
+                  {o.fundingType && o.fundingAmount && ": "}
                   {o.fundingAmount}
                 </div>
               )}
@@ -257,10 +259,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
         </section>
       )}
 
-      {/* mobile sticky CTA */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white p-3 md:hidden">
-        <Cta className="w-full" />
-      </div>
+      <ActionBar id={o.id} slug={o.slug} next={`/opportunities/${o.slug}`} link={o.link} applyLabel={ctaLabel} unavailable={closed || status === "upcoming" ? ctaLabel : null} />
     </main>
   );
 }

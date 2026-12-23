@@ -15,6 +15,8 @@ import { createCallSchema } from "@/lib/validation/teams";
 import { fieldErrors } from "@/lib/validation/auth";
 import { cn } from "@/lib/cn";
 import { z } from "zod";
+import { useProfileGate } from "@/components/portal/NimGate";
+import ErrorSummary from "@/components/ui/ErrorSummary";
 import { useDraftedForm } from "@/lib/hooks/useFormDraft";
 import SaveStatus from "@/components/motion/SaveStatus";
 
@@ -24,6 +26,11 @@ const draftSchema = z.object({
   kind: z.enum(["team_needs_member", "looking_for_team"]), roles: z.array(z.string().max(60)).max(12), skills: z.array(z.string().max(60)).max(20),
 });
 
+const ERROR_FIELDS = {
+  competition: { id: "pf-comp-name", label: "Competition" }, title: { id: "pf-title", label: "Title" }, rolesNeeded: { id: "pf-role", label: "Roles" }, slots: { id: "pf-slots", label: "Open slots" },
+  deadline: { id: "pf-deadline", label: "Respond by" }, description: { id: "pf-desc", label: "Description" },
+};
+
 interface Comp { id: string; slug: string; title: string; deadline: string; category: string | null }
 type Kind = "team_needs_member" | "looking_for_team";
 const COMMITMENTS = ["A few hours a week", "Weekends", "Intensive near the deadline", "Full sprint until submission"];
@@ -31,7 +38,7 @@ const COMMITMENTS = ["A few hours a week", "Weekends", "Intensive near the deadl
 const ymd = (d: Date) => new Date(d.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
 
 export default function PartnerForm() {
-  const { user, userProfile, loading } = useAuth();
+  const { user, loading } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
   const params = useSearchParams();
@@ -44,6 +51,8 @@ export default function PartnerForm() {
   const [draftSkill, setDraftSkill] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const gate = useProfileGate("People open your LinkedIn before they respond.");
   const set = (k: keyof typeof f, v: string) => setF((p) => ({ ...p, [k]: v }));
   const draft = useDraftedForm("partner-post", draftSchema, { ...f, kind, roles, skills }, (d) => {
     const { kind: k, roles: r, skills: sk, ...rest } = d;
@@ -86,12 +95,15 @@ export default function PartnerForm() {
       deadline: f.deadline ? `${f.deadline}T23:59:00+07:00` : "",
     };
     const parsed = createCallSchema.safeParse(payload);
-    if (!parsed.success) return setErrors(fieldErrors(parsed.error));
+    if (!parsed.success) { setErrors(fieldErrors(parsed.error)); setAttempt((n) => n + 1); return; }
+    setErrors({});
+    if (!(await gate.ensure(["linkedinUrl"]))) return;
     setBusy(true);
     const r = await callApi<{ id: string }>("/api/teams/calls", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     setBusy(false);
     if (r.ok) { await draft.clear(); toast("success", "Your post is live."); confetti("post"); return router.push(`/partners/${r.data.id}`); }
     setErrors({ ...(r.fieldErrors ?? {}), form: r.error });
+    setAttempt((n) => n + 1);
   }
 
   if (loading) return <div className="h-96 animate-pulse rounded-2xl bg-white" />;
@@ -112,10 +124,10 @@ export default function PartnerForm() {
   const lft = kind === "looking_for_team";
 
   return (
+    <>
+    {gate.sheet}
     <form onSubmit={submit} noValidate className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-      {!userProfile?.linkedinUrl && (
-        <p role="status" className="rounded-lg border border-cream-300 bg-cream-100 px-4 py-3 text-sm text-navy">Add your LinkedIn on <Link href="/settings" className="font-medium underline">settings</Link> first. People check it before they respond.</p>
-      )}
+      <ErrorSummary errors={errors} fields={ERROR_FIELDS} attempt={attempt} />
       {errors.form && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{errors.form}</p>}
 
       <fieldset>
@@ -136,7 +148,7 @@ export default function PartnerForm() {
           <option value="">Not listed on GSIC Hub</option>
           {comps.map((c) => <option key={c.id} value={c.id}>{c.title} · closes {wibDate(new Date(c.deadline))}</option>)}
         </select>
-        {!f.opportunityId && <input aria-label="Competition name" value={f.competition} onChange={(e) => set("competition", e.target.value)} placeholder="Shopee Code League 2027" aria-invalid={!!errors.competition} className={input(!!errors.competition)} />}
+        {!f.opportunityId && <input id="pf-comp-name" aria-label="Competition name" value={f.competition} onChange={(e) => set("competition", e.target.value)} placeholder="Shopee Code League 2027" aria-invalid={!!errors.competition} className={input(!!errors.competition)} />}
         {comp?.category && <p className="mt-1.5 text-xs text-ink-3">Category: {categoryLabel(comp.category)}. Your post closes no later than this competition&apos;s registration.</p>}
         <Err k="competition" />
       </div>
@@ -159,7 +171,7 @@ export default function PartnerForm() {
         </ul>
         {roles.length < 4 && (
           <div className="mt-2 flex gap-2">
-            <input aria-label="Custom role" value={draftRole} onChange={(e) => setDraftRole(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(roles, setRoles, draftRole, 4); setDraftRole(""); } }} placeholder="Another role" maxLength={40} className={cn(input(), "h-10")} />
+            <input id="pf-role" aria-label="Custom role" value={draftRole} onChange={(e) => setDraftRole(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(roles, setRoles, draftRole, 4); setDraftRole(""); } }} placeholder="Another role" maxLength={40} className={cn(input(), "h-10")} />
             <button type="button" onClick={() => { add(roles, setRoles, draftRole, 4); setDraftRole(""); }} className={cn(btnSecondary, "h-10")}>Add</button>
           </div>
         )}
@@ -207,5 +219,6 @@ export default function PartnerForm() {
         <button type="submit" disabled={busy} className={btnPrimary}>{busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}{busy ? "Posting" : "Publish post"}</button>
       </div>
     </form>
+    </>
   );
 }

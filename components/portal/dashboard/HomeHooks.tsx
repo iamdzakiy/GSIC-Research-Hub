@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/apiFetch";
 import { daysLeft } from "@/lib/opportunity-status";
+import { detailHref } from "@/lib/dashboard";
 
 interface CallRow { id: string; title: string; competition: string; reason: string }
 interface MyCall { applications: { status: string }[] }
 interface MyApp { status: string; call: { title: string } }
-interface Saved { id: string; slug: string; title: string; deadline: string }
+interface Saved { id: string; slug: string; type: string; title: string; deadline: string }
 
 async function getJson<T>(url: string): Promise<T | null> {
   try {
@@ -79,7 +80,7 @@ export default function HomeHooks() {
         {soon.length === 0 ? <p className="mt-3 text-sm text-slate-600">{saved.length ? "None of your saved items close in the next two weeks." : "Save opportunities to track their deadlines here."}</p> : (
           <ul className="mt-3 space-y-2.5">
             {soon.map((o) => (
-              <li key={o.id}><Link href={`/opportunities/${o.slug}`} className="block text-sm font-semibold text-slate-900 hover:text-brand-700">{o.title}</Link><p className="text-xs text-rose-700">{daysLeft(new Date(o.deadline)) <= 0 ? "Closes today" : `${daysLeft(new Date(o.deadline))} days left`}</p></li>
+              <li key={o.id}><Link href={detailHref(o.type, o.slug)} className="block text-sm font-semibold text-slate-900 hover:text-brand-700">{o.title}</Link><p className="text-xs text-rose-700">{daysLeft(new Date(o.deadline)) <= 0 ? "Closes today" : `${daysLeft(new Date(o.deadline))} days left`}</p></li>
             ))}
           </ul>
         )}

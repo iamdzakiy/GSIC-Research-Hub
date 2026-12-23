@@ -50,13 +50,23 @@ export const PUT = withErrorHandler(async (request: Request) => {
   return NextResponse.json(await profileResponse(updated));
 });
 
-/** Admin only, paginated. */
+/** Admin only, paginated. `q` looks in name, NIM and email. */
 export const GET = withErrorHandler(async (request: Request) => {
   await requireAdmin(request);
   const { skip, take } = parsePagination(request.url);
+  const p = new URL(request.url).searchParams;
+  const q = p.get("q")?.trim().slice(0, 100);
+  const like = { contains: q, mode: "insensitive" as const };
+  const verified = p.get("verified");
+  const where = {
+    ...(q ? { OR: [{ name: like }, { nim: like }, { email: like }] } : {}),
+    ...(p.get("faculty") ? { faculty: p.get("faculty")! } : {}),
+    ...(p.get("majorCode") ? { majorCode: p.get("majorCode")! } : {}),
+    ...(verified === "verified" || verified === "unverified" ? { isVerified: verified === "verified" } : {}),
+  };
   const [users, total] = await Promise.all([
-    prisma.user.findMany({ orderBy: { createdAt: "desc" }, skip, take }),
-    prisma.user.count(),
+    prisma.user.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], skip, take }),
+    prisma.user.count({ where }),
   ]);
   return NextResponse.json({ users: users.map(mapPrismaUserToProfile), total, page: Math.floor(skip / take) + 1, pageSize: take });
 });

@@ -16,6 +16,7 @@ import { episodeFromSlug, getEpisodeQuiz, getSeriesParts } from "@/lib/blog-seri
 import { excerptOf, formatDateLong, readingTimeMinutes } from "@/lib/content";
 import { renderArticle } from "@/lib/render-content";
 import { siteBase } from "@/lib/site";
+import { T } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BlogPostPage({ params }: Props) {
-  const post = await getPostBySlug(params.slug).catch(() => null);
+  const post = await getPostBySlug(params.slug); // a database error goes to error.tsx, not to "not found"
   if (!post) notFound();
   const [related, parts] = await Promise.all([
     getRelatedPosts(post, 3).catch(() => []),
@@ -71,7 +72,7 @@ export default async function BlogPostPage({ params }: Props) {
         </Link>
 
         <header className={`mt-6 max-w-3xl ${opinion ? "border-l-4 border-warning pl-5" : ""}`}>
-          {opinion && <p lang="id" className="label-mono mb-3 inline-block rounded bg-warning-50 px-2 py-1 text-warning-800">Opini · pandangan penulis</p>}
+          {opinion && <p className="label-mono mb-3 inline-block rounded bg-warning-50 px-2 py-1 text-warning-800">{T.article.opinion}</p>}
           {seriesLabel && <p className="label-mono mb-3 text-brand-700">{seriesLabel}</p>}
           {post.tags.length > 0 && (
             <div className="print:hidden mb-4 flex flex-wrap gap-1.5">
@@ -87,10 +88,10 @@ export default async function BlogPostPage({ params }: Props) {
             <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" aria-hidden="true" />{readingTimeMinutes(post.content)} min read</span>
           </div>
           {(post.checkedAt || post.reviewer) && (
-            <p lang="id" className="mt-2 text-sm text-slate-500">
-              {post.checkedAt && <>Terakhir diperiksa {post.checkedAt.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" })}</>}
+            <p className="mt-2 text-sm text-slate-500">
+              {post.checkedAt && <>Last checked {post.checkedAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" })}</>}
               {post.checkedAt && post.reviewer && " · "}
-              {post.reviewer && <>Ditinjau {post.reviewer}</>}
+              {post.reviewer && <>Reviewed by {post.reviewer}</>}
             </p>
           )}
           <div className="mt-5"><ShareBar title={post.title} /></div>

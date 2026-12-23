@@ -63,12 +63,6 @@ export default function TeamsClient() {
         <Link href="/partners/new" className="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700"><Plus className="h-4 w-4" aria-hidden="true" /> Post what you need</Link>
       </header>
 
-      {!userProfile?.linkedinUrl && (
-        <p role="status" className="mt-5 rounded-lg border border-cream-300 bg-cream-100 px-4 py-3 text-sm text-navy">
-          Add your LinkedIn profile on your <Link href="/settings" className="font-medium underline">settings</Link> before posting or responding. Teammates check it first.
-        </p>
-      )}
-
       <div role="tablist" aria-label="Teams" className="mt-6 flex gap-1 overflow-x-auto border-b border-slate-200">
         {TABS.map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => go(id)}

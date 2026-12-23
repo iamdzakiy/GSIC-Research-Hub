@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { notify } from "@/lib/notify";
 import { storedNim } from "@/lib/nim";
 import type { TeamMember } from "@/lib/validation/events";
+import { T } from "@/lib/text";
 
 type Tx = Prisma.TransactionClient;
 
@@ -66,10 +67,10 @@ export async function notifyPromoted(p: { userId: string }, event: { title: stri
   const u = await prisma.user.findUnique({ where: { id: p.userId }, select: { name: true } });
   await notify(p.userId, {
     kind: "waitlist",
-    title: `Kamu mendapat tempat di ${event.title}`,
-    body: "Seseorang mundur dan tempatmu sudah dikonfirmasi. Buka halaman acara untuk detailnya.",
+    title: `You have a seat at ${event.title}`,
+    body: T.mail.seatBody,
     path,
-    email: { subject: `Tempatmu di ${event.title} sudah dikonfirmasi`, preheader: "Kamu naik dari daftar tunggu.", title: "Kamu mendapat tempat", body: `Halo${firstName(u?.name ?? null) ? ` ${firstName(u?.name ?? null)}` : ""}, ada tempat kosong di ${event.title} dan kamu yang pertama di daftar tunggu. Pendaftaranmu sekarang terkonfirmasi.`, cta: "Buka halaman acara" },
+    email: { subject: `Your seat at ${event.title} is confirmed`, preheader: T.mail.seatPre, title: T.mail.seatTitle, body: `Hi${firstName(u?.name ?? null) ? ` ${firstName(u?.name ?? null)}` : ""}, a seat opened up at ${event.title} and you were first on the waitlist. Your registration is now confirmed.`, cta: T.mail.openEvent },
     dedupeKey: `waitlist-promoted:${p.userId}:${event.slug}`,
   });
 }

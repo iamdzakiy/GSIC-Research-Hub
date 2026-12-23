@@ -48,11 +48,11 @@ export default function DataSyncPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="glass rounded-2xl p-6">
-        <h3 className="font-semibold mb-2 flex items-center gap-2 font-heading">
-          <Database className="w-4 h-4 text-mint" /> Google Sheets Data Sync
+      <div className="border border-slate-200 bg-white rounded-2xl p-6">
+        <h3 className="font-semibold mb-2 flex items-center gap-2 font-display">
+          <Database className="w-4 h-4 text-mint-800" /> Google Sheets Data Sync
         </h3>
-        <p className="text-sm text-white/50 mb-5">
+        <p className="text-sm text-ink-3 mb-5">
           One-click sync of users, event registrations and test analytics to your Google
           Spreadsheet via the Sheets API v4.
         </p>
@@ -61,17 +61,17 @@ export default function DataSyncPanel() {
           <button
             onClick={runSync}
             disabled={syncing}
-            className="flex items-center gap-2 text-sm bg-brand-600 text-white hover:bg-brand-700 text-white px-6 py-2.5 rounded-full font-medium shadow-lg shadow-brand-600/30 disabled:opacity-50 transition"
+            className="flex items-center gap-2 text-sm bg-brand-600 text-white hover:bg-brand-700 text-white px-6 py-2.5 rounded-full font-medium disabled:opacity-50 transition"
           >
             <RefreshCw className={cn("w-4 h-4", syncing && "animate-spin")} />
             {syncing ? "Syncing…" : "Sync Now"}
           </button>
           {configured ? (
-            <span className="inline-flex items-center gap-1.5 text-xs text-mint bg-mint/10 border border-mint/30 rounded-full px-3 py-1">
+            <span className="inline-flex items-center gap-1.5 text-xs text-mint-800 bg-mint-50 border border-mint-300 rounded-full px-3 py-1">
               <CheckCircle2 className="w-3.5 h-3.5" /> Sheets configured
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs text-cream bg-cream/10 border border-cream/30 rounded-full px-3 py-1">
+            <span className="inline-flex items-center gap-1.5 text-xs text-warning-800 bg-warning-50 border border-warning rounded-full px-3 py-1">
               <AlertTriangle className="w-3.5 h-3.5" /> Awaiting credentials
             </span>
           )}
@@ -84,8 +84,8 @@ export default function DataSyncPanel() {
             className={cn(
               "rounded-xl border p-4 text-sm",
               result.success
-                ? "bg-mint/5 border-mint/30 text-mint"
-                : "bg-red-500/5 border-red-500/30 text-red-400"
+                ? "bg-mint-50 border-mint-300 text-mint-800"
+                : "bg-rose-50 border-rose-200 text-rose-700"
             )}
           >
             {result.success ? (
@@ -104,28 +104,28 @@ export default function DataSyncPanel() {
                 <p className="font-medium flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4" /> Sync failed
                 </p>
-                <p className="mt-1 text-xs text-white/60">{result.error}</p>
+                <p className="mt-1 text-xs text-ink-3">{result.error}</p>
               </div>
             )}
           </m.div>
         )}
 
-        <div className="mb-6 rounded-xl border border-white/10 p-4">
+        <div className="mb-6 rounded-xl border border-slate-200 p-4">
           <p className="text-sm font-medium">Match-making sheet</p>
-          <p className="mt-1 text-xs text-white/50">Pushes every profile to the "GSIC Connection Matching Team Database" tab. Rows are matched by Email; hand-typed rows are left alone.</p>
-          <button onClick={resyncMatchmaking} disabled={sheetBusy} className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2 text-sm hover:bg-white/10 disabled:opacity-50">
+          <p className="mt-1 text-xs text-ink-3">Pushes every profile to the "GSIC Connection Matching Team Database" tab. Rows are matched by Email; hand-typed rows are left alone.</p>
+          <button onClick={resyncMatchmaking} disabled={sheetBusy} className="mt-3 inline-flex items-center gap-2 rounded-full border border-slate-300 px-5 py-2 text-sm hover:bg-slate-100 disabled:opacity-50">
             <RefreshCw className={cn("w-4 h-4", sheetBusy && "animate-spin")} />
             {sheetBusy ? "Re-syncing…" : "Re-sync to sheet"}
           </button>
-          {sheetMsg && <p role="status" className={cn("mt-3 text-xs", sheetMsg.ok ? "text-mint" : "text-red-400")}>{sheetMsg.text}</p>}
+          {sheetMsg && <p role="status" className={cn("mt-3 text-xs", sheetMsg.ok ? "text-mint-800" : "text-rose-700")}>{sheetMsg.text}</p>}
         </div>
 
-        <div className="mt-6 bg-white/[0.03] border border-white/10 rounded-xl p-4">
-          <p className="text-xs text-white/40 mb-2">Required environment variables:</p>
-          <code className="text-[11px] text-mint block whitespace-pre-wrap">
+        <div className="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <p className="text-xs text-ink-3 mb-2">Required environment variables:</p>
+          <code className="text-xs text-mint-800 block whitespace-pre-wrap">
             {`GOOGLE_SHEETS_CLIENT_EMAIL\nGOOGLE_SHEETS_PRIVATE_KEY\nGOOGLE_SHEETS_SPREADSHEET_ID\nMATCHMAKING_SHEET_ID (optional)\n\nOptional sheet-title overrides:\nGOOGLE_SHEETS_SHEET_USERS, _REGISTRATIONS, _TESTRESULTS`}
           </code>
-          <p className="text-xs text-white/40 mt-2">
+          <p className="text-xs text-ink-3 mt-2">
             Share your spreadsheet with the service account email first.
           </p>
         </div>
@@ -136,10 +136,10 @@ export default function DataSyncPanel() {
 
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) {
   return (
-    <div className="bg-white/5 rounded-xl p-3 text-center">
-      <div className="flex items-center justify-center gap-1.5 text-mint">{icon}</div>
-      <p className="mt-1 text-xl font-bold text-white font-heading">{value}</p>
-      <p className="text-[10px] text-white/40">{label}</p>
+    <div className="bg-slate-50 rounded-xl p-3 text-center">
+      <div className="flex items-center justify-center gap-1.5 text-mint-800">{icon}</div>
+      <p className="mt-1 text-xl font-bold text-ink font-display">{value}</p>
+      <p className="text-xs text-ink-3">{label}</p>
     </div>
   );
 }

@@ -1,30 +1,26 @@
 "use client";
-// Admin: email and sheet queue health, competitions waiting for review, reported partner posts.
+// Admin: email and sheet queue health, reported partner posts.
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/apiFetch";
 
 interface Status { pending: number; failed: number; last: { kind: string; lastError: string | null; failedAt: string } | null; lastSheetSyncAt: string | null }
-interface Sub { id: string; slug: string; title: string; organizer: string; deadline: string; link: string | null; category: string | null }
 interface Rep { id: string; title: string; competition: string; hiddenAt: string | null; owner: { name: string | null; email: string }; reports: { reason: string | null }[] }
 
 const j = async <T,>(url: string, init?: Omit<RequestInit, "headers">) => { const r = await apiFetch(url, { headers: { "Content-Type": "application/json" }, ...init }); return (await r.json().catch(() => null)) as T; };
 const when = (s: string | null) => (s ? new Date(s).toLocaleString("en-GB", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" }) + " WIB" : "never");
 
-export default function HubOpsPanel({ onEdit }: { onEdit?: (id: string) => void }) {
+export default function HubOpsPanel() {
   const [st, setSt] = useState<Status | null>(null);
-  const [subs, setSubs] = useState<Sub[]>([]);
   const [reps, setReps] = useState<Rep[]>([]);
   const [msg, setMsg] = useState("");
 
   const load = useCallback(async () => {
-    const [a, b, c] = await Promise.all([
+    const [a, c] = await Promise.all([
       j<Status & { ok: boolean }>("/api/admin/outbox"),
-      j<{ opportunities?: Sub[] }>("/api/opportunities?type=competition&unpublished=only&pageSize=50"),
       j<{ calls?: Rep[] }>("/api/admin/reports"),
     ]);
     if (a?.ok) setSt(a);
-    setSubs(b?.opportunities ?? []);
-    setReps(c?.calls ?? []);
+      setReps(c?.calls ?? []);
   }, []);
   useEffect(() => { void load(); }, [load]);
 
@@ -44,24 +40,6 @@ export default function HubOpsPanel({ onEdit }: { onEdit?: (id: string) => void 
             {st.last && <p className="mt-3 rounded-md bg-rose-50 p-2.5 font-mono text-xs text-rose-800">{st.last.kind}: {st.last.lastError}</p>}
             {st.failed > 0 && <button type="button" className={`${btn} mt-3`} onClick={async () => { const r = await j<{ retried: number }>("/api/admin/outbox", { method: "POST" }); setMsg(`Retrying ${r?.retried ?? 0} jobs.`); void load(); }}>Retry failed</button>}
           </>
-        )}
-      </section>
-
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <h3 className="font-semibold text-slate-900">Submitted competitions <span className="tabular-nums text-slate-500">{subs.length}</span></h3>
-        {subs.length === 0 ? <p className="mt-2 text-sm text-slate-500">Nothing to review.</p> : (
-          <ul className="mt-3 divide-y divide-slate-100">
-            {subs.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div className="min-w-0"><p className="font-medium text-slate-900">{s.title}</p><p className="text-xs text-slate-500">{s.organizer} · closes {when(s.deadline)} {s.link && <a href={s.link} target="_blank" rel="noopener noreferrer" className="ml-1 underline">link</a>}</p></div>
-                <div className="flex gap-2">
-                  {onEdit && <button type="button" className={btn} onClick={() => onEdit(s.id)}>Edit</button>}
-                  <button type="button" className={btn} onClick={async () => { await j("/api/opportunities", { method: "PUT", body: JSON.stringify({ id: s.id, isPublished: true }) }); setMsg(`Published ${s.title}.`); void load(); }}>Publish</button>
-                  <button type="button" className={btn} onClick={async () => { if (!confirm(`Delete "${s.title}"?`)) return; await j("/api/opportunities", { method: "DELETE", body: JSON.stringify({ id: s.id }) }); void load(); }}>Reject</button>
-                </div>
-              </li>
-            ))}
-          </ul>
         )}
       </section>
 

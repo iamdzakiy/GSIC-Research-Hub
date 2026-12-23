@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { ExternalLink, Loader2, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useToast } from "@/components/ui/Toast";
+import { deleteWithConfirm, readJson } from "@/components/admin/ui";
+import { useUnsavedGuard } from "@/lib/hooks/useUnsavedGuard";
 import { apiFetch } from "@/lib/apiFetch";
 import { LINK_CATEGORIES } from "@/lib/validation/opportunity";
 
@@ -17,6 +20,8 @@ export default function LinksManager() {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState("");
+
+  useUnsavedGuard(!!form && !form.id && !!(form.title || form.url || form.description));
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -34,7 +39,8 @@ export default function LinksManager() {
     if (!r.ok) { setErr(b.error ?? "Could not save. Try again."); return; }
     setForm(null); load();
   };
-  const remove = async (l: L) => { if (!confirm(`Delete “${l.title}”?`)) return; await apiFetch("/api/links", { method: "DELETE", body: JSON.stringify({ id: l.id }) }); load(); };
+  const { toast } = useToast();
+  const remove = async (l: L) => { if (await deleteWithConfirm(l.title, async () => readJson(await apiFetch("/api/links", { method: "DELETE", body: JSON.stringify({ id: l.id }) })), toast)) void load(); };
   const toggle = async (l: L, patch: Partial<L>) => { await apiFetch("/api/links", { method: "PUT", body: JSON.stringify({ id: l.id, ...patch }) }); load(); };
 
   const shown = items.filter((l) => !filter || `${l.title} ${l.url} ${l.category}`.toLowerCase().includes(filter.toLowerCase()));
@@ -42,7 +48,7 @@ export default function LinksManager() {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5 text-slate-900">
       <div className="flex flex-wrap items-center gap-3">
-        <h3 className="text-lg font-semibold font-heading">Link Collection <span className="text-sm font-normal text-slate-500">({items.length})</span></h3>
+        <h3 className="text-lg font-semibold font-display">Link Collection <span className="text-sm font-normal text-slate-500">({items.length})</span></h3>
         <input aria-label="Search" placeholder="Search…" value={filter} onChange={(e) => setFilter(e.target.value)} className={cn(input, "ml-auto max-w-xs")} />
         <button type="button" onClick={() => setForm({ ...blank })} className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700"><Plus className="h-4 w-4" />Add</button>
       </div>

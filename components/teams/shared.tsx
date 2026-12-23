@@ -7,7 +7,7 @@ import { apiFetch } from "@/lib/apiFetch";
 
 export interface Person {
   id: string; name: string; major: string | null; faculty: string | null; institution: string; linkedinUrl: string | null;
-  preferredRole: string | null; hasCv: boolean; cvUrl: string | null; whatsapp: string | null;
+  preferredRole: string | null; hasCv: boolean; cvUrl: string | null; whatsapp: string | null; lineId?: string | null;
 }
 
 export const roleLabel = (id?: string | null) => labelOf(PREFERRED_ROLES, id);
@@ -63,7 +63,8 @@ export function ContactReveal({ person, me, competition }: { person: Person; me:
   const intro = `Hi, I hope this message finds you well. I'm ${me}, currently looking for collaborators for ${competition}. I found you through the GSIC Research Connection Matching Team and noticed you have experience in ${roleLabel(person.preferredRole) || "your field"}. Would you be open to discussing a potential collaboration? Thank you.`;
   return (
     <div className="mt-3 rounded-lg bg-cream-100 p-3.5 text-sm text-navy">
-      <p className="font-semibold">{person.whatsapp ? <>WhatsApp: <a href={waLink(person.whatsapp)} target="_blank" rel="noopener noreferrer" className="underline">{person.whatsapp}</a></> : "No WhatsApp number on their profile. Use LinkedIn."}</p>
+      <p className="font-semibold">{person.whatsapp ? <>WhatsApp: <a href={waLink(person.whatsapp)} target="_blank" rel="noopener noreferrer" className="underline">{person.whatsapp}</a></> : "No WhatsApp number on their profile."}</p>
+      {person.lineId && <p className="mt-1 font-semibold">ID Line: {person.lineId}</p>}
       <p className="mt-2 text-xs leading-5">{intro}</p>
       <button
         type="button"

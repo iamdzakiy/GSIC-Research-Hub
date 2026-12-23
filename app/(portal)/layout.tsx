@@ -15,7 +15,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
         </a>
         <SiteHeader />
         <ScrollProgress />
-        <div id="main-content" className="flex-1">{children}</div>
+        <div id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</div>
         <SiteFooter />
         <BottomTabBar />
         <FeatureTour />
