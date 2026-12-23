@@ -3,7 +3,7 @@ slug: sandbox-satu-jaringan
 title: "Satu Jaringan untuk Seribu Rumah, dan Kenapa Itu Belum Cukup"
 excerpt: "Microgrid, kurva bebek, inersia, lalu pengakuan yang tidak enak: banyak pulau masih jalan dengan diesel karena hitungan uang."
 tags: [Sandbox, Energi, Riset]
-series: Sandbox
+series: Sandbox Energi
 seriesOrder: 5
 cover: /blog/gsic/cover-sb-jaringan.svg
 byline: "GSIC Research, dari materi HME ITB"

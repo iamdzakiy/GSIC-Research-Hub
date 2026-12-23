@@ -3,7 +3,7 @@ slug: sandbox-penyimpanan-energi
 title: "Matahari Siang, Gelap Malam: Berapa Mahal Menyimpan Listrik?"
 excerpt: "Baterai, hidrogen, batas fisis, dan kenapa tiga hari mendung mengubah seluruh hitungan."
 tags: [Sandbox, Energi, Riset]
-series: Sandbox
+series: Sandbox Energi
 seriesOrder: 4
 cover: /blog/gsic/cover-sb-simpan.svg
 byline: "GSIC Research, dari materi HIMAFI ITB"
