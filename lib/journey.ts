@@ -9,11 +9,11 @@ export interface ProfileItem { key: string; label: string; done: boolean; href: 
 export function profileProgress(p: Partial<UserProfile> | null | undefined): { pct: number; items: ProfileItem[]; missing: ProfileItem[] } {
   const has = (v: unknown) => (typeof v === "string" ? v.trim().length > 0 : !!v);
   const items: ProfileItem[] = [
-    { key: "major", label: "Faculty and major", done: has(p?.faculty) && has(p?.major), href: "/settings#profile" },
-    { key: "nim", label: "NIM", done: has(p?.nim), href: "/settings#profile" },
-    { key: "linkedin", label: "LinkedIn", done: has(p?.linkedinUrl), href: "/settings#profile" },
-    { key: "whatsapp", label: "WhatsApp", done: has(p?.whatsapp), href: "/settings#profile" },
-    { key: "line", label: "LINE ID", done: has(p?.lineId), href: "/settings#profile" },
+    { key: "major", label: "Faculty and major", done: has(p?.faculty) && has(p?.major), href: "/settings#faculty" },
+    { key: "nim", label: "NIM", done: has(p?.nim), href: "/settings#nim" },
+    { key: "linkedin", label: "LinkedIn", done: has(p?.linkedinUrl), href: "/settings#linkedin" },
+    { key: "whatsapp", label: "WhatsApp", done: has(p?.whatsapp), href: "/settings#whatsapp" },
+    { key: "line", label: "LINE ID", done: has(p?.lineId), href: "/settings#lineId" },
     { key: "photo", label: "Profile photo", done: has(p?.avatarUrl), href: "/settings#photo" },
     { key: "role", label: "Preferred role", done: has(p?.preferredRole), href: "/settings#hub" },
     { key: "interests", label: "Interests", done: (p?.interests?.length ?? 0) > 0, href: "/settings#hub" },

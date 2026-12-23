@@ -18,12 +18,12 @@ const MAIN = [
   { href: "/research", label: "Research" },
   { href: "/partners", label: "Teams" },
   { href: "/events", label: "Events" },
+  { href: "/members", label: "Members" },
+  { href: "/blog", label: "Blog" },
 ];
 const MORE = [
   { href: "/pkm", label: "PKM guide" },
   { href: "/opportunities", label: "All opportunities" },
-  { href: "/members", label: "Members" },
-  { href: "/blog", label: "Blog" },
   { href: "/links", label: "Links, SIX and Edunex" },
   { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About GSIC" },
@@ -46,18 +46,18 @@ export default function SiteHeader() {
   // Query-string entries (Scholarships) are active on their path; "All opportunities" then stays quiet.
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href.split("?")[0]!));
   const linkCls = (href: string) =>
-    cn("relative rounded-md px-3 py-2 text-sm font-medium transition-colors", isActive(href) ? "text-ink after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:bg-brand-600" : "text-ink-3 hover:text-ink");
+    cn("relative whitespace-nowrap rounded-md px-2 py-2 xl:px-3 text-sm font-medium transition-colors", isActive(href) ? "text-ink after:absolute after:inset-x-2 xl:after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:bg-brand-600" : "text-ink-3 hover:text-ink");
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm supports-[backdrop-filter]:bg-white/85">
       <SearchPalette />
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="GSIC Hub home">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 xl:gap-4 sm:px-6 lg:px-8">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap" aria-label="GSIC Hub home">
           <BrandMark size={32} />
           <span className="font-display text-base font-bold tracking-tight text-navy">GSIC <span className="font-medium text-ink-3">Hub</span></span>
         </Link>
 
-        <nav aria-label="Main" className="ml-4 hidden items-center gap-0.5 lg:flex">
+        <nav aria-label="Main" className="ml-0 hidden items-center lg:flex xl:ml-4 xl:gap-0.5">
           {MAIN.map((l) => <Link key={l.href} href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className={linkCls(l.href)}>{l.label}</Link>)}
           <div className="group relative">
             <button type="button" aria-haspopup="true" className={cn(linkCls("/__more"), "inline-flex items-center gap-1")}>More <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" /></button>
@@ -92,8 +92,8 @@ export default function SiteHeader() {
             </>
           ) : (
             <div className="hidden items-center gap-1.5 lg:flex">
-              <Link href="/auth?mode=signin" className="rounded-md px-3 py-2 text-sm font-medium text-ink-2 hover:text-ink">Sign in</Link>
-              <Link href="/auth?mode=signup" className="inline-flex h-9 items-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700">Join the hub</Link>
+              <Link href="/auth?mode=signin" className="whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium text-ink-2 hover:text-ink xl:px-3">Sign in</Link>
+              <Link href="/auth?mode=signup" className="inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-brand-600 px-3 text-sm font-semibold text-white hover:bg-brand-700 xl:px-4">Join the hub</Link>
             </div>
           )}
           <button type="button" className="rounded-md p-2 text-ink-2 hover:bg-slate-100 lg:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((o) => !o)}>

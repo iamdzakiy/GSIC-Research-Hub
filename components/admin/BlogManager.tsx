@@ -56,6 +56,8 @@ export default function BlogManager() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [coverBusy, setCoverBusy] = useState(false);
+  const [builtIn, setBuiltIn] = useState(0);
+  const [publishing, setPublishing] = useState(false);
   const [activeFilter, setActiveFilter] = useState<"all" | PostStatus>("all");
 
   const load = useCallback(async () => {
@@ -70,6 +72,8 @@ export default function BlogManager() {
       const [drafts, published] = await Promise.all([get("draft"), get("published")]);
       setPosts([...published, ...drafts]);
       setError(null);
+      const seed = await fetch("/api/admin/blog/seed", { headers }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      setBuiltIn(seed?.pending ?? 0);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load posts.");
     } finally {
@@ -80,6 +84,19 @@ export default function BlogManager() {
   useEffect(() => {
     load();
   }, [load]);
+
+  const publishBuiltIn = async () => {
+    setPublishing(true);
+    try {
+      const r = await fetch("/api/admin/blog/seed", { method: "POST", headers: await getAuthHeaders() });
+      if (!r.ok) throw new Error((await r.json().catch(() => null))?.error ?? `Could not publish (${r.status})`);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not publish.");
+    } finally {
+      setPublishing(false);
+    }
+  };
 
   const openCreate = () => {
     setEditingId(null);
@@ -175,6 +192,13 @@ export default function BlogManager() {
             <Plus className="w-4 h-4" /> New Post
           </button>
         </div>
+
+        {builtIn > 0 && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-mint/40 bg-mint/10 px-4 py-3 text-sm">
+            <p><strong>{builtIn}</strong> built-in {builtIn === 1 ? "article is" : "articles are"} not on the blog yet.</p>
+            <button type="button" onClick={publishBuiltIn} disabled={publishing} className="rounded-full bg-mint px-4 py-2 font-semibold text-navy disabled:opacity-60">{publishing ? "Publishing…" : "Publish them now"}</button>
+          </div>
+        )}
 
         <div className="flex gap-2 mb-4">
           {(["all", "published", "draft"] as const).map((f) => (
