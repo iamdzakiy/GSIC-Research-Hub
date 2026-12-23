@@ -10,6 +10,8 @@ import { draftToPayload } from "@/lib/opportunity-broadcast";
 import { opportunityInput } from "@/lib/validation/opportunity";
 import { findDuplicate } from "@/lib/dedupe";
 import { slugify } from "@/lib/slugify";
+import { notify } from "@/lib/notify";
+import { detailHref } from "@/lib/dashboard";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -19,7 +21,14 @@ const source = z.object({
   url: z.string().trim().url().max(1000).optional(),
   image: z.object({ data: z.string().max(4_000_000, "That poster is too large. Use one under 3 MB."), mediaType: z.enum(["image/png", "image/jpeg", "image/webp"]) }).optional(),
 }).refine((b) => !!(b.text || b.url || b.image), "Paste text, a link or a poster.");
-const action = z.object({ action: z.enum(["publish", "verify", "archive", "resolve"]), ids: z.array(z.string().max(40)).min(1).max(100) });
+const ids = z.array(z.string().max(40)).min(1).max(100);
+/** What a row looked like before a bulk action. The client sends it back to undo. */
+const before = z.object({ id: z.string().max(40), status: z.enum(["active", "upcoming", "ongoing", "completed", "archived"]), isPublished: z.boolean(), deadline: z.string().datetime(), verifiedAt: z.string().datetime().nullable(), missingFields: z.array(z.string().max(40)).max(20) });
+const action = z.discriminatedUnion("action", [
+  z.object({ action: z.enum(["publish", "verify", "archive", "resolve", "reopen"]), ids }),
+  z.object({ action: z.literal("extend"), ids, deadline: z.string().datetime() }),
+  z.object({ action: z.literal("restore"), rows: z.array(before).min(1).max(100) }),
+]);
 
 /** Facts a student needs. Empty ones are flagged on the review screen. */
 const CHECKED = ["deadline", "link", "organizer", "summary", "levels", "requiredDocuments", "fundingType"] as const;
@@ -81,15 +90,42 @@ export const PATCH = withErrorHandler(async (request: Request) => {
   await requireAdmin(request);
   const parsed = action.safeParse(await request.json().catch(() => null));
   if (!parsed.success) throw new HttpError(422, "Nothing to do.");
-  const { action: what, ids } = parsed.data;
+  const body = parsed.data;
   const now = new Date();
-  if (what === "resolve") {
-    const r = await prisma.listingReport.updateMany({ where: { id: { in: ids } }, data: { resolvedAt: now } });
+  if (body.action === "restore") {
+    await prisma.$transaction(body.rows.map(({ id, status, isPublished, deadline, verifiedAt, missingFields }) => prisma.opportunity.updateMany({
+      where: { id }, data: { status, isPublished, deadline: new Date(deadline), verifiedAt: verifiedAt ? new Date(verifiedAt) : null, missingFields },
+    })));
+    return NextResponse.json({ ok: true, done: body.rows.length, skipped: 0 });
+  }
+  if (body.action === "resolve" || body.action === "reopen") {
+    const r = await prisma.listingReport.updateMany({ where: { id: { in: body.ids } }, data: { resolvedAt: body.action === "resolve" ? now : null } });
     return NextResponse.json({ ok: true, done: r.count, skipped: 0 });
   }
-  const r = await prisma.opportunity.updateMany({
-    where: { id: { in: ids }, ...(what === "publish" ? { NOT: { missingFields: { has: "deadline" } } } : {}) },
-    data: what === "publish" ? { isPublished: true, verifiedAt: now } : what === "verify" ? { verifiedAt: now } : { status: "archived" },
+  if (body.action === "extend" && new Date(body.deadline) <= now) throw new HttpError(422, "Pick a date in the future.");
+
+  // A deadline the source never stated is a placeholder, so publishing waits for the real one.
+  const rows = await prisma.opportunity.findMany({
+    where: { id: { in: body.ids }, ...(body.action === "publish" ? { NOT: { missingFields: { has: "deadline" } } } : {}) },
+    select: { id: true, slug: true, title: true, type: true, submittedById: true, status: true, isPublished: true, deadline: true, verifiedAt: true, missingFields: true },
   });
-  return NextResponse.json({ ok: true, done: r.count, skipped: ids.length - r.count });
+  if (body.action === "extend") {
+    await prisma.$transaction(rows.map((r) => prisma.opportunity.update({ where: { id: r.id }, data: { deadline: new Date(body.deadline), verifiedAt: now, missingFields: r.missingFields.filter((f) => f !== "deadline") } })));
+  } else {
+    await prisma.opportunity.updateMany({
+      where: { id: { in: rows.map((r) => r.id) } },
+      data: body.action === "publish" ? { isPublished: true, verifiedAt: now } : body.action === "verify" ? { verifiedAt: now } : { status: "archived" },
+    });
+    // Publishing something archived brings it back as active.
+    if (body.action === "publish") await prisma.opportunity.updateMany({ where: { id: { in: rows.filter((r) => r.status === "archived").map((r) => r.id) } }, data: { status: "active" } });
+  }
+  if (body.action === "publish") {
+    for (const r of rows.filter((x) => !x.isPublished && x.submittedById)) {
+      await notify(r.submittedById!, { kind: "admin_submission", inApp: true, title: `Published: ${r.title}`, body: "Thanks for submitting it. It is now on GSIC Hub.", path: detailHref(r.type, r.slug) });
+    }
+  }
+  return NextResponse.json({
+    ok: true, done: rows.length, skipped: body.ids.length - rows.length,
+    before: rows.map(({ id, status, isPublished, deadline, verifiedAt, missingFields }) => ({ id, status, isPublished, deadline, verifiedAt, missingFields })),
+  });
 });

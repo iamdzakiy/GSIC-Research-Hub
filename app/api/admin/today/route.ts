@@ -25,10 +25,10 @@ export const GET = withErrorHandler(async (request: Request) => {
     queue: [
       { key: "drafts", tab: "tabInbox", count: drafts, label: "Opportunities to review", hint: "Imported or submitted, not yet visible to students." },
       { key: "reports", tab: "tabInbox", count: wrongInfo, label: "Reports of wrong information", hint: "Students flagged a published listing." },
-      { key: "expired", tab: "tabInbox", count: expired, label: "Published after their deadline", hint: "Archive them, or update the date." },
-      { key: "stories", tab: "tabBlog", count: stories, label: "Student stories to review", hint: "Drafts in the Cerita Lolos series." },
-      { key: "team", tab: "tabSync", count: teamReports, label: "Reported team posts", hint: "Restore or hide them in Data Sync." },
-      { key: "email", tab: "tabSync", count: outbox.failed, label: "Emails or sheet rows that failed", hint: "Retry them in Data Sync." },
+      { key: "expired", tab: "tabInbox", count: expired, label: "Published after their deadline", hint: "Archive them, or move the date if it was extended." },
+      { key: "stories", tab: "tabBlog", count: stories, label: "Student stories to review", hint: "Read, then publish them to the blog." },
+      { key: "team", tab: "tabSync", count: teamReports, label: "Reported team posts", hint: "Keep the post or hide it." },
+      { key: "email", tab: "tabSync", count: outbox.failed, label: "Emails or sheet rows that failed", hint: "Send them again." },
     ],
   });
 });

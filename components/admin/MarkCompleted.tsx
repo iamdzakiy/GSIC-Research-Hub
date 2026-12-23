@@ -19,14 +19,14 @@ export default function MarkCompleted({ slug, status, onDone }: { slug: string; 
     } finally { setBusy(false); }
   }
 
-  if (status === "completed") return <button type="button" disabled={busy} onClick={() => go(true)} className="text-xs text-white/60 hover:underline">Reopen</button>;
-  if (!open) return <button type="button" onClick={() => setOpen(true)} className="text-xs text-mint hover:underline">Mark as completed</button>;
+  if (status === "completed") return <button type="button" disabled={busy} onClick={() => go(true)} className="text-xs text-ink-3 hover:underline">Reopen</button>;
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="text-xs text-mint-800 hover:underline">Mark as completed</button>;
   return (
-    <div className="w-72 rounded-lg bg-white/10 p-3 text-xs">
-      <label htmlFor={`recap-${slug}`} className="mb-1 block text-white/70">Recap (shown instead of the form)</label>
-      <textarea id={`recap-${slug}`} lang="id" rows={3} maxLength={1200} value={recap} onChange={(e) => setRecap(e.target.value)} className="w-full rounded bg-white/10 p-2 text-white" />
-      {err && <p className="mt-1 text-rose-300">{err}</p>}
-      <div className="mt-2 flex gap-3"><button type="button" disabled={busy} onClick={() => go(false)} className="font-semibold text-mint">Mark completed</button><button type="button" onClick={() => setOpen(false)} className="text-white/60">Cancel</button></div>
+    <div className="w-72 rounded-lg bg-slate-100 p-3 text-xs">
+      <label htmlFor={`recap-${slug}`} className="mb-1 block text-ink-2">Recap (shown instead of the form)</label>
+      <textarea id={`recap-${slug}`} lang="id" rows={3} maxLength={1200} value={recap} onChange={(e) => setRecap(e.target.value)} className="w-full rounded bg-slate-100 p-2 text-ink" />
+      {err && <p className="mt-1 text-rose-700">{err}</p>}
+      <div className="mt-2 flex gap-3"><button type="button" disabled={busy} onClick={() => go(false)} className="font-semibold text-mint-800">Mark completed</button><button type="button" onClick={() => setOpen(false)} className="text-ink-3">Cancel</button></div>
     </div>
   );
 }
@@ -35,7 +35,7 @@ export default function MarkCompleted({ slug, status, onDone }: { slug: string; 
 export function CertificateToggle({ slug, enabled, onDone }: { slug: string; enabled: boolean; onDone: (v: boolean) => void }) {
   const [busy, setBusy] = useState(false);
   return (
-    <label className="flex items-center gap-1.5 text-xs text-white/70">
+    <label className="flex items-center gap-1.5 text-xs text-ink-2">
       <input type="checkbox" checked={enabled} disabled={busy} onChange={async (e) => {
         setBusy(true);
         const res = await apiFetch(`/api/events/${encodeURIComponent(slug)}/certificate`, { method: "POST", body: JSON.stringify({ enabled: e.target.checked }) });

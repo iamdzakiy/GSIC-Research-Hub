@@ -1,6 +1,7 @@
 "use client";
 
 // Word-style editor for blog posts. Shows a white "page" so what the admin sees is close to what readers get.
+import { promptDialog } from "@/components/ui/Dialogs";
 import { useEffect, useRef, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -98,9 +99,9 @@ export default function TipTapEditor({ value, onChange, placeholder, className }
 
   if (!mounted || !editor) return <div className={cn("h-[420px] animate-pulse rounded-xl bg-slate-100", className)} />;
 
-  const setLink = () => {
+  const setLink = async () => {
     const prev = editor.getAttributes("link").href as string | undefined;
-    const url = window.prompt("Link address", prev || "https://");
+    const url = await promptDialog({ title: prev ? "Change the link" : "Add a link", body: "Leave it empty to remove the link.", action: "Save", field: { label: "Address", value: prev || "https://" } });
     if (url === null) return;
     if (!url) return void editor.chain().focus().extendMarkRange("link").unsetLink().run();
     editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();

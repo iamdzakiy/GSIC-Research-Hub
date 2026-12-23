@@ -277,6 +277,7 @@ export interface EventModule {
 }
 
 export interface GSICEvent {
+  certificateEnabled?: boolean;
   id: string;
   slug?: string | null;
   dateLabel?: string | null;

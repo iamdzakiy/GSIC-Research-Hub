@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
+import DialogHost from "@/components/ui/Dialogs";
 import { cn } from "@/lib/cn";
 
 type Tone = "success" | "error" | "info";
@@ -42,7 +43,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 sm:items-end sm:px-6 md:bottom-4" aria-live="polite">
+      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[1090] flex flex-col items-center gap-2 px-4 sm:items-end sm:px-6 md:bottom-4" aria-live="polite">
         {items.map((t) => {
           const Icon = ICON[t.tone];
           return (
@@ -59,6 +60,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           );
         })}
       </div>
+      <DialogHost />
     </ToastContext.Provider>
   );
 }

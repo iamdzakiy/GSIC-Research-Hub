@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import "./legacy-bridge.css";
 import { AuthProvider } from "@/components/AuthContext";
 import VisitorAnalytics from "@/components/VisitorAnalytics";
 import MotionProvider from "@/components/motion/MotionProvider";
@@ -43,7 +42,7 @@ export const metadata: Metadata = {
 
 // Route groups own their shell:
 //   (portal) -> light directory/blog/auth experience
-//   (legacy) -> existing dark pages (home, events, dashboard, admin, documents)
+//   (legacy) -> admin and documents, which bring their own header
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${jakarta.variable} ${mono.variable}`}>

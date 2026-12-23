@@ -4,6 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CornerDownLeft, Search } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useAuth } from "@/components/AuthContext";
+import { ADMIN_GROUPS, tabToHash } from "@/components/admin/AdminNav";
+import { useDialog } from "@/lib/hooks/useDialog";
 
 interface Hit { group: string; title: string; sub?: string; href: string }
 const QUICK: Hit[] = [
@@ -17,6 +20,8 @@ const QUICK: Hit[] = [
   { group: "Go to", title: "SIX ITB", sub: "six.itb.ac.id", href: "https://six.itb.ac.id" },
   { group: "Go to", title: "Edunex ITB", sub: "edunex.itb.ac.id", href: "https://edunex.itb.ac.id" },
 ];
+
+const ADMIN: Hit[] = ADMIN_GROUPS.flatMap((g) => g.tabs.map(([id, label]) => ({ group: "Admin", title: label, sub: g.label, href: `/admin${tabToHash(id)}` })));
 
 export function openSearch() { window.dispatchEvent(new Event("gsic:search")); }
 
@@ -44,24 +49,31 @@ export default function SearchPalette() {
     return () => { clearTimeout(t); c.abort(); };
   }, [q]);
 
-  const list = useMemo(() => (q.trim().length < 2 ? QUICK : hits), [q, hits]);
+  const { isAdmin } = useAuth();
+  const list = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    const admin = !isAdmin ? [] : t ? ADMIN.filter((h) => `admin ${h.title} ${h.sub}`.toLowerCase().includes(t)) : [];
+    return t.length < 2 ? [...admin, ...QUICK, ...(isAdmin && !t ? ADMIN.slice(0, 4) : [])] : [...admin, ...hits];
+  }, [q, hits, isAdmin]);
+  const box = useRef<HTMLDivElement>(null);
+  useDialog(box, open, () => setOpen(false));
   const go = (h?: Hit) => {
     if (!h) { if (q.trim()) { setOpen(false); router.push(`/competitions?q=${encodeURIComponent(q.trim())}`); } return; }
     setOpen(false);
-    if (h.href.startsWith("http")) window.open(h.href, "_blank", "noopener"); else router.push(h.href);
+    if (h.href.startsWith("http")) window.open(h.href, "_blank", "noopener"); else if (h.href.startsWith("/admin#") && window.location.pathname === "/admin") window.location.hash = h.href.split("#")[1]!;
+    else router.push(h.href);
   };
   if (!open) return null;
 
   let last = "";
   return (
     <div className="fixed inset-0 z-[95] flex items-start justify-center bg-navy/60 p-4 pt-[12vh]" role="dialog" aria-modal="true" aria-label="Search" onMouseDown={() => setOpen(false)}>
-      <div className="pop w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+      <div ref={box} className="pop w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 border-b border-slate-200 px-4">
           <Search className="h-5 w-5 text-ink-3" aria-hidden="true" />
           <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search scholarships, research, events, blog, people"
             onKeyDown={(e) => {
-              if (e.key === "Escape") setOpen(false);
-              else if (e.key === "ArrowDown") { e.preventDefault(); setI((x) => Math.min(x + 1, list.length - 1)); }
+              if (e.key === "ArrowDown") { e.preventDefault(); setI((x) => Math.min(x + 1, list.length - 1)); }
               else if (e.key === "ArrowUp") { e.preventDefault(); setI((x) => Math.max(x - 1, 0)); }
               else if (e.key === "Enter") { e.preventDefault(); go(list[i]); }
             }}

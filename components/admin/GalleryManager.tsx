@@ -1,6 +1,9 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { useToast } from "@/components/ui/Toast";
+import { deleteWithConfirm, readJson } from "@/components/admin/ui";
+import { useUnsavedGuard } from "@/lib/hooks/useUnsavedGuard";
 import { apiFetch, extractError } from "@/lib/apiFetch";
 
 interface G { id: string; title: string; caption: string | null; imageUrl: string; eventLabel: string | null; order: number; isPublished: boolean }
@@ -13,6 +16,8 @@ export default function GalleryManager() {
   const [form, setForm] = useState<(typeof blank & { id?: string }) | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useUnsavedGuard(!!form && !!(form.title || form.imageUrl || form.caption) && !form.id);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -29,11 +34,8 @@ export default function GalleryManager() {
       setForm(null); await load();
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
-  const del = async (id: string) => {
-    if (!confirm("Delete this photo from the gallery?")) return;
-    const r = await apiFetch("/api/gallery", { method: "DELETE", body: JSON.stringify({ id }) });
-    if (r.ok) load();
-  };
+  const { toast } = useToast();
+  const del = async (g: G) => { if (await deleteWithConfirm(g.title, async () => readJson(await apiFetch("/api/gallery", { method: "DELETE", body: JSON.stringify({ id: g.id }) })), toast)) void load(); };
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5 text-slate-900">
@@ -65,8 +67,8 @@ export default function GalleryManager() {
               <div className="flex items-center justify-between gap-2 p-3">
                 <div className="min-w-0"><p className="truncate text-sm font-semibold">{g.title}</p><p className="truncate text-xs text-slate-500">{g.eventLabel ?? "—"} {g.isPublished ? "" : "· hidden"}</p></div>
                 <div className="flex shrink-0 gap-1">
-                  <button type="button" aria-label="Edit" onClick={() => setForm({ id: g.id, title: g.title, caption: g.caption ?? "", imageUrl: g.imageUrl, eventLabel: g.eventLabel ?? "", order: String(g.order), isPublished: g.isPublished })} className="rounded p-1.5 text-slate-600 hover:bg-slate-100"><Pencil className="h-4 w-4" /></button>
-                  <button type="button" aria-label="Delete" onClick={() => del(g.id)} className="rounded p-1.5 text-rose-600 hover:bg-rose-50"><Trash2 className="h-4 w-4" /></button>
+                  <button type="button" aria-label={`Edit ${g.title}`} onClick={() => setForm({ id: g.id, title: g.title, caption: g.caption ?? "", imageUrl: g.imageUrl, eventLabel: g.eventLabel ?? "", order: String(g.order), isPublished: g.isPublished })} className="rounded p-1.5 text-slate-600 hover:bg-slate-100"><Pencil className="h-4 w-4" /></button>
+                  <button type="button" aria-label={`Delete ${g.title}`} onClick={() => del(g)} className="rounded p-1.5 text-rose-600 hover:bg-rose-50"><Trash2 className="h-4 w-4" /></button>
                 </div>
               </div>
             </li>

@@ -29,9 +29,6 @@
 }
 
 @layer components {
-  /* Legacy admin surfaces. The (legacy) layout re-maps these to flat white panels in legacy-bridge.css. */
-  .glass, .glass-strong { background: #fff; border: 1px solid rgb(226 232 240); }
-
   /* Buttons press in. Applied through components/hub/buttons.ts. */
   .press { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease; }
   .press:active:not(:disabled) { transform: scale(0.98); }

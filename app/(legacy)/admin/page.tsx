@@ -1,1047 +1,161 @@
 "use client";
-
-import { useState, useEffect } from "react";
-import { m } from "framer-motion";
-import {
-  Shield,
-  Plus,
-  Trash2,
-  FileText,
-  Calendar,
-  Target,
-  Download,
-  Upload,
-  CheckCircle,
-  AlertCircle,
-  Copy,
-  Award,
-  Layers,
-  GraduationCap,
-  Sparkles,
-  ArrowUpDown,
-  Zap,
-  MessageSquare,
-  Users,
-  User as UserIcon,
-  Link2,
-  Image as ImageIcon,
-  Filter,
-  Newspaper,
-  RefreshCw,
-  CloudUpload,
-} from "lucide-react";
+// The admin shell: which screen is open, what waits, and the lists several screens share. Each screen lives in its own file.
+import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { Download, Shield } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
 import Navbar from "@/components/Navbar";
 import AdminNav, { hashToTab, tabToHash } from "@/components/admin/AdminNav";
 import AdminToday, { type QueueItem } from "@/components/admin/AdminToday";
+import { Rows, smallBtn } from "@/components/admin/ui";
 import LogoLoader from "@/components/hub/LogoLoader";
+import { useToast } from "@/components/ui/Toast";
 import { apiFetch } from "@/lib/apiFetch";
-import EventEditor from "@/components/admin/EventEditor";
-import dynamic from "next/dynamic";
-import {
-  getTypeLabel,
-  generateId,
-} from "@/lib/data";
-import {
-  Opportunity,
-  CuratedOpportunity,
-  GSICEvent,
-  Test,
-  Document,
-  Speaker,
-  UserProfile,
-  FACULTY_MAJOR_MAP,
-} from "@/lib/types";
-import {
-  getOpportunities,
-  createOpportunity,
-  updateOpportunity,
-  deleteOpportunity,
-} from "@/services/opportunities";
-import { getCurated, createCurated, deleteCurated } from "@/services/curated";
-import ResultsPanel from "@/components/admin/ResultsPanel";
-import AssessmentsPanel from "@/components/admin/AssessmentsPanel";
-import MarkCompleted, { CertificateToggle } from "@/components/admin/MarkCompleted";
-import { getEvents, createEvent, deleteEvent as apiDeleteEvent } from "@/services/events";
-import { getTests, createTest, deleteTest } from "@/services/tests";
-import { getDocuments, createDocument, deleteDocument } from "@/services/documents";
-import { getSpeakers, createSpeaker, updateSpeaker, deleteSpeaker } from "@/services/speakers";
-import { getAllUsers } from "@/services/userService";
+import { canLeave, hasUnsaved } from "@/lib/hooks/useUnsavedGuard";
+import type { Document, GSICEvent, Opportunity, Speaker, Test } from "@/lib/types";
+import { getDocuments } from "@/services/documents";
+import { getEvents } from "@/services/events";
+import { getOpportunities } from "@/services/opportunities";
+import { getSpeakers } from "@/services/speakers";
+import { getTests } from "@/services/tests";
 
-// Heavy admin panels load when their tab opens.
-const BlogManager = dynamic(() => import("@/components/admin/BlogManager"), { ssr: false });
+const OpportunitiesScreen = dynamic(() => import("@/components/admin/screens/OpportunitiesScreen"), { ssr: false, loading: () => <Rows /> });
+const EventsScreen = dynamic(() => import("@/components/admin/screens/EventsScreen"), { ssr: false, loading: () => <Rows /> });
+const SpeakersScreen = dynamic(() => import("@/components/admin/screens/SpeakersScreen"), { ssr: false, loading: () => <Rows /> });
+const UsersScreen = dynamic(() => import("@/components/admin/screens/UsersScreen"), { ssr: false, loading: () => <Rows /> });
+const DocumentsScreen = dynamic(() => import("@/components/admin/screens/DocumentsScreen"), { ssr: false, loading: () => <Rows /> });
+const BlogManager = dynamic(() => import("@/components/admin/BlogManager"), { ssr: false, loading: () => <Rows /> });
+const LinksManager = dynamic(() => import("@/components/admin/LinksManager"), { ssr: false, loading: () => <Rows /> });
+const GalleryManager = dynamic(() => import("@/components/admin/GalleryManager"), { ssr: false, loading: () => <Rows /> });
+const DataSyncPanel = dynamic(() => import("@/components/admin/DataSyncPanel"), { ssr: false, loading: () => <Rows /> });
+const GrowthPanel = dynamic(() => import("@/components/admin/GrowthPanel"), { ssr: false, loading: () => <Rows /> });
+const HubOpsPanel = dynamic(() => import("@/components/admin/HubOpsPanel"), { ssr: false, loading: () => <Rows /> });
+const OpportunityInbox = dynamic(() => import("@/components/admin/OpportunityInbox"), { ssr: false, loading: () => <Rows /> });
+const AssessmentsPanel = dynamic(() => import("@/components/admin/AssessmentsPanel"), { ssr: false, loading: () => <Rows /> });
+const ResultsPanel = dynamic(() => import("@/components/admin/ResultsPanel"), { ssr: false, loading: () => <Rows /> });
 const OpportunityEditor = dynamic(() => import("@/components/admin/OpportunityEditor"), { ssr: false });
-const LinksManager = dynamic(() => import("@/components/admin/LinksManager"), { ssr: false });
-const GalleryManager = dynamic(() => import("@/components/admin/GalleryManager"), { ssr: false });
-const DataSyncPanel = dynamic(() => import("@/components/admin/DataSyncPanel"), { ssr: false });
-const GrowthPanel = dynamic(() => import("@/components/admin/GrowthPanel"), { ssr: false });
-const HubOpsPanel = dynamic(() => import("@/components/admin/HubOpsPanel"), { ssr: false });
-const OpportunityInbox = dynamic(() => import("@/components/admin/OpportunityInbox"), { ssr: false });
-const TestBuilder = dynamic(() => import("@/components/tests/TestBuilder"), { ssr: false });
 
-export default function AdminDashboard() {
-  const { user, userProfile, loading, isAdmin } = useAuth();
+const ALL = { pageSize: 100 };
 
-  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
-  const [curated, setCurated] = useState<CuratedOpportunity[]>([]);
+export default function AdminPage() {
+  const { loading, isAdmin } = useAuth();
+  const { toast } = useToast();
+  const [tab, setTab] = useState("tabToday");
+  const tabRef = useRef(tab);
+  tabRef.current = tab;
+  const [queue, setQueue] = useState<QueueItem[] | null>(null);
+  const [queueError, setQueueError] = useState("");
+  const [loadError, setLoadError] = useState(false);
   const [events, setEvents] = useState<GSICEvent[]>([]);
   const [tests, setTests] = useState<Test[]>([]);
   const [documents, setDocuments] = useState<Document[]>([]);
   const [speakers, setSpeakers] = useState<Speaker[]>([]);
-  const [users, setUsers] = useState<UserProfile[]>([]);
-  const [speakerForm, setSpeakerForm] = useState({
-    name: "",
-    roleTitle: "",
-    institution: "",
-    avatarUrl: "",
-    bio: "",
-    linkedinUrl: "",
-    order: 0,
-  });
-  const [userFilter, setUserFilter] = useState({ faculty: "", majorCode: "", verified: "" });
+  const [editor, setEditor] = useState<{ key: number; open: boolean; opp: Opportunity | null }>({ key: 0, open: false, opp: null });
+  const [saved, setSaved] = useState(0);
+  const [storyId, setStoryId] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState("tabToday");
-  const [queue, setQueue] = useState<QueueItem[] | null>(null);
-  const [queueError, setQueueError] = useState("");
-  const [loadError, setLoadError] = useState(false);
-  const [inboxKey, setInboxKey] = useState(0);
-  const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
-
-  // Test builder state
-  const [testBuilderOpen, setTestBuilderOpen] = useState(false);
-  const [builderEventId, setBuilderEventId] = useState("");
-  const [editingEvent, setEditingEvent] = useState<GSICEvent | null>(null);
-
-  // Form states
-  const [eventForm, setEventForm] = useState({
-    title: "",
-    type: "bootcamp" as "bootcamp" | "sandbox",
-    description: "",
-    shortDescription: "",
-    startDate: "",
-    endDate: "",
-    registrationDeadline: "",
-    location: "",
-    maxParticipants: 50,
-    hasPreTest: false,
-    hasPostTest: false,
-    preTestExplanation: "",
-    postTestExplanation: "",
-  });
-
-  const [opportunitySearch, setOpportunitySearch] = useState("");
-  const [opportunitySort, setOpportunitySort] = useState<"deadline" | "title" | "status">("deadline");
-  const [opportunityDir, setOpportunityDir] = useState<"asc" | "desc">("asc");
-
-  // Quick opportunity state (1 kalimat)
-  const [quickOpp, setQuickOpp] = useState({ title: "", type: "research" as Opportunity["type"], organizer: "" });
-  const [quickOppOpen, setQuickOppOpen] = useState(false);
-
-  // Full opportunity editor state
-  const [oppEditorOpen, setOppEditorOpen] = useState(false);
-  const [editingOppId, setEditingOppId] = useState<string | null>(null);
-  const [editingOpp, setEditingOpp] = useState<Opportunity | null>(null);
-  const [oppEditorKey, setOppEditorKey] = useState(0);
-  const [oppForm, setOppForm] = useState({
-    title: "",
-    type: "research" as Opportunity["type"],
-    organizer: "",
-    description: "",
-    requiredSkills: "",
-    benefits: "",
-    deadline: "",
-    link: "",
-    posterUrl: "",
-    status: "active" as Opportunity["status"],
-    cpName: "",
-    cpContact: "",
-    isAnnual: false,
-  });
-
-  const loadQueue = async () => {
+  const loadQueue = useCallback(async () => {
     setQueueError("");
     try {
       const r = await apiFetch("/api/admin/today");
       if (!r.ok) throw new Error();
       setQueue(((await r.json()) as { queue: QueueItem[] }).queue);
-    } catch {
-      setQueueError("Could not check what is waiting.");
-    }
-  };
-
-  // The open screen lives in the URL hash, so reload, bookmarks and the back button all work.
-  const openTab = (id: string) => {
-    if (id !== activeTab) window.history.pushState(window.history.state, "", tabToHash(id));
-    setActiveTab(id);
-    window.scrollTo({ top: 0 });
-  };
-  useEffect(() => {
-    const sync = () => setActiveTab(hashToTab(window.location.hash) ?? "tabToday");
-    sync();
-    window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
+    } catch { setQueueError("Could not check what is waiting."); }
+  }, []);
+  const loadLists = useCallback(async () => {
+    // One failing list must not blank the others.
+    const r = await Promise.allSettled([getEvents(ALL).then(setEvents), getTests(ALL).then(setTests), getDocuments(ALL).then(setDocuments), getSpeakers(ALL).then(setSpeakers)]);
+    setLoadError(r.some((x) => x.status === "rejected"));
   }, []);
 
+  // The open screen lives in the URL hash, so reload, bookmarks and the back button all work.
+  const openTab = useCallback(async (id: string) => {
+    if (id === tabRef.current || !(await canLeave())) return;
+    window.history.pushState(window.history.state, "", tabToHash(id));
+    setStoryId(null);
+    setTab(id);
+    window.scrollTo({ top: 0 });
+  }, []);
   useEffect(() => {
-    if (!isAdmin) return;
-    void loadData();
-  }, [isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
+    const sync = async () => {
+      const next = hashToTab(window.location.hash) ?? "tabToday";
+      if (next === tabRef.current) return;
+      if (hasUnsaved()) {
+        // Stay on the form until the answer is in, then follow the browser.
+        window.history.pushState(window.history.state, "", tabToHash(tabRef.current));
+        if (!(await canLeave())) return;
+        window.history.replaceState(window.history.state, "", tabToHash(next));
+      }
+      setTab(next);
+    };
+    void sync();
+    window.addEventListener("popstate", sync);
+    window.addEventListener("hashchange", sync);
+    return () => { window.removeEventListener("popstate", sync); window.removeEventListener("hashchange", sync); };
+  }, []);
+  useEffect(() => { if (isAdmin) void loadLists(); }, [isAdmin, loadLists]);
+  useEffect(() => { if (isAdmin) void loadQueue(); }, [isAdmin, tab, saved, loadQueue]);
 
-  useEffect(() => {
-    if (isAdmin) void loadQueue();
-  }, [isAdmin, activeTab, inboxKey]);
+  const edit = (opp: Opportunity | null) => setEditor((e) => ({ key: e.key + 1, open: true, opp }));
+  const editById = async (id: string | null) => {
+    if (!id) return edit(null);
+    try {
+      const r = await apiFetch(`/api/opportunities?slug=${encodeURIComponent(id)}`);
+      const row = r.ok ? ((await r.json()) as Opportunity[])[0] : null;
+      if (row) edit(row); else toast("error", "Could not open this listing. Try again.");
+    } catch { toast("error", "Could not open this listing. Try again."); }
+  };
+  const exportAll = async () => {
+    try {
+      const opportunities: Opportunity[] = [];
+      for (let page = 1; ; page++) { const l = await getOpportunities({ page, pageSize: 100 }); opportunities.push(...l); if (l.length < 100) break; }
+      const url = URL.createObjectURL(new Blob([JSON.stringify({ opportunities, events, tests, documents }, null, 2)], { type: "application/json" }));
+      const a = document.createElement("a"); a.href = url; a.download = `gsic-admin-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
+      toast("success", "Backup downloaded.");
+    } catch { toast("error", "Could not make the backup. Try again."); }
+  };
+
+  if (loading) return <LogoLoader label="Loading admin" />;
+  if (!isAdmin) return (
+    <div className="min-h-screen pt-16"><Navbar />
+      <div className="mx-auto max-w-md px-4 py-20 text-center"><Shield className="mx-auto h-12 w-12 text-ink-3" aria-hidden="true" /><h1 className="mt-4 font-display text-2xl font-bold">This page is for admins</h1><p className="mt-2 text-sm text-ink-2">Sign in with an admin account, or ask the GSIC team for access.</p></div>
+    </div>
+  );
 
   const badges: Record<string, number> = {};
   for (const q of queue ?? []) if (q.count) badges[q.tab] = (badges[q.tab] ?? 0) + q.count;
-
-  const loadData = async () => {
-    // One failing list must not blank the others.
-    const results = await Promise.allSettled([
-      getOpportunities().then((l) => setOpportunities(l as Opportunity[])),
-      getCurated().then((l) => setCurated(l as CuratedOpportunity[])),
-      getEvents().then((l) => setEvents(l as GSICEvent[])),
-      getTests().then((l) => setTests(l as Test[])),
-      getDocuments().then((l) => setDocuments(l as Document[])),
-      getSpeakers().then((l) => setSpeakers(l as Speaker[])),
-      getAllUsers().then((l) => setUsers(l as UserProfile[])),
-    ]);
-    setLoadError(results.some((r) => r.status === "rejected"));
-  };
-
-  const showToast = (msg: string, type: "success" | "error" = "success") => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 3500);
-  };
-
-  const handleCreateEvent = async () => {
-    if (!eventForm.title || !eventForm.description) {
-      showToast("Title and description are required.", "error");
-      return;
-    }
-    const id = `event-${generateId()}`;
-    const newEvent: GSICEvent = {
-      id,
-      type: eventForm.type,
-      title: eventForm.title,
-      description: eventForm.description,
-      shortDescription: eventForm.shortDescription || eventForm.description.substring(0, 100),
-      startDate: eventForm.startDate,
-      endDate: eventForm.endDate,
-      registrationDeadline: eventForm.registrationDeadline,
-      location: eventForm.location,
-      maxParticipants: eventForm.maxParticipants,
-      currentParticipants: 0,
-      status: "upcoming",
-      clusters: [],
-      modules: [],
-      speakers: [],
-      hasPreTest: eventForm.hasPreTest,
-      hasPostTest: eventForm.hasPostTest,
-      preTestId: eventForm.hasPreTest ? `test-${generateId()}` : undefined,
-      postTestId: eventForm.hasPostTest ? `test-${generateId()}` : undefined,
-      preTestExplanation: eventForm.preTestExplanation,
-      postTestExplanation: eventForm.postTestExplanation,
-      createdBy: user?.id || "unknown",
-      createdAt: new Date().toISOString(),
-    };
-    try {
-      await createEvent(newEvent as Partial<GSICEvent>);
-      setEvents([...events, newEvent]);
-      showToast(`Event "${newEvent.title}" created!`);
-    } catch (e) {
-      console.error(e);
-      showToast("Failed to create event", "error");
-    }
-  };
-
-  const handleDeleteEvent = async (id: string) => {
-    if (!confirm("Delete this event? This will also delete associated tests.")) return;
-    try {
-      await apiDeleteEvent(id);
-      setEvents(events.filter((e) => e.id !== id));
-      showToast("Event deleted.");
-    } catch (e) {
-      showToast("Failed to delete event", "error");
-    }
-  };
-
-  /** Every delete asks first and says how it went. */
-  const confirmDelete = async (name: string, remove: () => Promise<unknown>) => {
-    if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
-    try {
-      await remove();
-      await loadData();
-      showToast(`"${name}" deleted.`);
-    } catch {
-      showToast(`Could not delete "${name}". Try again.`, "error");
-    }
-  };
-
-  const exportData = async () => {
-    try {
-      const data = {
-        opportunities: await getOpportunities(),
-        events: await getEvents(),
-        tests: await getTests(),
-        documents: await getDocuments(),
-      };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `gsic-admin-backup-${new Date().toISOString().split("T")[0]}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Data exported!");
-    } catch (e) {
-      showToast("Export failed", "error");
-    }
-  };
-
-  const handleCSVImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      try {
-        const text = event.target?.result as string;
-        const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
-        const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
-        const typeIdx = headers.indexOf("type");
-        const titleIdx = headers.indexOf("title");
-        const organizerIdx = headers.indexOf("organizer");
-        const descriptionIdx = headers.indexOf("description");
-        const requiredSkillsIdx = headers.indexOf("requiredskills");
-        const benefitsIdx = headers.indexOf("benefits");
-        const deadlineIdx = headers.indexOf("deadline");
-        const linkIdx = headers.indexOf("link");
-        const statusIdx = headers.indexOf("status");
-        const cpNameIdx = headers.indexOf("cpname");
-        const cpContactIdx = headers.indexOf("cpcontact");
-        let imported = 0;
-        for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].split(",").map((c) => c.trim());
-          const opp: Opportunity = {
-            id: `opp-${generateId()}`,
-            type: (cols[typeIdx] as Opportunity["type"]) || "research",
-            title: cols[titleIdx] || `Imported ${i}`,
-            slug: (cols[titleIdx] || `Imported ${i}`).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "").substring(0, 80),
-            organizer: cols[organizerIdx] || "",
-            description: cols[descriptionIdx] || "",
-            requiredSkills: cols[requiredSkillsIdx] ? cols[requiredSkillsIdx].split(";").map((s) => s.trim()) : [],
-            benefits: cols[benefitsIdx] ? cols[benefitsIdx].split(";").map((s) => s.trim()) : [],
-            deadline: cols[deadlineIdx] || "",
-            isAnnual: false,
-            link: cols[linkIdx] || "",
-            posterUrl: null,
-            status: (cols[statusIdx] as Opportunity["status"]) || "active",
-            cpName: cols[cpNameIdx] || "",
-            cpContact: cols[cpContactIdx] || "",
-          };
-          await createOpportunity(opp as Partial<Opportunity>);
-          imported++;
-        }
-        showToast(`Imported ${imported} opportunities`);
-        await loadData();
-      } catch (err) {
-        console.error(err);
-        showToast("CSV import failed", "error");
-      }
-    };
-    reader.readAsText(file);
-  };
-
-  const openOppEditor = (opp?: Opportunity) => {
-    setEditingOppId(opp?.id ?? null);
-    setEditingOpp(opp ?? null);
-    setOppEditorKey((k) => k + 1);
-    setOppEditorOpen(true);
-  };
-
-
-  const insertMarkdown = (prefix: string) => {
-    setOppForm((prev) => ({ ...prev, description: prev.description + prefix }));
-  };
-
-  const sortableOpps = [...opportunities].sort((a, b) => {
-    let cmp = 0;
-    if (opportunitySort === "deadline") cmp = a.deadline.localeCompare(b.deadline);
-    else if (opportunitySort === "title") cmp = a.title.localeCompare(b.title);
-    else if (opportunitySort === "status") cmp = a.status.localeCompare(b.status);
-    return opportunityDir === "asc" ? cmp : -cmp;
-  });
-
-  if (loading) return <LogoLoader label="Loading admin" />;
-
-  if (!isAdmin) {
-    return (
-      <div className="min-h-screen font-body pt-20">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-          <Shield className="w-16 h-16 text-red-400 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold mb-2">Access Denied</h1>
-          <p className="text-white/60">
-            You need admin privileges to access this page.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen font-body pt-20">
+    <div className="min-h-screen pt-16">
       <Navbar />
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-extrabold font-heading">
-              <span className="text-brand-700">Admin Dashboard</span>
-            </h1>
-            <p className="text-sm text-white/40 mt-1 font-body">
-              Review what is waiting, then keep the hub current
-            </p>
-          </div>
-          <button
-            onClick={exportData}
-            className="text-xs bg-white/10 px-3 py-1.5 rounded-full hover:bg-white/20 transition flex items-center gap-1"
-          >
-            <Download className="w-3.5 h-3.5" /> Export
-          </button>
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 lg:mb-8">
+          <div><h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">Admin</h1><p className="mt-1 text-sm text-ink-3">Clear what is waiting, then keep the hub current.</p></div>
+          <button type="button" onClick={() => void exportAll()} className={smallBtn}><Download className="h-4 w-4" aria-hidden="true" />Download a backup</button>
         </div>
-
         <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
-        <AdminNav active={activeTab} onSelect={openTab} badges={badges} />
-        <div className="min-w-0">
-        {loadError && (
-          <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-            <span>Some admin data did not load, so the lists below may be empty or old.</span>
-            <button type="button" onClick={() => void loadData()} className="font-semibold underline">Try again</button>
+          <AdminNav active={tab} onSelect={(id) => void openTab(id)} badges={badges} />
+          <div className="min-w-0">
+            {loadError && <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"><span>Some admin data did not load, so the lists below may be empty or old.</span><button type="button" onClick={() => void loadLists()} className="font-semibold underline">Try again</button></div>}
+            {tab === "tabToday" && <AdminToday key={saved} queue={queue} error={queueError} onOpen={(id) => void openTab(id)} onChanged={loadQueue} onEditDraft={(d) => edit(d as Opportunity)} onEditStory={(id) => void openTab("tabBlog").then(() => setStoryId(id))} />}
+            {tab === "tabGrowth" && <GrowthPanel onReviewStories={() => void openTab("tabToday")} />}
+            {tab === "tabOpps" && <OpportunitiesScreen refreshKey={saved} onEdit={(id) => void editById(id)} onImport={() => void openTab("tabInbox")} onChanged={loadQueue} />}
+            {tab === "tabInbox" && <OpportunityInbox refreshKey={saved} onEdit={(d) => edit(d as Opportunity)} />}
+            {tab === "tabEvents" && <EventsScreen events={events} setEvents={setEvents} reload={loadLists} />}
+            {tab === "tabSpeakers" && <SpeakersScreen speakers={speakers} reload={loadLists} />}
+            {tab === "tabTests" && <AssessmentsPanel events={events} tests={tests} reload={loadLists} />}
+            {tab === "tabResults" && <ResultsPanel events={events} />}
+            {tab === "tabBlog" && <BlogManager openId={storyId} />}
+            {tab === "tabGallery" && <GalleryManager />}
+            {tab === "tabDocs" && <DocumentsScreen documents={documents} reload={loadLists} />}
+            {tab === "tabLinks" && <LinksManager />}
+            {tab === "tabUsers" && <UsersScreen />}
+            {tab === "tabSync" && <div className="space-y-6"><HubOpsPanel /><DataSyncPanel /></div>}
           </div>
-        )}
-        {activeTab === "tabToday" && <AdminToday queue={queue} error={queueError} onOpen={openTab} onRetry={() => void loadQueue()} />}
-        {activeTab === "tabEvents" && (
-          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-            <div className="glass rounded-2xl p-6 md:p-8">
-              <h3 className="font-semibold mb-4 flex items-center gap-2 font-heading">
-                <Plus className="w-4 h-4 text-mint" /> Create New Event
-              </h3>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-xs text-white/40">Title *</label>
-                    <input type="text" value={eventForm.title} onChange={(e) => setEventForm({ ...eventForm, title: e.target.value })} placeholder="e.g. PKM Bootcamp 2026" className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/20 focus:outline-none focus:border-mint" required />
-                  </div>
-                  <div>
-                    <label className="text-xs text-white/40">Type *</label>
-                    <select value={eventForm.type} onChange={(e) => setEventForm({ ...eventForm, type: e.target.value as "bootcamp" | "sandbox" })} className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-mint">
-                      <option value="bootcamp">Bootcamp (PKM)</option>
-                      <option value="sandbox">Sandbox</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-xs text-white/40">Short Description</label>
-                    <input type="text" value={eventForm.shortDescription} onChange={(e) => setEventForm({ ...eventForm, shortDescription: e.target.value })} placeholder="Brief summary..." className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/20 focus:outline-none focus:border-mint" />
-                  </div>
-                  <div>
-                    <label className="text-xs text-white/40">Full Description *</label>
-                    <textarea value={eventForm.description} onChange={(e) => setEventForm({ ...eventForm, description: e.target.value })} rows={3} placeholder="Detailed description..." className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/20 focus:outline-none focus:border-mint resize-none" required />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-xs text-white/40">Start Date</label>
-                      <input type="date" value={eventForm.startDate} onChange={(e) => setEventForm({ ...eventForm, startDate: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-mint" />
-                    </div>
-                    <div>
-                      <label className="text-xs text-white/40">End Date</label>
-                      <input type="date" value={eventForm.endDate} onChange={(e) => setEventForm({ ...eventForm, endDate: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-mint" />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-xs text-white/40">Registration Deadline</label>
-                      <input type="date" value={eventForm.registrationDeadline} onChange={(e) => setEventForm({ ...eventForm, registrationDeadline: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-mint" />
-                    </div>
-                    <div>
-                      <label className="text-xs text-white/40">Location</label>
-                      <input type="text" value={eventForm.location} onChange={(e) => setEventForm({ ...eventForm, location: e.target.value })} placeholder="e.g. GSIC Lab, KM ITB" className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/20 focus:outline-none focus:border-mint" />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-xs text-white/40">Max Participants</label>
-                    <input type="number" value={eventForm.maxParticipants} onChange={(e) => setEventForm({ ...eventForm, maxParticipants: parseInt(e.target.value) || 50 })} className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-mint" />
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                    <div className="flex items-center gap-2 mb-3">
-                      <CheckCircle className="w-4 h-4 text-mint" />
-                      <span className="text-xs font-semibold text-white/70">Assessment Configuration</span>
-                    </div>
-                    <div className="space-y-3">
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" checked={eventForm.hasPreTest} onChange={(e) => setEventForm({ ...eventForm, hasPreTest: e.target.checked })} className="accent-mint" />
-                        <span className="text-xs text-white/60">Include Pre-Test (before event)</span>
-                      </label>
-                      {eventForm.hasPreTest && (
-                        <div>
-                          <label className="text-xs text-white/40">Pre-Test Explanation</label>
-                          <textarea value={eventForm.preTestExplanation} onChange={(e) => setEventForm({ ...eventForm, preTestExplanation: e.target.value })} rows={3} placeholder="Explain what the pre-test is for..." className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/20 focus:outline-none focus:border-mint resize-none text-sm" />
-                        </div>
-                      )}
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" checked={eventForm.hasPostTest} onChange={(e) => setEventForm({ ...eventForm, hasPostTest: e.target.checked })} className="accent-mint" />
-                        <span className="text-xs text-white/60">Include Post-Test (after event)</span>
-                      </label>
-                      {eventForm.hasPostTest && (
-                        <div>
-                          <label className="text-xs text-white/40">Post-Test Explanation</label>
-                          <textarea value={eventForm.postTestExplanation} onChange={(e) => setEventForm({ ...eventForm, postTestExplanation: e.target.value })} rows={3} placeholder="Explain what the post-test is for..." className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/20 focus:outline-none focus:border-mint resize-none text-sm" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="mt-3 text-xs text-white/30">
-                      <AlertCircle className="w-3 h-3 inline mr-1" />
-                      Pre/post tests will only appear on events that have them enabled.
-                    </div>
-                  </div>
-
-                  <button onClick={handleCreateEvent} className="w-full bg-brand-600 text-white hover:bg-brand-700 transition py-2.5 rounded-xl font-medium flex items-center justify-center gap-2">
-                    <Plus className="w-4 h-4" /> Create Event
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="glass rounded-2xl p-6">
-              <h3 className="font-semibold mb-4 flex items-center gap-2 font-heading">
-                <Layers className="w-4 h-4 text-mint" /> Manage Events
-              </h3>
-              <div className="space-y-3">
-                {events.length === 0 ? (
-                  <div className="text-center py-8 text-white/30">No events yet. Create one above!</div>
-                ) : (
-                  events.map((evt) => (
-                    <div key={evt.id} className="flex items-center justify-between bg-white/5 p-3 rounded-xl">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center flex-shrink-0">
-                          {evt.type === "bootcamp" ? <GraduationCap className="w-4 h-4 text-mint" /> : <Sparkles className="w-4 h-4 text-mint" />}
-                        </div>
-                        <div className="truncate">
-                          <span className="text-sm font-medium block truncate">{evt.title}</span>
-                          <span className="text-[10px] text-white/30">{evt.type} · {evt.status}</span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        {evt.slug && <CertificateToggle slug={evt.slug} enabled={!!(evt as { certificateEnabled?: boolean }).certificateEnabled} onDone={(v) => setEvents((list) => list.map((x) => (x.id === evt.id ? ({ ...x, certificateEnabled: v } as GSICEvent) : x)))} />}
-                        {evt.slug && <MarkCompleted slug={evt.slug} status={evt.status} onDone={(st) => setEvents((list) => list.map((x) => (x.id === evt.id ? { ...x, status: st as GSICEvent["status"] } : x)))} />}
-                        <button onClick={() => setEditingEvent(evt)} className="text-xs text-mint hover:underline">Edit</button>
-                        <button onClick={() => handleDeleteEvent(evt.id)} className="text-xs text-red-400 hover:text-red-300" title="Delete">
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            <p className="text-xs text-white/40">
-              Seed the real programs with <code>npx tsx scripts/seed-events.ts</code>. Re-running it is safe.
-            </p>
-          </m.div>
-        )}
-
-        {activeTab === "tabOpps" && (
-          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-            <div className="glass rounded-2xl p-6">
-              <h3 className="font-semibold mb-4 flex items-center gap-2 font-heading">
-                <Target className="w-4 h-4 text-mint" /> Opportunities ({opportunities.length})
-              </h3>
-
-              <div className="flex flex-wrap gap-2 mb-4">
-                <input
-                  value={opportunitySearch}
-                  onChange={(e) => setOpportunitySearch(e.target.value)}
-                  placeholder="Search opportunities..."
-                  className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/20 focus:outline-none focus:border-mint"
-                />
-                <select
-                  value={opportunitySort}
-                  onChange={(e) => setOpportunitySort(e.target.value as any)}
-                  className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none"
-                >
-                  <option value="deadline">Sort: Deadline</option>
-                  <option value="title">Sort: Title</option>
-                  <option value="status">Sort: Status</option>
-                </select>
-                <button
-                  onClick={() => setOpportunityDir(opportunityDir === "asc" ? "desc" : "asc")}
-                  className="bg-white/10 px-3 py-2 rounded-xl border border-white/10"
-                >
-                  <ArrowUpDown className="w-4 h-4" />
-                </button>
-                <label className="bg-white/10 px-3 py-2 rounded-xl border border-white/10 cursor-pointer flex items-center gap-2">
-                  <Upload className="w-4 h-4" /> CSV
-                  <input type="file" accept=".csv" className="hidden" onChange={handleCSVImport} />
-                </label>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="text-white/40 border-b border-white/10">
-                      <th className="py-2">Title</th>
-                      <th className="py-2">Type</th>
-                      <th className="py-2">Organizer</th>
-                      <th className="py-2">Deadline</th>
-                      <th className="py-2">Status</th>
-                      <th className="py-2">Benefits</th>
-                      <th className="py-2">Contact</th>
-                      <th className="py-2">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sortableOpps.filter((o) => o.title.toLowerCase().includes(opportunitySearch.toLowerCase())).map((opp) => {
-                      const days = new Date(opp.deadline).getTime() - new Date().getTime();
-                      const daysLeft = Math.ceil(days / (1000 * 60 * 60 * 24));
-                      const deadlineColor = daysLeft <= 0 ? "text-red-400" : daysLeft <= 7 ? "text-orange-400" : "text-mint";
-                      return (
-                        <tr key={opp.id} className="border-b border-white/5">
-                          <td className="py-2 font-medium">{opp.title}</td>
-                          <td className="py-2">{getTypeLabel(opp.type)}</td>
-                          <td className="py-2">{opp.organizer}</td>
-                          <td className={`py-2 ${deadlineColor}`}>{new Date(opp.deadline).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" })} <span className="text-xs">({daysLeft > 0 ? `${daysLeft} days left` : "closed"})</span></td>
-                          <td className="py-2">{opp.status}</td>
-                          <td className="py-2">
-                            <div className="flex flex-wrap gap-1">
-                              {opp.benefits.map((b, i) => (
-                                <span key={i} className="text-[10px] bg-white/10 px-2 py-0.5 rounded-full">{b}</span>
-                              ))}
-                            </div>
-                          </td>
-                          <td className="py-2 text-xs text-white/60">{opp.cpName} · {opp.cpContact}</td>
-                          <td className="py-2 flex gap-2">
-                            <button onClick={() => openOppEditor(opp)} className="text-xs bg-brand-600/30 px-2 py-1 rounded hover:bg-brand-600/50">Edit</button>
-                            <button onClick={async () => { const next = opp.status === "active" ? "archived" : "active"; try { await updateOpportunity(opp.id, { status: next }); showToast(next === "active" ? `"${opp.title}" is active again.` : `"${opp.title}" archived.`); } catch { showToast("Could not change the status. Try again.", "error"); } await loadData(); }} className="text-xs bg-white/10 px-2 py-1 rounded hover:bg-white/20">{opp.status === "active" ? "Archive" : "Reactivate"}</button>
-                            <button onClick={() => void confirmDelete(opp.title, () => deleteOpportunity(opp.id))} className="text-xs text-red-400 hover:text-red-300">Delete</button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Full Opportunity Editor */}
-            <div className="glass rounded-2xl p-6 border border-mint/20">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="font-semibold flex items-center gap-2 font-heading">
-                  <FileText className="w-4 h-4 text-mint" /> Rich Opportunity Editor
-                </h3>
-                <button
-                  onClick={() => openOppEditor()}
-                  className="bg-brand-600 text-white hover:bg-brand-700 transition py-2 px-4 rounded-xl font-medium text-sm flex items-center gap-2"
-                >
-                  <Plus className="w-4 h-4" /> New Opportunity
-                </button>
-              </div>
-              <p className="text-xs text-white/40">
-                Create detailed, Notion-like opportunities with formatted sections, bullet lists, and links. Supports markdown-style formatting.
-              </p>
-            </div>
-
-            {/* Quick Opportunity Form (1 kalimat) */}
-            <div className="glass rounded-2xl p-6 border border-cream/20">
-              <h3 className="font-semibold mb-2 flex items-center gap-2 font-heading">
-                <MessageSquare className="w-4 h-4 text-cream" /> Quick Opportunity (1 Kalimat)
-              </h3>
-              <p className="text-xs text-white/40 mb-4">
-                Add an opportunity in one sentence. Just fill in the title, type, and organizer — the rest will be auto-filled.
-              </p>
-              {!quickOppOpen ? (
-                <button onClick={() => setQuickOppOpen(true)} className="bg-cream text-navy hover:bg-cream-200 text-navy transition py-2 px-4 rounded-xl font-medium text-sm flex items-center gap-2">
-                  <Plus className="w-4 h-4" /> Add Quick Opportunity
-                </button>
-              ) : (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div>
-                      <label className="text-xs text-white/40">Title *</label>
-                      <input type="text" value={quickOpp.title} onChange={(e) => setQuickOpp({ ...quickOpp, title: e.target.value })} placeholder="e.g. GSIC Research Grant 2026" className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/20 focus:outline-none focus:border-cream" />
-                    </div>
-                    <div>
-                      <label className="text-xs text-white/40">Type</label>
-                      <select value={quickOpp.type} onChange={(e) => setQuickOpp({ ...quickOpp, type: e.target.value as Opportunity["type"] })} className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cream">
-                        <option value="research">Research</option>
-                        <option value="scholarship">Scholarship</option>
-                        <option value="career">Career</option>
-                        <option value="competition">Competition</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="text-xs text-white/40">Organizer *</label>
-                      <input type="text" value={quickOpp.organizer} onChange={(e) => setQuickOpp({ ...quickOpp, organizer: e.target.value })} placeholder="e.g. GSIC" className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/20 focus:outline-none focus:border-cream" />
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={async () => {
-                        if (!quickOpp.title || !quickOpp.organizer) {
-                          showToast("Title and organizer are required.", "error");
-                          return;
-                        }
-                        try {
-                          const newOpp: Opportunity = {
-                            id: `opp-${generateId()}`,
-                            type: quickOpp.type,
-                            title: quickOpp.title,
-                            slug: quickOpp.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "").substring(0, 80),
-                            organizer: quickOpp.organizer,
-                            description: quickOpp.title,
-                            requiredSkills: [],
-                            benefits: [],
-                            deadline: new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0],
-                            isAnnual: false,
-                            link: "",
-                            posterUrl: null,
-                            status: "active",
-                            cpName: "",
-                            cpContact: "",
-                          };
-                          await createOpportunity(newOpp as Partial<Opportunity>);
-                          showToast(`Opportunity "${quickOpp.title}" added!`);
-                          setQuickOpp({ title: "", type: "research", organizer: "" });
-                          setQuickOppOpen(false);
-                          await loadData();
-                        } catch (e) {
-                          showToast("Failed to add opportunity", "error");
-                        }
-                      }}
-                      className="bg-cream text-navy hover:bg-cream-200 text-navy transition py-2 px-4 rounded-xl font-medium text-sm"
-                    >
-                      <Plus className="w-4 h-4" /> Add
-                    </button>
-                    <button onClick={() => { setQuickOppOpen(false); setQuickOpp({ title: "", type: "research", organizer: "" }); }} className="bg-white/10 hover:bg-white/20 transition py-2 px-4 rounded-xl text-sm">
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="glass rounded-2xl p-6">
-              <h3 className="font-semibold mb-4 flex items-center gap-2 font-heading">
-                <Calendar className="w-4 h-4 text-cream" /> Curated Opportunities ({curated.length})
-              </h3>
-              <div className="space-y-2">
-                {curated.length === 0 ? (
-                  <div className="text-center py-8 text-white/30">No curated opportunities yet.</div>
-                ) : (
-                  curated.map((c) => (
-                    <div key={c.id} className="flex items-center justify-between bg-white/5 p-3 rounded-xl">
-                      <div className="truncate">
-                        <span className="text-sm font-medium block truncate">{c.title}</span>
-                        <span className="text-[10px] text-white/30">Opens {c.monthOpen}</span>
-                      </div>
-                      <button onClick={() => void confirmDelete(c.title, () => deleteCurated(c.id))} className="text-xs text-red-400 hover:text-red-300">
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </m.div>
-        )}
-
-        {activeTab === "tabInbox" && (
-          <OpportunityInbox refreshKey={inboxKey} onEdit={(draft) => { setEditingOpp(draft as never); setOppEditorKey((k) => k + 1); setOppEditorOpen(true); }} />
-        )}
-
-        {activeTab === "tabGrowth" && <GrowthPanel onReviewStories={() => openTab("tabBlog")} />}
-
-        {activeTab === "tabSpeakers" && (
-          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-            <div className="glass rounded-2xl p-6">
-              <h3 className="font-semibold mb-4 flex items-center gap-2 font-heading">
-                <Users className="w-4 h-4 text-brand-400" /> Speaker Management ({speakers.length})
-              </h3>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-xs text-white/40">Full Name *</label>
-                    <input type="text" value={speakerForm.name} onChange={(e) => setSpeakerForm({ ...speakerForm, name: e.target.value })} placeholder="e.g. Dr. Rina Wijaya" className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/20 focus:outline-none focus:border-brand-400" />
-                  </div>
-                  <div>
-                    <label className="text-xs text-white/40">Role / Title *</label>
-                    <input type="text" value={speakerForm.roleTitle} onChange={(e) => setSpeakerForm({ ...speakerForm, roleTitle: e.target.value })} placeholder="e.g. Lead AI Researcher" className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/20 focus:outline-none focus:border-brand-400" />
-                  </div>
-                  <div>
-                    <label className="text-xs text-white/40">Institution *</label>
-                    <input type="text" value={speakerForm.institution} onChange={(e) => setSpeakerForm({ ...speakerForm, institution: e.target.value })} placeholder="e.g. GSIC & Ganesha University" className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/20 focus:outline-none focus:border-brand-400" />
-                  </div>
-                  <div>
-                    <label className="text-xs text-white/40">Avatar URL</label>
-                    <input type="text" value={speakerForm.avatarUrl} onChange={(e) => setSpeakerForm({ ...speakerForm, avatarUrl: e.target.value })} placeholder="https://..." className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/20 focus:outline-none focus:border-brand-400" />
-                  </div>
-                  <div>
-                    <label className="text-xs text-white/40">Bio</label>
-                    <textarea value={speakerForm.bio} onChange={(e) => setSpeakerForm({ ...speakerForm, bio: e.target.value })} rows={3} placeholder="Short bio..." className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/20 focus:outline-none focus:border-brand-400 resize-none" />
-                  </div>
-                  <div>
-                    <label className="text-xs text-white/40">LinkedIn URL</label>
-                    <input type="text" value={speakerForm.linkedinUrl} onChange={(e) => setSpeakerForm({ ...speakerForm, linkedinUrl: e.target.value })} placeholder="https://linkedin.com/in/..." className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/20 focus:outline-none focus:border-brand-400" />
-                  </div>
-                  <button
-                    onClick={async () => {
-                      if (!speakerForm.name || !speakerForm.roleTitle || !speakerForm.institution) {
-                        showToast("Name, role, and institution are required.", "error");
-                        return;
-                      }
-                      try {
-                        await createSpeaker({
-                          name: speakerForm.name,
-                          roleTitle: speakerForm.roleTitle,
-                          institution: speakerForm.institution,
-                          avatarUrl: speakerForm.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(speakerForm.name)}&background=2563EB&color=fff`,
-                          bio: speakerForm.bio,
-                          linkedinUrl: speakerForm.linkedinUrl,
-                          order: speakers.length,
-                          isActive: true,
-                        });
-                        showToast(`Speaker "${speakerForm.name}" added!`);
-                        setSpeakerForm({ name: "", roleTitle: "", institution: "", avatarUrl: "", bio: "", linkedinUrl: "", order: 0 });
-                        await loadData();
-                      } catch (e) {
-                        showToast("Failed to add speaker", "error");
-                      }
-                    }}
-                    className="w-full bg-brand-600 text-white hover:bg-brand-700 transition py-2.5 rounded-xl font-medium flex items-center justify-center gap-2"
-                  >
-                    <Plus className="w-4 h-4" /> Add Speaker
-                  </button>
-                </div>
-
-                <div className="space-y-3">
-                  {speakers.length === 0 ? (
-                    <div className="text-center py-8 text-white/30">No speakers yet. Add the first one with the form.</div>
-                  ) : (
-                    speakers.map((s) => (
-                      <div key={s.id} className="flex items-center justify-between bg-white/5 p-3 rounded-xl">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-10 h-10 rounded-full bg-brand-600 flex items-center justify-center text-white text-sm font-bold overflow-hidden flex-shrink-0">
-                            {s.avatarUrl ? <img src={s.avatarUrl} alt={s.name} className="w-full h-full object-cover" /> : s.name.charAt(0).toUpperCase()}
-                          </div>
-                          <div className="truncate">
-                            <span className="text-sm font-medium block truncate">{s.name}</span>
-                            <span className="text-[10px] text-white/30">{s.roleTitle} · {s.institution}</span>
-                          </div>
-                        </div>
-                        <div className="flex gap-1 flex-shrink-0">
-                          <button onClick={async () => { await updateSpeaker(s.id, { isActive: !s.isActive }); loadData(); }} className={`text-xs px-2 py-1 rounded ${s.isActive ? "bg-mint-600/20 text-mint-400" : "bg-white/10 text-white/40"}`}>
-                            {s.isActive ? "Active" : "Inactive"}
-                          </button>
-                          <button onClick={() => void confirmDelete(s.name, () => deleteSpeaker(s.id))} className="text-xs text-red-400 hover:text-red-300">
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            </div>
-          </m.div>
-        )}
-
-        {activeTab === "tabUsers" && (
-          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-            <div className="glass rounded-2xl p-6">
-              <h3 className="font-semibold mb-4 flex items-center gap-2 font-heading">
-                <UserIcon className="w-4 h-4 text-brand-300" /> Registered Participants ({users.length})
-              </h3>
-
-              <div className="flex flex-wrap gap-2 mb-4">
-                <select value={userFilter.faculty} onChange={(e) => setUserFilter({ ...userFilter, faculty: e.target.value, majorCode: "" })} className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none">
-                  <option value="">All Faculties</option>
-                  {Object.keys(FACULTY_MAJOR_MAP).map((f) => <option key={f} value={f}>{f}</option>)}
-                </select>
-                <select value={userFilter.majorCode} onChange={(e) => setUserFilter({ ...userFilter, majorCode: e.target.value })} className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none">
-                  <option value="">{userFilter.faculty ? `Majors in ${userFilter.faculty}` : "All Majors"}</option>
-                  {(userFilter.faculty ? (FACULTY_MAJOR_MAP[userFilter.faculty] ?? []) : Object.values(FACULTY_MAJOR_MAP).flat()).map((m) => <option key={m.code} value={m.code}>{m.code} - {m.name}</option>)}
-                </select>
-                <select value={userFilter.verified} onChange={(e) => setUserFilter({ ...userFilter, verified: e.target.value })} className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none">
-                  <option value="">All Status</option>
-                  <option value="verified">Verified</option>
-                  <option value="unverified">Unverified</option>
-                </select>
-                <button
-                  onClick={() => {
-                    const filtered = users.filter(u => {
-                      if (userFilter.faculty && u.faculty !== userFilter.faculty) return false;
-                      if (userFilter.majorCode && u.majorCode !== userFilter.majorCode) return false;
-                      if (userFilter.verified === "verified" && !u.isVerified) return false;
-                      if (userFilter.verified === "unverified" && u.isVerified) return false;
-                      return true;
-                    });
-                    const csv = [
-                      ["NIM", "Name", "Email", "Faculty", "Major", "Major Code", "Verified", "Role", "Created"],
-                      ...filtered.map(u => [u.nim || "", u.name, u.email, u.faculty, u.major, u.majorCode || "", u.isVerified ? "Yes" : "No", u.role, u.createdAt])
-                    ].map(row => row.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
-                    const blob = new Blob([csv], { type: "text/csv" });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement("a");
-                    a.href = url;
-                    a.download = `gsic-users-${new Date().toISOString().split("T")[0]}.csv`;
-                    a.click();
-                    URL.revokeObjectURL(url);
-                    showToast("Users exported to CSV!");
-                  }}
-                  className="bg-white/10 px-3 py-2 rounded-xl border border-white/10 flex items-center gap-2"
-                >
-                  <Download className="w-4 h-4" /> Export CSV
-                </button>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="text-white/40 border-b border-white/10">
-                      <th className="py-2">NIM</th>
-                      <th className="py-2">Name</th>
-                      <th className="py-2">Email</th>
-                      <th className="py-2">Faculty</th>
-                      <th className="py-2">Major</th>
-                      <th className="py-2">Code</th>
-                      <th className="py-2">Verified</th>
-                      <th className="py-2">Role</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {users.filter(u => {
-                      if (userFilter.faculty && u.faculty !== userFilter.faculty) return false;
-                      if (userFilter.majorCode && u.majorCode !== userFilter.majorCode) return false;
-                      if (userFilter.verified === "verified" && !u.isVerified) return false;
-                      if (userFilter.verified === "unverified" && u.isVerified) return false;
-                      return true;
-                    }).map((u) => (
-                      <tr key={u.uid} className="border-b border-white/5">
-                        <td className="py-2 tnum">{u.nim || "—"}</td>
-                        <td className="py-2 font-medium">{u.name || "—"}</td>
-                        <td className="py-2 text-white/60">{u.email}</td>
-                        <td className="py-2">{u.faculty || "—"}</td>
-                        <td className="py-2">{u.major || "—"}</td>
-                        <td className="py-2 text-white/40">{u.majorCode || "—"}</td>
-                        <td className="py-2">
-                          <span className={`text-xs px-2 py-0.5 rounded-full ${u.isVerified ? "bg-mint-600/20 text-mint-400" : "bg-yellow-500/20 text-yellow-400"}`}>
-                            {u.isVerified ? "Verified" : "Pending"}
-                          </span>
-                        </td>
-                        <td className="py-2 text-white/40">{u.role}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </m.div>
-        )}
-
-        {activeTab === "tabTests" && (
-          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-            <AssessmentsPanel events={events} tests={tests} reload={loadData} />
-          </m.div>
-        )}
-
-        {activeTab === "tabResults" && (
-          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-            <ResultsPanel events={events} />
-          </m.div>
-        )}
-
-        {activeTab === "tabDocs" && (
-          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-            <div className="glass rounded-2xl p-6">
-              <h3 className="font-semibold mb-4 flex items-center gap-2 font-heading">
-                <FileText className="w-4 h-4 text-mint" /> Documents ({documents.length})
-              </h3>
-              <div className="space-y-2">
-                {documents.length === 0 ? (
-                  <div className="text-center py-8 text-white/30">No documents yet.</div>
-                ) : (
-                  documents.map((doc) => (
-                    <div key={doc.id} className="flex items-center justify-between bg-white/5 p-3 rounded-xl">
-                      <div className="truncate">
-                        <span className="text-sm font-medium block truncate">{doc.title}</span>
-                        <span className="text-[10px] text-white/30">{doc.type} · {doc.url}</span>
-                      </div>
-                      <button onClick={() => void confirmDelete(doc.title, () => deleteDocument(doc.id))} className="text-xs text-red-400 hover:text-red-300">
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </m.div>
-        )}
-
-        {activeTab === "tabLinks" && (
-          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-            <LinksManager />
-          </m.div>
-        )}
-
-        {activeTab === "tabGallery" && (
-          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-            <GalleryManager />
-          </m.div>
-        )}
-
-        {activeTab === "tabBlog" && (
-          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-            <BlogManager />
-          </m.div>
-        )}
-
-        {activeTab === "tabSync" && (
-          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-            <HubOpsPanel />
-            <DataSyncPanel />
-          </m.div>
-        )}
-        </div>
         </div>
       </main>
-
-      {/* Opportunity Editor */}
-      <OpportunityEditor
-        key={oppEditorKey}
-        open={oppEditorOpen}
-        initial={editingOpp as never}
-        onClose={() => setOppEditorOpen(false)}
-        onSaved={async (title, created) => {
-          setOppEditorOpen(false);
-          setInboxKey((k) => k + 1);
-          showToast(`Opportunity "${title}" ${created ? "created" : "updated"}!`);
-          await loadData();
-        }}
-      />
-
-      {editingEvent && (
-        <EventEditor
-          event={editingEvent}
-          onClose={() => setEditingEvent(null)}
-          onSaved={(saved) => { setEvents((l) => l.map((x) => (x.id === saved.id ? { ...x, ...saved } : x))); setEditingEvent(null); showToast("Event saved."); }}
-        />
-      )}
-      {toast && (
-        <div role="status" className={`fixed bottom-6 right-6 px-6 py-3.5 rounded-2xl glass border ${toast.type === "success" ? "border-mint" : "border-red-400"} text-white font-medium z-50 shadow-2xl backdrop-blur-xl flex items-center gap-2`}>
-          {toast.msg}
-        </div>
+      {editor.open && (
+        <OpportunityEditor key={editor.key} open initial={editor.opp as never} onClose={() => setEditor((e) => ({ ...e, open: false }))}
+          onSaved={(title, created) => { setEditor((e) => ({ ...e, open: false })); setSaved((n) => n + 1); toast("success", `"${title}" ${created ? "is live" : "saved"}.`); }} />
       )}
     </div>
   );

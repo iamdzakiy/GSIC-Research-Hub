@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { apiFetch, extractError } from "@/lib/apiFetch";
+import { useOppActions, type OppAction } from "@/components/admin/useOppActions";
 import { cn } from "@/lib/cn";
 
 interface Draft { id: string; title: string; organizer: string; type: string; deadline: string; link: string | null; summary: string | null; levels: string[]; requiredDocuments: string[]; fundingType: string | null; fundingAmount: string | null; sourceUrl: string | null; sourceText: string | null; missingFields: string[]; submittedById: string | null; duplicateOf: string | null }
@@ -15,8 +16,8 @@ interface Data {
 interface CsvRow { line: number; title: string; action: string; errors: string[]; duplicateOf?: string }
 
 const card = "rounded-2xl border border-slate-200 bg-white p-5 text-slate-800";
-const btn = "press inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:border-brand-600 disabled:opacity-50";
-const primary = "press inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50";
+const btn = "press inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:border-brand-600 disabled:opacity-50";
+const primary = "press inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50";
 const area = "w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 focus:border-brand-600 focus:outline-none";
 const day = (s: string) => new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
 
@@ -45,14 +46,8 @@ export default function OpportunityInbox({ onEdit, refreshKey }: { onEdit: (draf
   }, []);
   useEffect(() => { load(); }, [load, refreshKey]);
 
-  const act = useCallback(async (action: string, ids: string[]) => {
-    if (!ids.length) return;
-    const r = await apiFetch("/api/admin/inbox", { method: "PATCH", body: JSON.stringify({ action, ids }) });
-    if (!r.ok) return setNote(await extractError(r));
-    const b = await r.json();
-    setNote(b.skipped ? `${b.done} done, ${b.skipped} held back because the deadline is missing.` : `${b.done} done.`);
-    setPicked([]); load();
-  }, [load]);
+  const { act: doAct } = useOppActions(load);
+  const act = useCallback(async (action: OppAction, ids: string[]) => { if (await doAct(action, ids)) setPicked([]); }, [doAct]);
 
   // Keyboard review: J and K move, E edits, P publishes. Ignored while typing.
   useEffect(() => {
@@ -108,7 +103,7 @@ export default function OpportunityInbox({ onEdit, refreshKey }: { onEdit: (draf
         <p className="mt-1 text-xs text-slate-500">Paste text or links. Put a line with --- between announcements. Each becomes a draft; nothing is published by itself.</p>
         <textarea rows={6} value={paste} onChange={(e) => setPaste(e.target.value)} aria-label="Announcements" className={cn(area, "mt-3")} />
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <label className="text-sm">Posters <input type="file" multiple accept="image/png,image/jpeg,image/webp" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className="text-xs" /></label>
+          <label className="text-sm">Posters <input type="file" multiple accept="image/png,image/jpeg,image/webp" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className="mt-1 block max-w-full text-xs" /></label>
           <button type="button" onClick={run} disabled={busy || (!paste.trim() && !files.length)} className={primary}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Make drafts</button>
         </div>
         {log.length > 0 && <ul className="mt-3 space-y-1 text-xs text-slate-600" aria-live="polite">{log.map((l, i) => <li key={i}>{l}</li>)}</ul>}
@@ -119,10 +114,10 @@ export default function OpportunityInbox({ onEdit, refreshKey }: { onEdit: (draf
           <h3 className="font-semibold">Drafts to review ({data?.drafts.length ?? 0})</h3>
           <div className="flex items-center gap-2"><span className="text-xs text-slate-500">J / K move, E edit, P publish</span><button type="button" onClick={() => act("publish", picked)} disabled={!picked.length} className={primary}>Publish {picked.length || ""} selected</button></div>
         </div>
-        {!data ? <p className="mt-3 text-sm text-slate-500">Loading…</p> : !data.drafts.length ? <p className="mt-3 text-sm text-slate-500">The inbox is empty. Student submissions also arrive here.</p> : (
+        {!data ? <p className="mt-3 text-sm text-slate-500">Loading</p> : !data.drafts.length ? <p className="mt-3 text-sm text-slate-500">The inbox is empty. Student submissions also arrive here.</p> : (
           <ul className="mt-3 space-y-3">
             {data.drafts.map((d, i) => (
-              <li key={d.id} className={cn("grid gap-4 rounded-xl border p-4 lg:grid-cols-2", i === at ? "border-brand-600" : "border-slate-200")} onClick={() => setAt(i)}>
+              <li key={d.id} className={cn("grid grid-cols-[minmax(0,1fr)] gap-4 rounded-xl border p-4 lg:grid-cols-2", i === at ? "border-brand-600" : "border-slate-200")} onClick={() => setAt(i)}>
                 <div className="min-w-0">
                   <label className="flex items-start gap-2">
                     <input type="checkbox" checked={picked.includes(d.id)} onChange={() => setPicked((p) => (p.includes(d.id) ? p.filter((x) => x !== d.id) : [...p, d.id]))} className="mt-1" />
@@ -163,7 +158,7 @@ export default function OpportunityInbox({ onEdit, refreshKey }: { onEdit: (draf
         {rows && <ul className="mt-3 max-h-60 space-y-1 overflow-auto text-xs">{rows.map((r) => <li key={r.line} className={r.errors.length ? "text-rose-700" : "text-slate-700"}>Row {r.line}: {r.action} · {r.title}{r.duplicateOf ? ` · looks like ${r.duplicateOf}` : ""}{r.errors.length ? ` · ${r.errors.join("; ")}` : ""}</li>)}</ul>}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
         <section className={card}>
           <h3 className="font-semibold">Reports ({data?.reports.length ?? 0})</h3>
           <ul className="mt-3 space-y-2 text-sm">{data?.reports.map((r) => <li key={r.id} className="flex items-center justify-between gap-2"><a href={`/opportunities/${r.opportunity.slug}`} target="_blank" rel="noopener noreferrer" className="min-w-0 truncate underline">{r.opportunity.title}</a><span className="shrink-0 text-xs text-rose-700">{r.reason.replace("_", " ")}</span><button type="button" onClick={() => act("resolve", [r.id])} className={btn}>Done</button></li>)}</ul>

@@ -128,16 +128,14 @@ export async function removeCv(): Promise<UserProfile> {
   return body.profile as UserProfile;
 }
 
-export async function getAllUsers(params?: { page?: number; pageSize?: number }): Promise<UserProfile[]> {
+export interface UserQuery { q?: string; faculty?: string; majorCode?: string; verified?: string; page?: number; pageSize?: number }
+export async function searchUsers(params: UserQuery): Promise<{ users: UserProfile[]; total: number }> {
   const qs = new URLSearchParams();
-  if (params?.page) qs.set("page", String(params.page));
-  if (params?.pageSize) qs.set("pageSize", String(params.pageSize));
-  const suffix = qs.toString() ? `?${qs.toString()}` : "";
-  const res = await fetch(`/api/users${suffix}`, { headers: await getAuthHeaders() });
-  if (!res.ok) throw new Error("Failed to fetch users");
-  const data = await res.json();
-  const list = Array.isArray(data) ? data : (data.users || []);
-  return list.map(mapPrismaUserToProfile);
+  for (const [k, v] of Object.entries(params)) if (v) qs.set(k, String(v));
+  const res = await fetch(`/api/users?${qs}`, { headers: await getAuthHeaders() });
+  if (!res.ok) throw new Error("Could not load users.");
+  const data = (await res.json()) as { users: unknown[]; total: number };
+  return { users: data.users.map(mapPrismaUserToProfile), total: data.total };
 }
 
 export async function updateUserProfile(uid: string, updates: Partial<UserProfile>): Promise<UserProfile> {
