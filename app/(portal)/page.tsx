@@ -23,6 +23,10 @@ import Reveal from "@/components/portal/Reveal";
 import { btnSecondary } from "@/components/hub/buttons";
 import { ScrollHero, ScrollSpine } from "@/components/motion/ScrollFx";
 import { ScrollStory, type Chapter } from "@/components/motion/ScrollStory";
+import StackCards, { type StackItem } from "@/components/motion/StackCards";
+import FactDeck from "@/components/itb/FactDeck";
+import { FACTS } from "@/lib/itb-facts";
+import { HIMPUNAN } from "@/lib/himpunan";
 import JourneyPath from "@/components/motion/JourneyPath";
 import LoadFailed from "@/components/hub/LoadFailed";
 import { attempt } from "@/lib/attempt";
@@ -39,13 +43,6 @@ export const metadata: Metadata = {
   title: "GSIC Hub ITB: Scholarships, Competitions and Student Research",
   alternates: { canonical: "/" },
 };
-
-const MORE = [
-  { title: "Write a PKM proposal that gets funded", body: "Schemes, the four-episode bootcamp, proposal coaching and a reference timeline.", href: "/pkm", cta: "Read the PKM guide", tone: "bg-brand-700 text-white" },
-  { title: "Bootcamp and Sandbox", body: "Hands-on sessions to build, test and pitch ideas with people from other majors.", href: "/events", cta: "See events", tone: "bg-mint text-navy" },
-  { title: "See your own progress", body: "Your pre-test, post-test and results from each event, in one place.", href: "/rapor", cta: "Open your Rapor", tone: "bg-cream text-navy" },
-  { title: "Photos from the sessions", body: "Moments from GSIC bootcamps, sandboxes and community events.", href: "/gallery", cta: "Open the gallery", tone: "bg-navy text-white" },
-];
 
 function Head({ title, href, cta }: { title: string; href?: string; cta?: string }) {
   return (
@@ -106,6 +103,16 @@ export default async function HomePage() {
     { kicker: "Win", title: "Then help the next person.", body: "Share what you learned with the community. The Hub grows every time someone passes a tip or a listing on.", stat: { value: members, label: "members on the Hub" }, items: ["Join the GSIC Hub group", "Share and save opportunities", "Track your progress in Rapor"], href: "/about", cta: "About GSIC" },
   ];
 
+  const stack: StackItem[] = [
+    { kicker: "Scholarships", title: "Someone is paying for this. Why not for you?", body: "Funding for tuition, living costs and exchange, sorted by the day it closes.", href: "/opportunities?type=scholarship", cta: "See open scholarships", tone: "navy", figure: { value: openScholarships, label: "open right now" }, chips: scholarR.data.slice(0, 3).map((o) => o.title) },
+    { kicker: "Competitions", title: "Pick one. Start before you feel ready.", body: "Case, business plan, hackathon and paper competitions, with the people looking for teammates on the same page.", href: "/competitions", cta: "Browse competitions", tone: "mint", figure: { value: openComps, label: "taking entries" }, chips: compR.data.slice(0, 3).map((o) => o.title) },
+    { kicker: "Programs", title: "Build it with people from other majors.", body: "The Sandbox puts one problem in front of a mixed room. The PKM Bootcamp takes an idea to a proposal.", href: "/events", cta: "See GSIC programs", tone: "cream", chips: events.slice(0, 3).map((e) => e.title) },
+    { kicker: "PKM", title: "Write a proposal that gets funded.", body: "Schemes, the four-episode bootcamp and a reference timeline, in plain language.", href: "/pkm", cta: "Read the PKM guide", tone: "brand", chips: ["Choose a scheme", "Write the proposal", "Submit and defend"] },
+    { kicker: "Blog", title: "Read something your lecturer would cite.", body: "Long articles on learning, research, policy and campus life, every claim with its source.", href: "/blog", cta: "Open the blog", tone: "white", chips: latest.map((p) => p.title) },
+  ];
+  // Changes once a day, the same on server and browser.
+  const factOfDay = Math.floor((now.getTime() + 7 * 3_600_000) / 86_400_000) % FACTS.length;
+
   return (
     <main>
       <JsonLd data={{
@@ -150,6 +157,14 @@ export default async function HomePage() {
         )}
       </div>
       <ForYouCard items={forYou} />
+
+      {/* Cards that stack as you scroll, on every screen size. */}
+      <section aria-labelledby="stack-h" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <h2 id="stack-h" className="mb-8 max-w-2xl text-balance font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">Five ways to spend this semester</h2>
+        <StackCards items={stack} label="Five ways to spend this semester" />
+      </section>
+
+      <FactDeck start={factOfDay} />
       <FeatureShowcase />
 
       {/* BLOG: invite people to read */}
@@ -190,17 +205,6 @@ export default async function HomePage() {
             <li key={c.id} className="bg-white">
               <Reveal index={i} className="h-full"><Link href={c.href} className="tile flex h-full min-h-16 flex-col justify-center border border-transparent px-4 py-3 sm:min-h-24 sm:p-5">
                 <span className="block font-display text-lg font-bold tracking-tight sm:text-2xl">{c.short}</span><span className="mt-0.5 hidden text-sm opacity-70 sm:block">{c.label}</span>
-              </Link></Reveal>
-            </li>
-          ))}
-        </ul>
-        <ul tabIndex={0} aria-label="More on the Hub" className="rail -mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
-          {MORE.map((x, i) => (
-            <li key={x.href} className="w-[78%] shrink-0 snap-start sm:w-auto">
-              <Reveal index={i} className="h-full"><Link href={x.href} className={`lift flex h-full flex-col rounded-2xl p-5 ${x.tone}`}>
-                <span className="font-display text-xl font-bold leading-tight tracking-tight">{x.title}</span>
-                <span className="mt-2 text-sm leading-6 opacity-85">{x.body}</span>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold">{x.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
               </Link></Reveal>
             </li>
           ))}
@@ -248,7 +252,8 @@ export default async function HomePage() {
               );
             })}
           </div>
-          <div className="mt-8"><CampusLinks /></div>
+          <p className="mt-8 text-sm text-slate-300"><Link href="/himpunan" className="inline-flex min-h-11 items-center font-semibold text-mint underline underline-offset-4">{HIMPUNAN.length} himpunan at ITB</Link>, <Link href="/rapor" className="inline-flex min-h-11 items-center font-semibold text-mint underline underline-offset-4">your Rapor</Link> and <Link href="/gallery" className="inline-flex min-h-11 items-center font-semibold text-mint underline underline-offset-4">photos from past sessions</Link>.</p>
+          <div className="mt-4"><CampusLinks /></div>
         </div>
       </section>
     </main>

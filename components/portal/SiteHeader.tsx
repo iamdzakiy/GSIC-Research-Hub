@@ -26,6 +26,8 @@ const MORE = [
   { href: "/pkm", label: "PKM guide" },
   { href: "/opportunities", label: "All opportunities" },
   { href: "/cerita", label: T.home.stories },
+  { href: "/itb", label: "Explore ITB" },
+  { href: "/himpunan", label: "Himpunan at ITB" },
   { href: "/links", label: "Links, SIX and Edunex" },
   { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About GSIC" },

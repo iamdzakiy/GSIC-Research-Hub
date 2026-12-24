@@ -9,7 +9,7 @@ export default function PageHero({ kicker, title, children, actions, compact = f
   return (
     <header className="relative overflow-hidden bg-navy text-white">
       <div className="bp-grid-dark absolute inset-0" aria-hidden="true" />
-      <CampusSilhouette draw className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto w-full max-w-[1500px] text-brand-400/40" strokeWidth={1.2} />
+      <CampusSilhouette draw className={`pointer-events-none absolute bottom-0 text-brand-400/40 ${compact ? "inset-x-0 w-full md:left-auto md:w-[50%]" : "inset-x-0 mx-auto w-full max-w-[1500px]"}`} strokeWidth={1.2} />
       <div className={`relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ${compact ? "pb-14 pt-10" : "pb-20 pt-12 sm:pb-24 sm:pt-16"}`}>
         <div className="rise flex items-center gap-3">
           <span className="h-px w-8 bg-mint" aria-hidden="true" />
